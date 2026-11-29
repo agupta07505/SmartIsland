@@ -255,10 +255,11 @@ fun Notification.toIslandMode(
         return IslandMode.DownloadUpload
     }
 
-    if (OemDeviceRules.isAudioRecording(packageName, titleText) && !isScreenRecordingComplete()) {
+    val recordingKeywords = OemDeviceRules.keywordsTrusted(this)
+    if (OemDeviceRules.isAudioRecording(packageName, titleText, recordingKeywords) && !isScreenRecordingComplete()) {
         return IslandMode.AudioRecording
     }
-    val isRecordingPackageOrKeyword = OemDeviceRules.isScreenRecording(packageName, titleText, effectiveDevice)
+    val isRecordingPackageOrKeyword = OemDeviceRules.isScreenRecording(packageName, titleText, effectiveDevice, recordingKeywords)
     val isScreenRecordingActive = isRecordingPackageOrKeyword && !isScreenRecordingComplete()
     if (isScreenRecordingActive) {
         return IslandMode.ScreenRecording

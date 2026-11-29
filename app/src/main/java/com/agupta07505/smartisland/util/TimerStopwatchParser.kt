@@ -154,7 +154,9 @@ object TimerStopwatchParser {
             !ClockPackageRules.isKnownClockPackage(packageName) &&
             !actionLabels.any { it.contains("+1") || it.contains("timer") || it.contains("add 1") }
         ) {
-            if (OemDeviceRules.isScreenRecording(packageName, fullText, OemDeviceType.GENERIC) ||
+            if (OemDeviceRules.isScreenRecording(
+                    packageName, fullText, OemDeviceType.GENERIC, OemDeviceRules.keywordsTrusted(notification)
+                ) ||
                 OemDeviceRules.isHotspot(packageName, fullText)
             ) {
                 return false

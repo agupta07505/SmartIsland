@@ -272,10 +272,25 @@ object OemDeviceRules {
         }
     }
 
+    // Words like "audio/screen recording" only count on ongoing notifications, not chats or media.
+    fun keywordsTrusted(notification: Notification): Boolean {
+        val category = notification.category.orEmpty()
+        if (category in NON_RECORDER_CATEGORIES) return false
+        val template = notification.extras?.getString(Notification.EXTRA_TEMPLATE).orEmpty()
+        if (template.endsWith("MediaStyle") || template.endsWith("MessagingStyle")) return false
+        return (notification.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE)) != 0
+    }
+
+    private val NON_RECORDER_CATEGORIES = setOf(
+        Notification.CATEGORY_MESSAGE, Notification.CATEGORY_EMAIL, Notification.CATEGORY_SOCIAL,
+        Notification.CATEGORY_TRANSPORT, Notification.CATEGORY_PROMO, Notification.CATEGORY_RECOMMENDATION
+    )
+
     fun isScreenRecording(
         packageName: String,
         titleText: String,
-        device: OemDeviceType = detectCurrentDevice()
+        device: OemDeviceType = detectCurrentDevice(),
+        keywordsAllowed: Boolean = true
     ): Boolean {
         if (packageName in XIAOMI_VOICE_RECORDER_PACKAGES && isMiuiOrHyperOs(device)) return false
 
@@ -285,6 +300,7 @@ object OemDeviceRules {
             ALL_OEM_RECORDER_PACKAGES
         }
         if (packageName in packages) return true
+        if (!keywordsAllowed) return false
         val text = titleText.lowercase()
         return SCREEN_RECORDING_KEYWORDS.any { it in text }
     }
@@ -303,13 +319,13 @@ object OemDeviceRules {
      * Voice / audio recorder apps (Google Recorder, Samsung Voice Recorder, OEM sound recorders ...). Screen-recorder
      * packages and wording always win, so this never claims them
      */
-    fun isAudioRecording(packageName: String, titleText: String): Boolean {
+    fun isAudioRecording(packageName: String, titleText: String, keywordsAllowed: Boolean = true): Boolean {
         val pkg = packageName.lowercase()
         val lower = titleText.lowercase()
         if (pkg.contains("screen") || pkg.contains("videocapture") || SCREENISH_KEYWORDS.any { lower.contains(it) }) {
             return false
         }
-        return isRecorderPackage(pkg) || AUDIO_RECORDING_KEYWORDS.any { lower.contains(it) }
+        return isRecorderPackage(pkg) || (keywordsAllowed && AUDIO_RECORDING_KEYWORDS.any { lower.contains(it) })
     }
 
     /** Package names of voice / sound recorder apps (no screen recorders, see isAudioRecording). */
