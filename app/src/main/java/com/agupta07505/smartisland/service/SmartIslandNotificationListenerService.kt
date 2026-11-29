@@ -1242,8 +1242,9 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         val text = "${extras?.getCharSequence(Notification.EXTRA_TITLE)} ${extras?.getCharSequence(Notification.EXTRA_TEXT)} " +
             "${extras?.getCharSequence(Notification.EXTRA_BIG_TEXT)}"
         val device = OemDeviceRules.resolveEffectiveDevice(currentSettings.deviceType)
-        return OemDeviceRules.isScreenRecording(sbn.packageName, text, device) ||
-            OemDeviceRules.isAudioRecording(sbn.packageName, text)
+        val keywords = OemDeviceRules.keywordsTrusted(notification)
+        return OemDeviceRules.isScreenRecording(sbn.packageName, text, device, keywords) ||
+            OemDeviceRules.isAudioRecording(sbn.packageName, text, keywords)
     }
 
     private fun removalDelayMs(key: String): Long {
