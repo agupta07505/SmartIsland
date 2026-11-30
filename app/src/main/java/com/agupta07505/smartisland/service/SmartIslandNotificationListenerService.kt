@@ -8,7 +8,6 @@
 package com.agupta07505.smartisland.service
 
 import android.app.Notification
-import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -654,58 +653,9 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         }
     }
 
-    override fun onInterruptionFilterChanged(interruptionFilter: Int) {
-        super.onInterruptionFilterChanged(interruptionFilter)
-        try {
-            val isDndActive = interruptionFilter != INTERRUPTION_FILTER_ALL &&
-                interruptionFilter != INTERRUPTION_FILTER_UNKNOWN
-            if (isDndActive) {
-                purgeDndBlockedNotifications()
-            }
-        } catch (e: Exception) {
-            AppLogRecorder.e(TAG, "onInterruptionFilterChanged callback failed", e)
-        }
-    }
-
     override fun onNotificationRankingUpdate(rankingMap: RankingMap) {
         super.onNotificationRankingUpdate(rankingMap)
-        try {
-            val filter = runCatchingLogged(TAG, "Failed to get filter in ranking update") {
-                currentInterruptionFilter
-            }?.takeIf { it != INTERRUPTION_FILTER_UNKNOWN }
-                ?: runCatchingLogged(TAG, "Failed to get filter from NotificationManager") {
-                    (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.currentInterruptionFilter
-                } ?: INTERRUPTION_FILTER_ALL
-
-            val isDndActive = filter != INTERRUPTION_FILTER_ALL && filter != INTERRUPTION_FILTER_UNKNOWN
-            if (isDndActive) {
-                purgeDndBlockedNotifications(rankingMap)
-            }
-        } catch (e: Exception) {
-            AppLogRecorder.e(TAG, "onNotificationRankingUpdate callback failed", e)
-        }
         replyReader.refresh(rankingMap)
-    }
-
-    private fun purgeDndBlockedNotifications(rankingMap: RankingMap? = null) {
-        if (currentSettings.showDuringDnd) return
-        serviceScope.launch {
-            val activeMap = runCatchingLogged(TAG, "Failed to get active notifications for DND purge") {
-                activeNotifications?.associateBy { it.key }
-            }.orEmpty()
-
-            val currentIsland = notificationRepository.notifications.value
-            currentIsland.forEach { islandNotif ->
-                val sbn = activeMap[islandNotif.key]
-                if (sbn != null) {
-                    if (isHiddenByDoNotDisturb(sbn, rankingMap)) {
-                        notificationRepository.removeNotification(islandNotif.key)
-                    }
-                } else if (islandNotif.mode == IslandMode.Notification) {
-                    notificationRepository.removeNotification(islandNotif.key)
-                }
-            }
-        }
     }
 
     /** A card whose notification is gone from the shade: stops what was still waiting on its key. */
@@ -1163,6 +1113,11 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                 isLoud = !(mode == IslandMode.Notification && isSilentNotification(sbn))
             )
         },
+        quietedByDnd = {
+            val quieted = !settings.autoExpandDuringDnd && isBlockedByDoNotDisturb(sbn)
+            if (quieted) tracer.traceStage(sbn, "NO-AUTO-EXPAND", "stage=do-not-disturb mode=$mode")
+            quieted
+        },
         claimSlot = { autoExpandSlot.claim(sbn.key) }
     )
 
@@ -1182,12 +1137,6 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             callEnded.remove(sbn.key)
         }
     }
-
-    internal fun isHiddenByDoNotDisturb(
-        sbn: StatusBarNotification,
-        rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
-    ): Boolean = admission.isHiddenByDoNotDisturb(sbn, rankingMap, filterOverride)
 
     internal fun isBlockedByDoNotDisturb(
         sbn: StatusBarNotification,

@@ -570,7 +570,8 @@ internal fun SmartIslandSettings.readJsonMotionAndInput(r: BackupReader): SmartI
         mergeStyle = mergeId("mergeStyle", defaults.mergeStyle),
         // An old backup has 1 shared choice: landscape starts from it
         mergeStyleLandscape = mergeId("mergeStyleLandscape", mergeId("mergeStyle", defaults.mergeStyleLandscape)),
-        showDuringDnd = obj.optBoolean("showDuringDnd", defaults.showDuringDnd),
+        // old backup key, from when this was a show/hide switch
+        autoExpandDuringDnd = obj.optBoolean("showDuringDnd", defaults.autoExpandDuringDnd),
         hapticStrength = obj.optString("hapticStrength", defaults.hapticStrength)
             .takeIf { it in HapticStrength.VALID_IDS } ?: defaults.hapticStrength,
         gestureSensitivity = obj.optString("gestureSensitivity", defaults.gestureSensitivity)

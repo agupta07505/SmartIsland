@@ -272,7 +272,7 @@ private fun SearchIndexBuilder.addNotificationRuleEntries() {
         listOf("expand", "open", "automatically", "new notification")
     )
     npToggle(
-        "show_during_dnd", R.string.toggle_show_during_dnd_title, R.string.toggle_show_during_dnd_desc,
+        "expand_during_dnd", R.string.toggle_expand_during_dnd_title, R.string.toggle_expand_during_dnd_desc,
         listOf("dnd", "do not disturb", "silent", "priority", "focus", "quiet"),
         searchPriority = 1
     )

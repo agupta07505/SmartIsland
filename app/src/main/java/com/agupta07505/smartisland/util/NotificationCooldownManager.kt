@@ -179,7 +179,8 @@ object NotificationCooldownManager {
 /**
  * Posts a system event's card with the anti-spam check applied once. A card that [wantsExpand] but is throttled does
  * not open the island and, as a repeat, arrives quietly on the pill without a pulse. The check only runs
- * when [wantsExpand], as before, so a card that never wanted to open is not counted and still pulses
+ * when [wantsExpand], as before, so a card that never wanted to open is not counted and still pulses.
+ * While Do Not Disturb is on no system event opens the island by itself, unless the setting allows it
  */
 fun INotificationRepository.postSystemEvent(
     card: IslandNotification,
@@ -187,9 +188,10 @@ fun INotificationRepository.postSystemEvent(
     settings: SmartIslandSettings,
     wantsExpand: Boolean = true
 ) {
-    val throttled = wantsExpand && NotificationCooldownManager.shouldThrottleSystemEvent(eventId, settings)
+    val opens = wantsExpand && (settings.autoExpandDuringDnd || !DoNotDisturbState.isOn())
+    val throttled = opens && NotificationCooldownManager.shouldThrottleSystemEvent(eventId, settings)
     postNotification(
         if (throttled) card.copy(quietArrival = true) else card,
-        autoExpand = wantsExpand && !throttled
+        autoExpand = opens && !throttled
     )
 }

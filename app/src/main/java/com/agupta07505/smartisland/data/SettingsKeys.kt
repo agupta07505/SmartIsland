@@ -239,7 +239,8 @@ internal object SettingsKeys {
     val AnimSpeedLandscape = stringPreferencesKey("anim_speed_landscape")
     val MergeStyleId = stringPreferencesKey("merge_style")
     val MergeStyleLandscapeId = stringPreferencesKey("merge_style_landscape")
-    val ShowDuringDnd = booleanPreferencesKey("show_during_dnd")
+    // stored under the name it had when it was a show/hide switch
+    val AutoExpandDuringDnd = booleanPreferencesKey("show_during_dnd")
     val HapticStrength = stringPreferencesKey("haptic_strength")
     val GestureSensitivityId = stringPreferencesKey("gesture_sensitivity")
     val FloatingWindowEnabled = booleanPreferencesKey("floating_window_enabled")

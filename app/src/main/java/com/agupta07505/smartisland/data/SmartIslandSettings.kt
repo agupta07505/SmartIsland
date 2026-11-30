@@ -283,8 +283,8 @@ data class SmartIslandSettings(
     /** Merge style of the secondary round cutout into the primary one: "slide" or "bubble". */
     val mergeStyle: String = MergeStyle.ID_SLIDE,
     val mergeStyleLandscape: String = MergeStyle.ID_SLIDE,
-    /** Keep showing cards while Do Not Disturb hides notifications from the shade. */
-    val showDuringDnd: Boolean = false,
+    /** Let cards open the island by themselves while Do Not Disturb is on. Off: they only show in the pill. */
+    val autoExpandDuringDnd: Boolean = false,
     val hapticStrength: String = HapticStrength.ID_NORMAL,
     val floatingWindowEnabled: Boolean = true,
     /** [com.agupta07505.smartisland.model.FloatingWindowMode] id */

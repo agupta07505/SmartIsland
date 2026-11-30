@@ -10,6 +10,7 @@ package com.agupta07505.smartisland
 import android.app.Application
 import android.os.Build
 import com.agupta07505.smartisland.util.AppLogRecorder
+import com.agupta07505.smartisland.util.DoNotDisturbState
 import com.agupta07505.smartisland.util.quietly
 import dagger.hilt.android.HiltAndroidApp
 import org.lsposed.hiddenapibypass.HiddenApiBypass
@@ -21,6 +22,7 @@ class SmartIslandApp : Application() {
         super.onCreate()
         // A process the system restarted keeps recording from its first line, before settings load
         AppLogRecorder.restore(this)
+        DoNotDisturbState.init(this)
         installCrashLogger()
         bypassHiddenApis()
     }

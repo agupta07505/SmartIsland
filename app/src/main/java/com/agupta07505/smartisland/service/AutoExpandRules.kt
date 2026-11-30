@@ -40,8 +40,8 @@ internal class AutoExpandSlot(
 
 internal object AutoExpandDecision {
     /**
-     * Whether a posted card opens the island. [mayAutoExpand] and [claimSlot] are read only when the earlier
-     * checks pass, in this order, since claiming the slot is what uses it up
+     * Whether a posted card opens the island. [mayAutoExpand], [quietedByDnd] and [claimSlot] are read only when
+     * the earlier checks pass, in this order, since claiming the slot is what uses it up
      */
     fun shouldAutoExpand(
         isMiuiRom: Boolean,
@@ -52,18 +52,19 @@ internal object AutoExpandDecision {
         shouldIslandOnly: Boolean,
         autoExpandOnNotification: Boolean,
         mayAutoExpand: () -> Boolean,
-        claimSlot: () -> Boolean
+        claimSlot: () -> Boolean,
+        quietedByDnd: () -> Boolean = { false }
     ): Boolean =
         if (isMiuiRom) {
             when {
                 isInitialSync -> false
                 mode == IslandMode.Timer || mode == IslandMode.Stopwatch -> true
-                shouldIslandOnly && autoExpandOnNotification -> claimSlot()
+                shouldIslandOnly && autoExpandOnNotification -> !quietedByDnd() && claimSlot()
                 else -> false
             }
         } else {
             // a timer that has just run out is a re-announcement, not a repost of the same post
             !isInitialSync && (!repostOfShownPost || timerJustFinished) && shouldIslandOnly &&
-                mayAutoExpand() && claimSlot()
+                mayAutoExpand() && !quietedByDnd() && claimSlot()
         }
 }

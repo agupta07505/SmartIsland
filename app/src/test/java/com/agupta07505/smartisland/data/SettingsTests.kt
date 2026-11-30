@@ -342,7 +342,7 @@ class SmartIslandSettingsTest {
         assertEquals("relaxed", parsed.animSpeedPortrait)
         assertEquals("relaxed", parsed.animSpeedLandscape)
         val old = SmartIslandSettings.fromJson("""{"settings": {"width": 100}}""")
-        assertEquals(false, old.showDuringDnd)
+        assertEquals(false, old.autoExpandDuringDnd)
         assertEquals(emptySet<String>(), old.noExpandPackages)
     }
 
@@ -422,7 +422,7 @@ class SmartIslandSettingsTimingAndStyleTest {
         val d = SmartIslandSettings.Default
         assertEquals("relaxed", d.animSpeedPortrait)
         assertEquals("relaxed", d.animSpeedLandscape)
-        assertEquals(false, d.showDuringDnd)
+        assertEquals(false, d.autoExpandDuringDnd)
         assertEquals(emptySet<String>(), d.noExpandPackages)
         assertEquals(emptySet<String>(), d.noAutoExpandPackages)
     }
@@ -432,14 +432,14 @@ class SmartIslandSettingsTimingAndStyleTest {
         val custom = SmartIslandSettings.Default.copy(
             animSpeedPortrait = "snappy",
             animSpeedLandscape = "relaxed",
-            showDuringDnd = true,
+            autoExpandDuringDnd = true,
             noExpandPackages = setOf("com.example.a"),
             noAutoExpandPackages = setOf("com.example.b", "com.example.c")
         )
         val restored = SmartIslandSettings.fromJson(custom.toJson())
         assertEquals("snappy", restored.animSpeedPortrait)
         assertEquals("relaxed", restored.animSpeedLandscape)
-        assertEquals(true, restored.showDuringDnd)
+        assertEquals(true, restored.autoExpandDuringDnd)
         assertEquals(setOf("com.example.a"), restored.noExpandPackages)
         assertEquals(setOf("com.example.b", "com.example.c"), restored.noAutoExpandPackages)
     }

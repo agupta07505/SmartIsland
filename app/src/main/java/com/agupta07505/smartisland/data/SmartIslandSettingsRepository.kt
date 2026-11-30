@@ -293,7 +293,7 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
             SmartIslandSettings.Default.mergeStyle)
     suspend fun setMergeStyleLandscape(value: String) = putChoice(SettingsKeys.MergeStyleLandscapeId, value,
             MergeStyle.VALID_IDS, SmartIslandSettings.Default.mergeStyleLandscape)
-    suspend fun setShowDuringDnd(value: Boolean) = put(SettingsKeys.ShowDuringDnd, value)
+    suspend fun setAutoExpandDuringDnd(value: Boolean) = put(SettingsKeys.AutoExpandDuringDnd, value)
     suspend fun setHapticStrength(value: String) = putChoice(SettingsKeys.HapticStrength, value,
             HapticStrength.VALID_IDS, SmartIslandSettings.Default.hapticStrength)
     suspend fun setFloatingWindowEnabled(value: Boolean) = put(SettingsKeys.FloatingWindowEnabled, value)

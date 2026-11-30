@@ -86,9 +86,10 @@ class AutoExpandRulesTest {
         islandOnly: Boolean = true,
         autoExpand: Boolean = true,
         may: () -> Boolean = { true },
-        claim: () -> Boolean = { true }
+        claim: () -> Boolean = { true },
+        quietedByDnd: () -> Boolean = { false }
     ) = AutoExpandDecision.shouldAutoExpand(
-        miui, initial, mode, repost, timerFinished, islandOnly, autoExpand, may, claim
+        miui, initial, mode, repost, timerFinished, islandOnly, autoExpand, may, claim, quietedByDnd
     )
 
     @Test
@@ -154,12 +155,35 @@ class AutoExpandRulesTest {
     fun miuiIgnoresTheAppRule() {
         assertTrue(decide(miui = true, may = { false }))
     }
+
+    @Test
+    fun aCardDoNotDisturbSilencesDoesNotOpenIt() {
+        assertFalse(decide(quietedByDnd = { true }))
+        assertFalse(decide(miui = true, quietedByDnd = { true }))
+    }
+
+    @Test
+    fun aQuietedCardLeavesTheSlotFree() {
+        var claims = 0
+        assertFalse(decide(quietedByDnd = { true }, claim = { claims++; true }))
+        assertEquals(0, claims)
+    }
+
+    @Test
+    fun aCardDoNotDisturbLetsThroughStillOpensIt() {
+        assertTrue(decide(quietedByDnd = { false }))
+    }
+
+    @Test
+    fun doNotDisturbDoesNotStopATimerOnMiui() {
+        assertTrue(decide(miui = true, mode = IslandMode.Timer, quietedByDnd = { true }))
+    }
 }
 
 class NotificationAdmissionTest {
     private val service = mockk<NotificationListenerService>()
     private val pm = mockk<PackageManager>()
-    private var settings = SmartIslandSettings.Default.copy(showDuringDnd = true)
+    private var settings = SmartIslandSettings.Default
     private val admission = NotificationAdmission(service) { settings }
 
     init {

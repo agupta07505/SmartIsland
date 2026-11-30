@@ -576,8 +576,8 @@
     <string name="gesture_sensitivity_low">Low</string>
     <string name="gesture_sensitivity_normal">Normal</string>
     <string name="gesture_sensitivity_high">High</string>
-    <string name="toggle_show_during_dnd_title">Show the island during Do Not Disturb</string>
-    <string name="toggle_show_during_dnd_desc">Keep showing cards while Do Not Disturb hides notifications. Sounds stay muted.</string>
+    <string name="toggle_expand_during_dnd_title">Auto-expand during Do Not Disturb</string>
+    <string name="toggle_expand_during_dnd_desc">Let cards open the island on their own while Do Not Disturb is on. Off, they only show in the pill. Sounds stay muted.</string>
     <string name="option_expanded_card">Expanded card</string>
     <string name="option_expanded_card_desc">Tapping this app\'s card opens the big card.</string>
     <string name="tag_card_never_expands">Card never expands</string>

@@ -220,7 +220,7 @@ private fun SmartIslandSettings.writeAppBehaviour(prefs: MutablePreferences) {
     prefs[SettingsKeys.EnableBatteryMode] = enableBatteryMode
     prefs[SettingsKeys.DeveloperModeEnabled] = developerModeEnabled
     prefs[SettingsKeys.RecordLogs] = recordLogs
-    prefs[SettingsKeys.ShowDuringDnd] = showDuringDnd
+    prefs[SettingsKeys.AutoExpandDuringDnd] = autoExpandDuringDnd
 }
 
 private fun SmartIslandSettings.writeNotificationCooldown(prefs: MutablePreferences) {

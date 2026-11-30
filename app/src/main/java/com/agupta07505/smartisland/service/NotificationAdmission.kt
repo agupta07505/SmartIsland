@@ -23,20 +23,14 @@ import com.agupta07505.smartisland.util.toIslandMode
 import com.agupta07505.smartisland.util.transferKind
 
 /**
- * Whether a notification may reach the island and whether it leaves the system shade: the Do Not Disturb,
- * disabled-event and package rules, the silent check, the island-only rule. Decides and changes nothing, cancelling,
+ * Whether a notification may reach the island and whether it leaves the system shade: the disabled-event and
+ * package rules, the silent check, the island-only rule. Decides and changes nothing, cancelling,
  * tracing and scheduling stay with the listener service, which hands in the live [settings]
  */
 internal class NotificationAdmission(
     private val service: NotificationListenerService,
     private val settings: () -> SmartIslandSettings
 ) {
-    fun isHiddenByDoNotDisturb(
-        sbn: StatusBarNotification,
-        rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
-    ): Boolean = NotificationDndPolicy.isHidden(service, settings(), sbn, rankingMap, filterOverride)
-
     fun isBlockedByDoNotDisturb(
         sbn: StatusBarNotification,
         rankingMap: RankingMap? = null,
@@ -63,9 +57,6 @@ internal class NotificationAdmission(
         rankingMap: RankingMap? = null,
         filterOverride: Int? = null
     ): String? {
-        if (!settings().showDuringDnd && isHiddenByDoNotDisturb(sbn, rankingMap, filterOverride)) {
-            return "do-not-disturb"
-        }
         val pm = service.packageManager
         val disabled = settings().disabledEvents
         if (disabled.isNotEmpty()) {

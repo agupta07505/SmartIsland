@@ -113,7 +113,7 @@ class SettingsSearchIndexTest {
     fun englishAliasesFindTheRightRows() {
         val items = index.map { it.item }
         fun first(query: String) = SettingsSearch.search(items, query).firstOrNull()?.id
-        assertEquals("np.show_during_dnd", first("dnd"))
+        assertEquals("np.expand_during_dnd", first("dnd"))
         assertTrue(SettingsSearch.search(items, "dnd").any { it.id == "event.dnd" })
         assertEquals("backup.export", first("json export"))
         assertEquals("perm.shizuku", first("shizuku"))

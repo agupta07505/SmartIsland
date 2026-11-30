@@ -279,12 +279,12 @@ internal fun DisplayRulesCard(
         SettingsDivider(0.2f)
 
         ToggleRowItem(
-            searchKey = "np.show_during_dnd",
-            title = stringResource(R.string.toggle_show_during_dnd_title),
-            subtitle = stringResource(R.string.toggle_show_during_dnd_desc),
+            searchKey = "np.expand_during_dnd",
+            title = stringResource(R.string.toggle_expand_during_dnd_title),
+            subtitle = stringResource(R.string.toggle_expand_during_dnd_desc),
             icon = Icons.Rounded.DoNotDisturbOn,
-            checked = settings.showDuringDnd,
-            onCheckedChange = scope.saveToggle(repository::setShowDuringDnd)
+            checked = settings.autoExpandDuringDnd,
+            onCheckedChange = scope.saveToggle(repository::setAutoExpandDuringDnd)
         )
         SettingsDivider(0.2f)
 

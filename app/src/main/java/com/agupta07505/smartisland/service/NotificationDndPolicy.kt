@@ -10,7 +10,6 @@ package com.agupta07505.smartisland.service
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
-import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.NotificationListenerService.RankingMap
 import android.service.notification.StatusBarNotification
@@ -22,27 +21,10 @@ import com.agupta07505.smartisland.util.toIslandMode
 internal object NotificationDndPolicy {
     private const val TAG = "SmartIslandNotificationListener"
 
-    /** Do Not Disturb / Bedtime mode keeps [sbn] off the island. */
-    fun isHidden(
-        service: NotificationListenerService,
-        settings: SmartIslandSettings,
-        sbn: StatusBarNotification,
-        rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
-    ): Boolean {
-        if (!isBlocked(service, settings, sbn, rankingMap, filterOverride)) return false
-        return hidesNotificationList(service)
-    }
-
-    private fun hidesNotificationList(service: NotificationListenerService): Boolean {
-        // the "hide from the shade" effect only exists from Android 9 (API 28)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
-        val policy = runCatchingLogged(TAG, "Failed to read the DND policy") {
-            (service.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.notificationPolicy
-        } ?: return false
-        return (policy.suppressedVisualEffects and NotificationManager.Policy.SUPPRESSED_EFFECT_NOTIFICATION_LIST) != 0
-    }
-
+    /**
+     * Do Not Disturb / a mode would silence [sbn]. What the user let through in the system settings (starred
+     * callers, alarms, ...) is not blocked
+     */
     fun isBlocked(
         service: NotificationListenerService,
         settings: SmartIslandSettings,
