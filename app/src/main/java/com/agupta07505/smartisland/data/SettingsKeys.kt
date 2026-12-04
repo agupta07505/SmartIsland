@@ -162,6 +162,8 @@ internal object SettingsKeys {
     val IdleTimeoutMs = intPreferencesKey("idle_timeout_ms")
     val IdleTimeoutNever = booleanPreferencesKey("idle_timeout_never")
     val BatteryWarningMs = intPreferencesKey("battery_warning_ms")
+    /** Replaced by [PulseHoldPercent], migrated once on read. */
+    val PopupMs = intPreferencesKey("popup_ms")
     val PulseHoldPercent = intPreferencesKey("pulse_hold_percent")
     val TransferExpiryMinutes = intPreferencesKey("transfer_expiry_minutes")
     val IdleWidgetsEnabled = booleanPreferencesKey("idle_widgets_enabled")

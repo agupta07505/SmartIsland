@@ -126,6 +126,7 @@ int net_speed_threshold_kbps
 int notification_cooldown_duration_minutes
 int notification_cooldown_threshold
 int notification_history_retention_hours
+int popup_ms
 int pulse_hold_percent
 int secondary_merge_ms
 int transfer_expiry_minutes

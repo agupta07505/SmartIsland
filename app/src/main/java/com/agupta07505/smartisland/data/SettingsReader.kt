@@ -29,6 +29,7 @@ import com.agupta07505.smartisland.model.WidgetIslandContent
 import com.agupta07505.smartisland.model.WidgetIslandTimer
 import com.agupta07505.smartisland.util.AnimationSpeed
 import com.agupta07505.smartisland.util.HapticStrength
+import kotlin.math.roundToInt
 
 private val migrationOnlyKeys = setOf(
     SettingsKeys.LandscapePillMigrated,
@@ -37,6 +38,16 @@ private val migrationOnlyKeys = setOf(
     SettingsKeys.NoCutoutPromptDone,
     SettingsKeys.LegacyDefaultsMigrated
 )
+
+private const val LEGACY_POPUP_DEFAULT_MS = 1_800
+private const val LEGACY_POPUP_MIN_MS = 500
+private const val LEGACY_POPUP_MAX_MS = 6_000
+
+internal fun legacyPopupMsToHoldPercent(popupMs: Int): Int {
+    val raw = (popupMs.coerceIn(LEGACY_POPUP_MIN_MS, LEGACY_POPUP_MAX_MS) * 100f / LEGACY_POPUP_DEFAULT_MS).roundToInt()
+    val snapped = ((raw + 2) / 5) * 5
+    return snapped.coerceIn(SmartIslandSettings.MIN_PULSE_HOLD_PERCENT, SmartIslandSettings.MAX_PULSE_HOLD_PERCENT)
+}
 
 internal fun applyLegacyDefaultsMigration(prefs: MutablePreferences) {
     if (prefs.asMap().keys.none { it !in migrationOnlyKeys }) return
@@ -48,6 +59,12 @@ internal fun applyLegacyDefaultsMigration(prefs: MutablePreferences) {
     }
     if (prefs[SettingsKeys.IslandFont] == null) {
         prefs[SettingsKeys.IslandFont] = SmartIslandSettings.FONT_LORA
+    }
+    prefs[SettingsKeys.PopupMs]?.let { oldPopupMs ->
+        if (prefs[SettingsKeys.PulseHoldPercent] == null) {
+            prefs[SettingsKeys.PulseHoldPercent] = legacyPopupMsToHoldPercent(oldPopupMs)
+        }
+        prefs.remove(SettingsKeys.PopupMs)
     }
 }
 

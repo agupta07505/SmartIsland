@@ -649,4 +649,20 @@ class LegacyDefaultsMigrationTest {
         assertTrue(settings.hideFromNotificationShade)
         assertEquals(SmartIslandSettings.FONT_POPPINS, settings.islandFont)
     }
+
+    @Test
+    fun legacyPopupMsMigratesToPulseHoldPercentAndRemovesOldKey() {
+        val prefs = mutablePreferencesOf(SettingsKeys.PopupMs to 2_700)
+        applyLegacyDefaultsMigration(prefs)
+        assertFalse(prefs.contains(SettingsKeys.PopupMs))
+        assertEquals(150, readSettings(prefs, teardropPhone = false).pulseHoldPercent)
+    }
+
+    @Test
+    fun v1BackupPopupMsMapsToPulseHoldPercent() {
+        val restored = SmartIslandSettings.fromJson("""{"settings": {"popupMs": 2700}}""")
+        assertEquals(150, restored.pulseHoldPercent)
+        val clamped = SmartIslandSettings.fromJson("""{"settings": {"popupMs": 5000}}""")
+        assertEquals(SmartIslandSettings.MAX_PULSE_HOLD_PERCENT, clamped.pulseHoldPercent)
+    }
 }

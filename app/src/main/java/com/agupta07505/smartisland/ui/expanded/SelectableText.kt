@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.TextToolbarStatus
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.agupta07505.smartisland.BuildConfig
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.model.CardLinks
 import com.agupta07505.smartisland.model.SelectionBarPlacement
@@ -119,7 +120,7 @@ private var composeProbed = false
 // debug only: the build strips the META-INF version files, so we check for classes instead
 @Suppress("DEPRECATION")
 private fun logComposeProbe(defaultToolbar: Any, context: Context) {
-    if (composeProbed) return
+    if (!BuildConfig.DEBUG || composeProbed) return
     composeProbed = true
     SelectionToolbarLog.log("compose probe: default toolbar=${defaultToolbar::class.java.name} sdk=${android.os.Build.VERSION.SDK_INT}")
     PROBE_CLASSES.forEach { name ->
@@ -335,7 +336,9 @@ private fun SelectableBody(
     val inputMode = LocalInputModeManager.current
     val defaultToolbar = LocalTextToolbar.current
     val probeContext = LocalContext.current
-    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { logComposeProbe(defaultToolbar, probeContext) } }
+    if (BuildConfig.DEBUG) {
+        LaunchedEffect(Unit) { withContext(Dispatchers.IO) { logComposeProbe(defaultToolbar, probeContext) } }
+    }
     state.diagnostics = {
         "viewFocused=${view.isFocused} windowFocus=${view.hasWindowFocus()} touchMode=${view.isInTouchMode} " +
             "inputMode=${inputMode.inputMode}"

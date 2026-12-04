@@ -139,6 +139,7 @@ data class SmartIslandSettings(
     val materialYou: Boolean = false,
     val accentColor: Long = DEFAULT_ACCENT_COLOR,
     val expandedTheme: String = EXPANDED_THEME_DARK,
+    /** Font id in [VALID_FONTS] or `custom:<file name>`. */
     val islandFont: String = FONT_INTER_DISPLAY,
     val fontMixEnabled: Boolean = false,
     /** Font for normal weight and lighter text; empty = the island font. */
@@ -190,6 +191,7 @@ data class SmartIslandSettings(
     val landscapeCornerRadius: Float = 22f,
     val landscapeOpacity: Float = 1f,
     val landscapeCircleSize: Float = 26f,
+    /** 0 = invisible (still accepts taps). */
     val landscapeCircleOpacity: Float = 0f,
     val landscapeCircleEdgeInset: Float = 16f,
     val landscapeCircleYOffset: Float = 12f,
@@ -201,12 +203,14 @@ data class SmartIslandSettings(
     val edgePill: EdgePillTuning = EdgePillTuning(),
     val disabledEventsLandscape: Set<String> = emptySet(),
     val foldDisabledSomewhere: Set<String> = emptySet(),
+    /** Milliseconds before static cards collapse back to the idle cutout (see [idleTimeoutNever]). */
     val idleTimeoutMs: Int = IslandTimings.STATIC_IDLE_TIMEOUT_MS.toInt(),
     val idleTimeoutNever: Boolean = false,
     val batteryWarningMs: Int = IslandTimings.BATTERY_WARNING_CARD_MS.toInt(),
     /** Multiplier on every pulse hold of the collapsed pill, in percent (100 = as designed). */
     val pulseHoldPercent: Int = DEFAULT_PULSE_HOLD_PERCENT,
     val secondaryMergeMs: Int = IslandTimings.SECONDARY_IDLE_MS.toInt(),
+    /** Minutes without an update before dropping a transfer card; 0 = never. */
     val transferExpiryMinutes: Int = DEFAULT_TRANSFER_EXPIRY_MINUTES,
     val idleWidgetsEnabled: Boolean = false,
     val idleWidgetsEnabledLandscape: Boolean = false,
@@ -220,6 +224,7 @@ data class SmartIslandSettings(
     val idleGlyphTickSeconds: Float = IdleSlots.DEFAULT_TICK_SECONDS,
     val idleWidgetIds: String = IdleWidgets.DEFAULT_IDS,
     val idleWidgetCycleSeconds: Int = IdleWidgets.DEFAULT_CYCLE_SECONDS,
+    /** Seconds of inactivity before the widget island closes; 0 = never. */
     val widgetIslandCloseSeconds: Int = WidgetIslandTimer.DEFAULT_SECONDS,
     /** What the charging battery island shows besides percent. */
     val widgetIslandBatteryMetric: String = WidgetIslandContent.BATTERY_WATT,

@@ -389,9 +389,11 @@ internal fun SmartIslandSettings.readJsonTimingsAndIdleSwitches(r: BackupReader)
         else obj.optInt("idleTimeoutMs", defaults.idleTimeoutMs) >= LEGACY_IDLE_TIMEOUT_NEVER_MS,
         batteryWarningMs = obj.optInt("batteryWarningMs", defaults.batteryWarningMs)
             .coerceIn(MIN_BATTERY_WARNING_MS, MAX_BATTERY_WARNING_MS),
-        // a backup from before the setting has no key and imports as 100
-        pulseHoldPercent = obj.optInt("pulseHoldPercent", defaults.pulseHoldPercent)
-            .coerceIn(MIN_PULSE_HOLD_PERCENT, MAX_PULSE_HOLD_PERCENT),
+        pulseHoldPercent = when {
+            obj.has("pulseHoldPercent") -> obj.optInt("pulseHoldPercent", defaults.pulseHoldPercent)
+            obj.has("popupMs") -> legacyPopupMsToHoldPercent(obj.optInt("popupMs", 1_800))
+            else -> defaults.pulseHoldPercent
+        }.coerceIn(MIN_PULSE_HOLD_PERCENT, MAX_PULSE_HOLD_PERCENT),
         transferExpiryMinutes = obj.optInt("transferExpiryMinutes", defaults.transferExpiryMinutes)
             .coerceIn(0, MAX_TRANSFER_EXPIRY_MINUTES),
         idleWidgetsEnabled = obj.optBoolean("idleWidgetsEnabled", defaults.idleWidgetsEnabled),
