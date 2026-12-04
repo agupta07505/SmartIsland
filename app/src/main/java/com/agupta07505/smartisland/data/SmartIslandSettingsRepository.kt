@@ -93,6 +93,9 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
         }
     }
 
+    private suspend fun migrateLegacyDefaultsOnce() =
+        migrateOnce(SettingsKeys.LegacyDefaultsMigrated, ::applyLegacyDefaultsMigration)
+
     private suspend fun migrateLandscapeShapeOnce() =
         migrateOnce(SettingsKeys.LandscapePillMigrated) {
             it[SettingsKeys.LandscapeShape] = SmartIslandSettings.LANDSCAPE_SHAPE_PILL
@@ -110,7 +113,13 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
         get() = CameraCutoutDetector.isTeardrop(context)
 
     override val settings: Flow<SmartIslandSettings> = context.smartIslandDataStore.data
-        .onStart { if (activeProfile == null) { migrateLandscapeShapeOnce(); migrateEdgePillSizeOnce() } }
+        .onStart {
+            if (activeProfile == null) {
+                migrateLegacyDefaultsOnce()
+                migrateLandscapeShapeOnce()
+                migrateEdgePillSizeOnce()
+            }
+        }
         .catch { error ->
             if (error is IOException) {
                 AppLogRecorder.e(TAG, "could not read settings, using defaults", error)

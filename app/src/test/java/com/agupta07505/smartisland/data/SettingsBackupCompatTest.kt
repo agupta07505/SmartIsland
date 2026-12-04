@@ -93,7 +93,9 @@ class SettingsBackupCompatTest {
             .filter { !Modifier.isStatic(it.modifiers) && !it.isSynthetic }
             .map { it.name }
             .toSet()
-        val fields = (fieldNames(SmartIslandSettings::class.java) - "modeColors") + fieldNames(ModeColors::class.java)
+        val fields = ((fieldNames(SmartIslandSettings::class.java) - "modeColors") + fieldNames(ModeColors::class.java))
+            .map { if (it == "autoExpandDuringDnd") "showDuringDnd" else it }
+            .toSet()
         val keys = exported(SmartIslandSettings.Default).keys().asSequence().toSet()
         assertEquals("fields missing from the export", emptySet<String>(), fields - keys - notBackedUp)
         assertEquals("exported keys with no field", emptySet<String>(), keys - fields)
@@ -175,6 +177,10 @@ class SettingsBackupCompatTest {
             return
         }
         assertTrue("settings_defaults.golden is missing; run once with UPDATE_GOLDEN=1 and review it", golden.exists())
-        assertEquals("a default changed; if intended, regenerate with UPDATE_GOLDEN=1", golden.readText(), actual)
+        assertEquals(
+            "a default changed; if intended, regenerate with UPDATE_GOLDEN=1",
+            golden.readText().replace("\r\n", "\n"),
+            actual
+        )
     }
 }

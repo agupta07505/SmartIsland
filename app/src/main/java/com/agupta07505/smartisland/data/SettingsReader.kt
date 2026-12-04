@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.data
 
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import com.agupta07505.smartisland.model.EdgePillTuning
 import com.agupta07505.smartisland.model.EventColors
@@ -28,6 +29,27 @@ import com.agupta07505.smartisland.model.WidgetIslandContent
 import com.agupta07505.smartisland.model.WidgetIslandTimer
 import com.agupta07505.smartisland.util.AnimationSpeed
 import com.agupta07505.smartisland.util.HapticStrength
+
+private val migrationOnlyKeys = setOf(
+    SettingsKeys.LandscapePillMigrated,
+    SettingsKeys.EdgePillPortraitSize,
+    SettingsKeys.CutoutFitDone,
+    SettingsKeys.NoCutoutPromptDone,
+    SettingsKeys.LegacyDefaultsMigrated
+)
+
+internal fun applyLegacyDefaultsMigration(prefs: MutablePreferences) {
+    if (prefs.asMap().keys.none { it !in migrationOnlyKeys }) return
+    if (prefs[SettingsKeys.ShowOnLockScreen] == null) {
+        prefs[SettingsKeys.ShowOnLockScreen] = false
+    }
+    if (prefs[SettingsKeys.HideFromNotificationShade] == null) {
+        prefs[SettingsKeys.HideFromNotificationShade] = true
+    }
+    if (prefs[SettingsKeys.IslandFont] == null) {
+        prefs[SettingsKeys.IslandFont] = SmartIslandSettings.FONT_LORA
+    }
+}
 
 /**
  * Every value is checked, a bad or missing one falls back to its default

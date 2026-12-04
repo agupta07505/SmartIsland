@@ -49,6 +49,7 @@ boolean idle_widgets_enabled
 boolean idle_widgets_enabled_landscape
 boolean landscape_pill_migrated_l2
 boolean led_tick_stagger
+boolean legacy_defaults_migrated_v1
 boolean liquid_glass_theme
 boolean live_activities_enabled
 boolean material_you

@@ -264,4 +264,6 @@ internal object SettingsKeys {
     val CutoutFitDone = booleanPreferencesKey("cutout_fit_done")
     /** Set once the no-cutout prompt was answered or closed. */
     val NoCutoutPromptDone = booleanPreferencesKey("no_cutout_prompt_done")
+    /** Set once prior-release defaults were preserved for existing installs. */
+    val LegacyDefaultsMigrated = booleanPreferencesKey("legacy_defaults_migrated_v1")
 }

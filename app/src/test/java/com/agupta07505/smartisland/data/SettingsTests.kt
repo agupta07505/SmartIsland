@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.data
 
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.agupta07505.smartisland.model.IslandEvent
 import com.agupta07505.smartisland.model.SwipeAction
 import com.agupta07505.smartisland.util.AnimationSpeed
@@ -622,5 +623,30 @@ class StatusBarSettingsPlanTest {
             statusBarHiddenSystemIcons = setOf("wifi", "battery")
         )
         assertEquals(StatusBarPlan(false, true, false, setOf("wifi", "battery")), settings.statusBarPlan())
+    }
+}
+
+class LegacyDefaultsMigrationTest {
+    @Test
+    fun freshInstallKeepsNewDefaults() {
+        val prefs = mutablePreferencesOf()
+        applyLegacyDefaultsMigration(prefs)
+        val settings = readSettings(prefs, teardropPhone = false)
+        assertEquals(SmartIslandSettings.Default.showOnLockScreen, settings.showOnLockScreen)
+        assertEquals(SmartIslandSettings.Default.hideFromNotificationShade, settings.hideFromNotificationShade)
+        assertEquals(SmartIslandSettings.Default.islandFont, settings.islandFont)
+    }
+
+    @Test
+    fun existingInstallPreservesPreviousDefaultsWithoutOverwritingCustomChoices() {
+        val prefs = mutablePreferencesOf(
+            SettingsKeys.WelcomeDialogShown to true,
+            SettingsKeys.IslandFont to SmartIslandSettings.FONT_POPPINS
+        )
+        applyLegacyDefaultsMigration(prefs)
+        val settings = readSettings(prefs, teardropPhone = false)
+        assertFalse(settings.showOnLockScreen)
+        assertTrue(settings.hideFromNotificationShade)
+        assertEquals(SmartIslandSettings.FONT_POPPINS, settings.islandFont)
     }
 }

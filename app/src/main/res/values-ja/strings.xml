@@ -29,6 +29,8 @@
     <string name="card_notification_history_desc">グループ化および自動クリーニングによる保存された通知</string>
     <string name="card_notification_history_status_active">アクティブ</string>
     <string name="card_color_studio_title">色とオパシティ</string>
+    <string name="event_colors_reset_all">すべてリセット</string>
+    <string name="event_color_reset">リセット</string>
     <string name="card_color_studio_desc">背景の不透明度、アルバムの背景ドロップ&amp;カラーテーマ</string>
     <string name="card_color_studio_status">%1$d%%の特長 オパシティ</string>
     <string name="card_gestures_guide_title">ジャンル</string>
@@ -93,6 +95,13 @@
     <string name="shadow_deep">フィードバック</string>
     <string name="toast_applied_center_preset">応用センターホールプリセット</string>
     <string name="toast_applied_wide_preset">応用ワイドアイランドプリセット</string>
+    <string name="redetect_cutout">カメラカットアウトを再検出</string>
+    <string name="redetect_cutout_desc">現在のサイズと位置を置き換えて、端末で検出されたカットアウトにピルを合わせます。</string>
+    <string name="redetect_cutout_confirm">ピルのサイズ、位置、角丸を検出されたカットアウトに置き換え、手動カットアウトをオフにします。</string>
+    <string name="redetect_cutout_yes">はい、再検出する</string>
+    <string name="redetect_cutout_rotate">再検出するには端末を縦向きにしてください。</string>
+    <string name="toast_redetect_done">検出されたカットアウトに合わせました (%1$s)</string>
+    <string name="toast_redetect_none">この端末はカメラカットアウト情報を報告していません</string>
     <string name="toast_applied_left_preset">応用左コーナープリセット(%1$d dp)</string>
     <string name="toast_applied_right_preset">応用直角プリセット(+%1$d dp)</string>
     <string name="opacity_card_title">アイランドオパシティ&amp;透明性</string>
@@ -186,10 +195,14 @@
     <string name="privacy_app_icon_only">アプリアイコンのみ(プライベート)</string>
     <string name="privacy_full_content">フルコンテンツプレビュー</string>
     <string name="toggle_network_access_title">ネットワークアクセスとリリースチェック</string>
-    <string name="toggle_network_access_desc">リリースの更新とインサイトについては、GitHubに非認証、読み取り専用クエリを許可します。 100%%の厳密なオフライン モードを強制するために消えて下さい.</string>
+    <string name="toggle_network_access_desc">アプリがGitHubで更新を確認できるようにします。オフ = 完全オフライン。</string>
     <string name="display_rules_title">ディスプレイ&amp;インタラクションルール</string>
     <string name="display_rules_desc">自動拡張、クイックアクションボタン、シェードミラーリングをカスタマイズ</string>
     <string name="toggle_auto_expand_title">新規通知の自動展開</string>
+    <string name="toggle_suggested_replies_title">スマートリプライ</string>
+    <string name="toggle_copy_code_chip_title">コードコピーチップ</string>
+    <string name="toggle_copy_code_chip_desc">ワンタイムコードのメッセージに「コードをコピー」チップを表示します。アプリ独自のボタン、Androidの提案（拡張通知とスマートリプライが必要）、島独自の検出の順で使用します。</string>
+    <string name="toggle_suggested_replies_desc">メッセージカードにワンタップ返信チップを表示します。Android設定で「拡張通知」をオンにする必要があります。</string>
     <string name="toggle_auto_expand_desc">新しいアラートが到着したら、またはピルで最小限に保たれると、オープンアイランドカードがポップアップします。 アプリは、大声(非サイレント)通知のみで起動します。アプリリスト内のアプリごとに変更し、ホームタブでイベントごとに変更します.</string>
     <string name="toggle_quick_actions_title">通知クイックアクション</string>
     <string name="toggle_quick_actions_desc">アクション可能なボタンを表示 応答, マーク読み取り, 拡張カードで却下</string>
@@ -197,6 +210,10 @@
     <string name="toggle_mirror_only_desc">スマートアイランドでのみ通知を表示し、デフォルトの通知シェードから隠す</string>
     <string name="toggle_auto_hide_idle_title">オートハイドの丸いときの丸薬</string>
     <string name="toggle_auto_hide_idle_desc">アクティブなアラート、音楽、または動的イベントがない場合、ピルを完全に隠す</string>
+    <string name="landscape_layout_style_title">横向きレイアウト</string>
+    <string name="landscape_layout_style_classic">クラシック</string>
+    <string name="landscape_layout_style_edge">エッジピル</string>
+    <string name="landscape_layout_style_desc">クラシックは従来のレイアウトです。エッジピルはカメラ側の端に縦長のピルを表示し、その横にカードを出します。</string>
     <string name="toggle_show_in_landscape_title">風景モードの表示</string>
     <string name="toggle_show_in_landscape_desc">デバイスを回転させるとスマートアイランドが見える状態の方向に保つ</string>
     <string name="toggle_bluetooth_battery_title">Bluetoothバッテリー&amp;イヤホンアニメーション</string>
@@ -292,6 +309,7 @@
     <string name="otp_copied">コードをコピーしました</string>
     <string name="otp_copy_failed">コードをコピーできませんでした</string>
     <string name="selection_select_all">すべて選択</string>
+    <string name="reply_unavailable">この通知には返信できなくなりました。入力したテキストは保持されます。</string>
     <string name="selection_cut">切り取り</string>
     <string name="selection_paste">貼り付け</string>
     <string name="quick_launch_open_settings">スマートアイランドの設定を開く</string>
@@ -354,6 +372,8 @@
     <string name="y_offset_locked_notch_mode">ノッチモードでトップエッジ(0 dp)にドッキング</string>
     <string name="circle_position_card_title">コンパニオンサークルポジション</string>
     <string name="circle_position_card_desc">メインピルの左側または右側に二次マルチタスクサークルが表示されるかどうかを選択します.</string>
+    <string name="circle_position_side_camera_note">カメラと反対側に固定されます。</string>
+    <string name="x_offset_side_camera_note">側面カメラ: ピルはカメラ上に配置され、これは微調整のみ行います。</string>
     <string name="circle_position_right">右側</string>
     <string name="circle_position_left">左サイド</string>
     <string name="tab_demo">デモデモ</string>
@@ -550,8 +570,8 @@
     <string name="gesture_sensitivity_low">低い</string>
     <string name="gesture_sensitivity_normal">ノーマル</string>
     <string name="gesture_sensitivity_high">高い</string>
-    <string name="toggle_show_during_dnd_title">Do Not Disturb中に島を表示</string>
-    <string name="toggle_show_during_dnd_desc">通知を隠さないときにカードを表示し続ける。 アラートの音はミュートされます.</string>
+    <string name="toggle_expand_during_dnd_title">サイレントモード中に自動展開</string>
+    <string name="toggle_expand_during_dnd_desc">サイレントモード中もカードが自動で展開するようにします。オフの場合、ピル内のみに表示されます。音声はミュートのままです。</string>
     <string name="option_expanded_card">拡大カード</string>
     <string name="option_expanded_card_desc">このアプリのカードのカードをタップすると、大きなカードが開きます.</string>
     <string name="tag_card_never_expands">カードは決して拡大しません</string>
@@ -730,8 +750,13 @@
     <string name="content_pill_same_title">コンテンツと同じサイズ</string>
     <string name="content_pill_same_desc">通知、イベント、または音楽を表示したときに、同じサイズのカットアウトを破棄してください。 オフ:カードが置かれるときサイズに下を伸ばし、収縮は戻ります.</string>
     <string name="slider_content_pill_width">コンテンツの折り畳み幅</string>
+    <string name="edge_content_pill_same_desc">コンテンツ表示中もエッジピルのサイズを変えません。オフ（既定）: 下のサイズまで伸びてから元に戻ります。</string>
     <string name="toggle_live_events_foreground_title">フォアグラウンドアプリでのライブイベント</string>
     <string name="toggle_live_events_foreground_desc">自分のアプリが開いている間も、アイランドに表示し続けるライブカードを選択します</string>
+    <string name="toggle_hide_in_fullscreen_title">全画面アプリで非表示</string>
+    <string name="toggle_hide_in_fullscreen_desc">動画やゲームでステータスバーがない間、島を隠します。少し見るにはカメラカットアウトをタップするか新しいイベントをお待ちください。縦向きとエッジピルの横向きに対応します。</string>
+    <string name="toggle_hide_in_shade_title">通知シェードで非表示</string>
+    <string name="toggle_hide_in_shade_desc">通知パネルやクイック設定が開いている間、島を完全に隠します。パネルを閉じると戻ります。</string>
     <string name="utilities_editor_full">すべてのユーティリティセルが取られる。 最初に削除します.</string>
     <string name="idle_alarm_hide_far_title">遠く離れたとき警報を隠して下さい</string>
     <string name="idle_alarm_hide_far_desc">Don\'t は 12 時間以上離れている間、錠剤の次の警報を表示しません.</string>
@@ -907,4 +932,22 @@
     <string name="call_ended">通話終了</string>
     <string name="call_hung_up">相手が切りました</string>
     <string name="call_duration">通話時間</string>
+    <string name="cutout_style_title">カメラ位置</string>
+    <string name="cutout_style_auto">自動</string>
+    <string name="cutout_style_auto_not_detected">自動（未検出）</string>
+    <string name="cutout_style_left">左</string>
+    <string name="cutout_style_center">中央</string>
+    <string name="cutout_style_right">右</string>
+    <string name="cutout_style_teardrop">ティアドロップ</string>
+    <string name="cutout_no_detect_banner">カメラカットアウトが検出されませんでした。カメラの位置を選択して島を合わせてください。</string>
+    <string name="cutout_detected_line">検出済み: %1$s、%2$d dp</string>
+    <string name="cutout_assumed_note">検出されなかったため、中央カメラとして扱います。調整するには「中央」または「ティアドロップ」を選択してください。</string>
+    <string name="cutout_x_offset">横に移動 (X)</string>
+    <string name="cutout_size_radius">サイズ（半径）</string>
+    <string name="cutout_teardrop_width">ティアドロップの幅</string>
+    <string name="cutout_teardrop_depth">ティアドロップの深さ（上端から）</string>
+    <string name="cutout_prompt_title">カメラの位置はどこですか？</string>
+    <string name="cutout_prompt_body">この端末ではカメラカットアウトが検出されませんでした。位置が合うようにSmart Islandへカメラの場所を指定してください。後で「位置」の「カメラカットアウト」から変更できます。</string>
+    <string name="cutout_prompt_action">カメラ位置を設定</string>
+    <string name="cutout_prompt_dismiss">今はしない</string>
 </resources>

@@ -29,6 +29,8 @@
     <string name="card_notification_history_desc">Notificações salvas com agrupamento &amp; limpeza automática</string>
     <string name="card_notification_history_status_active">Activo</string>
     <string name="card_color_studio_title">Cores e opacidade</string>
+    <string name="event_colors_reset_all">Redefinir tudo</string>
+    <string name="event_color_reset">Redefinir</string>
     <string name="card_color_studio_desc">Opacidade de fundo, contexto do álbum e temas de cores</string>
     <string name="card_color_studio_status">%1$d%% Opacidade</string>
     <string name="card_gestures_guide_title">Gestos</string>
@@ -93,6 +95,13 @@
     <string name="shadow_deep">Profundidade</string>
     <string name="toast_applied_center_preset">Predefinição do buraco do centro aplicado</string>
     <string name="toast_applied_wide_preset">Predefinição de Ilha Ampla Aplicada</string>
+    <string name="redetect_cutout">Redetectar recorte da câmera</string>
+    <string name="redetect_cutout_desc">Ajusta a pílula ao recorte detectado do seu telefone, substituindo o tamanho e a posição atuais.</string>
+    <string name="redetect_cutout_confirm">Substitui o tamanho, a posição e o raio dos cantos da pílula pelo recorte detectado e desativa o recorte manual.</string>
+    <string name="redetect_cutout_yes">Sim, redetectar</string>
+    <string name="redetect_cutout_rotate">Segure o telefone na vertical para redetectar.</string>
+    <string name="toast_redetect_done">Ajustado ao recorte detectado (%1$s)</string>
+    <string name="toast_redetect_none">Este dispositivo não informa nenhum recorte de câmera</string>
     <string name="toast_applied_left_preset">Predefinição do canto esquerdo aplicado (%1$d dp)</string>
     <string name="toast_applied_right_preset">Predefinição do canto direito aplicado (+%1$d dp)</string>
     <string name="opacity_card_title">Opacidade e Transparência da Ilha</string>
@@ -186,10 +195,14 @@
     <string name="privacy_app_icon_only">Apenas Ícone de Aplicação (Privado)</string>
     <string name="privacy_full_content">Antevisão do Conteúdo Completo</string>
     <string name="toggle_network_access_title">Verificações de Acesso e Lançamento em Rede</string>
-    <string name="toggle_network_access_desc">Permitir consultas não autenticadas e somente de leitura para o GitHub para atualizações de lançamento e insights. Desligue para aplicar o modo offline 100%%.</string>
+    <string name="toggle_network_access_desc">Permite que o app verifique atualizações no GitHub. Desativado = offline estrito.</string>
     <string name="display_rules_title">Mostrar as Regras de &amp; Interação</string>
     <string name="display_rules_desc">Personalize expansão automática, botões de ação rápida e espelhamento de sombra</string>
     <string name="toggle_auto_expand_title">Expandir automaticamente a Nova Notificação</string>
+    <string name="toggle_suggested_replies_title">Respostas sugeridas</string>
+    <string name="toggle_copy_code_chip_title">Chip de copiar código</string>
+    <string name="toggle_copy_code_chip_desc">Exibe um chip Copiar código em mensagens com códigos de uso único: primeiro o botão do próprio app, depois o do Android (requer Notificações avançadas e Respostas sugeridas) e por fim a detecção da própria ilha.</string>
+    <string name="toggle_suggested_replies_desc">Exibe chips de resposta com um toque nos cartões de mensagem. Requer Notificações avançadas ativadas nas configurações do Android.</string>
     <string name="toggle_auto_expand_desc">Abra o cartão ilha quando novos alertas chegam, ou manter minimizado em pílula. Os aplicativos começam com notificações altas (não silenciosas) somente; altere-as por aplicativo na lista de aplicativos e por evento na aba Casa.</string>
     <string name="toggle_quick_actions_title">Acções Rápidas de Notificação</string>
     <string name="toggle_quick_actions_desc">Mostrar os botões acionáveis como Responder, Marcar Ler e Desactivar na carta expandida</string>
@@ -197,6 +210,10 @@
     <string name="toggle_mirror_only_desc">Mostrar a notificação apenas em Smart Island e esconder do tom de notificação padrão</string>
     <string name="toggle_auto_hide_idle_title">Esconder automaticamente o comprimido quando inactivo</string>
     <string name="toggle_auto_hide_idle_desc">Ocultar a pílula completamente quando não houver alertas ativos, música ou eventos dinâmicos</string>
+    <string name="landscape_layout_style_title">Layout em paisagem</string>
+    <string name="landscape_layout_style_classic">Clássico</string>
+    <string name="landscape_layout_style_edge">Pílula lateral</string>
+    <string name="landscape_layout_style_desc">Clássico é o layout original. Pílula lateral é uma pílula vertical na borda da câmera, com o cartão ao lado dela.</string>
     <string name="toggle_show_in_landscape_title">Mostrar no modo Paisagem</string>
     <string name="toggle_show_in_landscape_desc">Mantenha Smart Island visível ao rodar o dispositivo para orientação da paisagem</string>
     <string name="toggle_bluetooth_battery_title">Animação para Baterias e Earbuds Bluetooth</string>
@@ -292,6 +309,7 @@
     <string name="otp_copied">Código copiado</string>
     <string name="otp_copy_failed">Não foi possível copiar o código</string>
     <string name="selection_select_all">Selecionar tudo</string>
+    <string name="reply_unavailable">Não é mais possível responder a esta notificação. Seu texto foi mantido.</string>
     <string name="selection_cut">Recortar</string>
     <string name="selection_paste">Colar</string>
     <string name="quick_launch_open_settings">Abrir as configurações da ilha inteligente</string>
@@ -354,6 +372,8 @@
     <string name="y_offset_locked_notch_mode">Acoplada à borda superior (0 dp) no modo Entalhe</string>
     <string name="circle_position_card_title">Posição do Círculo do Companheiro</string>
     <string name="circle_position_card_desc">Escolha se o círculo secundário multitarefa aparece no lado esquerdo ou direito da pílula principal.</string>
+    <string name="circle_position_side_camera_note">Fixo no lado oposto à câmera.</string>
+    <string name="x_offset_side_camera_note">Câmera lateral: a pílula fica sobre a câmera, isto apenas faz um ajuste fino.</string>
     <string name="circle_position_right">Lado direito</string>
     <string name="circle_position_left">Lado esquerdo</string>
     <string name="tab_demo">Demonstração</string>
@@ -550,8 +570,8 @@
     <string name="gesture_sensitivity_low">Baixo</string>
     <string name="gesture_sensitivity_normal">Normal</string>
     <string name="gesture_sensitivity_high">Alta</string>
-    <string name="toggle_show_during_dnd_title">Mostrar a ilha durante Não Perturbar</string>
-    <string name="toggle_show_during_dnd_desc">Continue a mostrar cartas enquanto Não Perturba as notificações. Os sons de alerta ficam mudos.</string>
+    <string name="toggle_expand_during_dnd_title">Expandir automaticamente no Não Perturbar</string>
+    <string name="toggle_expand_during_dnd_desc">Permite que os cartões abram a ilha sozinhos enquanto Não Perturbe estiver ativado. Desativado, aparecem apenas na pílula. Os sons continuam silenciados.</string>
     <string name="option_expanded_card">Cartão expandido</string>
     <string name="option_expanded_card_desc">Tocar no cartão deste aplicativo abre o cartão grande.</string>
     <string name="tag_card_never_expands">O cartão nunca se expande</string>
@@ -628,7 +648,7 @@
     <string name="idle_widget_clock_desc">Nenhum relógio (a barra de estado tem um). A cada hora completa a hora e os minutos passam no recorte, o que quer que ele mostre, 12 ou 24 horas como o sistema.</string>
     <string name="cal_cfg_title">Calendário: o próximo evento</string>
     <string name="cal_cfg_no_permission">Permitir o acesso ao calendário para que o próximo evento possa ser mostrado. Todos os dias, eventos cancelados e recusados são ignorados.</string>
-    <string name="cal_cfg_intro">O widget de data da ilha nomeia o seu próximo evento sob a data (por exemplo "Standup · 10:30", "em 25 min"). Os eventos são lidos apenas neste telefone.</string>
+    <string name="cal_cfg_intro">O widget de data da ilha nomeia o seu próximo evento sob a data (por exemplo \"Standup · 10:30\", \"em 25 min\"). Os eventos são lidos apenas neste telefone.</string>
     <string name="cal_cfg_allowed">O acesso ao calendário é permitido.</string>
     <string name="cal_cfg_allow">Permitir o acesso ao calendário</string>
     <string name="idle_battery_only_charging_title">Bateria: somente quando carregar</string>
@@ -730,8 +750,13 @@
     <string name="content_pill_same_title">Mesmo tamanho com conteúdo</string>
     <string name="content_pill_same_desc">Mantenha o recorte colapsado do mesmo tamanho quando ele mostra uma notificação, evento ou música. Desligado: estende-se para o tamanho abaixo e encolhe quando o cartão é colocado fora.</string>
     <string name="slider_content_pill_width">Largura de recorte colapsada com conteúdo</string>
+    <string name="edge_content_pill_same_desc">Mantém a pílula lateral do mesmo tamanho ao exibir conteúdo. Desativado (padrão): ela estica até o tamanho abaixo e depois volta a encolher.</string>
     <string name="toggle_live_events_foreground_title">Eventos ao vivo em aplicativos de primeiro plano</string>
     <string name="toggle_live_events_foreground_desc">Escolha quais cartões ao vivo continuam na ilha enquanto o próprio aplicativo está aberto</string>
+    <string name="toggle_hide_in_fullscreen_title">Ocultar em apps em tela cheia</string>
+    <string name="toggle_hide_in_fullscreen_desc">Oculta a ilha enquanto um vídeo ou jogo estiver sem barra de status. Toque no recorte da câmera ou aguarde um novo evento para vê-la por um instante. Retrato e paisagem com a pílula lateral.</string>
+    <string name="toggle_hide_in_shade_title">Ocultar na barra de notificações</string>
+    <string name="toggle_hide_in_shade_desc">Oculta a ilha completamente enquanto a barra de notificações ou configurações rápidas estiver aberta. Ela volta quando a barra fecha.</string>
     <string name="utilities_editor_full">Todas as células de utilidade estão ocupadas. Remova um primeiro.</string>
     <string name="idle_alarm_hide_far_title">Esconder o alarme quando estiver longe</string>
     <string name="idle_alarm_hide_far_desc">Não mostrar o próximo alarme na pílula, enquanto ele está a mais de 12 horas de distância.</string>
@@ -815,7 +840,7 @@
     <string name="net_cfg_conn_any">Qualquer ligação</string>
     <string name="net_cfg_conn_wifi">Apenas Wi-Fi</string>
     <string name="net_cfg_conn_mobile">Apenas móvel</string>
-    <string name="net_cfg_conn_note">Wi-Fi só esconde o widget em dados móveis. O telemóvel só o mostra apenas em dados móveis. A ilha sempre mostra a conexão atual, o total de hoje para ela (contado enquanto este widget é ligado) e uma linha "Economia de dados ativada" enquanto a Economia de dados do Android estiver ativada.</string>
+    <string name="net_cfg_conn_note">Wi-Fi só esconde o widget em dados móveis. O telemóvel só o mostra apenas em dados móveis. A ilha sempre mostra a conexão atual, o total de hoje para ela (contado enquanto este widget é ligado) e uma linha \"Economia de dados ativada\" enquanto a Economia de dados do Android estiver ativada.</string>
     <string name="net_conn_wifi">Wi-Fi</string>
     <string name="net_conn_mobile">Dados móveis</string>
     <string name="net_conn_other">Rede</string>
@@ -907,4 +932,22 @@
     <string name="call_ended">Chamada encerrada</string>
     <string name="call_hung_up">Desligaram</string>
     <string name="call_duration">Duração</string>
+    <string name="cutout_style_title">Posição da câmera</string>
+    <string name="cutout_style_auto">Automático</string>
+    <string name="cutout_style_auto_not_detected">Automático (não detectado)</string>
+    <string name="cutout_style_left">Esquerda</string>
+    <string name="cutout_style_center">Centro</string>
+    <string name="cutout_style_right">Direita</string>
+    <string name="cutout_style_teardrop">Gota</string>
+    <string name="cutout_no_detect_banner">Nenhum recorte de câmera detectado. Escolha onde fica sua câmera para alinhar a ilha.</string>
+    <string name="cutout_detected_line">Detectado: %1$s, %2$d dp</string>
+    <string name="cutout_assumed_note">Nada foi detectado, então a ilha assume uma câmera central. Escolha Centro ou Gota para ajustar.</string>
+    <string name="cutout_x_offset">Mover lateralmente (X)</string>
+    <string name="cutout_size_radius">Tamanho (raio)</string>
+    <string name="cutout_teardrop_width">Largura da gota</string>
+    <string name="cutout_teardrop_depth">Profundidade da gota (a partir da borda superior)</string>
+    <string name="cutout_prompt_title">Onde fica a sua câmera?</string>
+    <string name="cutout_prompt_body">Nenhum recorte de câmera foi detectado neste telefone. Informe ao Smart Island onde fica a câmera para alinhar a ilha. Você pode mudar isso depois em Posição, em Recorte da câmera.</string>
+    <string name="cutout_prompt_action">Definir posição da câmera</string>
+    <string name="cutout_prompt_dismiss">Agora não</string>
 </resources>
