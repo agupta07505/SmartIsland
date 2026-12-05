@@ -199,7 +199,6 @@ tasks.withType<Test>().configureEach {
     testLogging {
         events("failed")
         exceptionFormat = TestExceptionFormat.FULL
-        showStandardStreams = true
     }
 }
 
@@ -237,8 +236,10 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("io.mockk:mockk:1.13.10")
     testImplementation("org.robolectric:robolectric:4.14.1")
-    // Keep in sync with Robolectric 4.14.1 PREINSTRUMENTED_VERSION (7) and @Config(sdk = [34]) in tests.
+    // Keep in sync with Robolectric 4.14.1 PREINSTRUMENTED_VERSION (7):
+    // SDK 34 for @Config(sdk = [34]) tests and SDK 35 (maxKnownSdk) for loadAppPackage.
     robolectricSdk("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricSdk("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
     testImplementation("app.cash.turbine:turbine:1.1.0")
