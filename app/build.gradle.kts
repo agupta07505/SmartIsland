@@ -162,17 +162,31 @@ baselineProfile {
     automaticGenerationDuringBuild = false
 }
 
-// Resolve Robolectric's Android framework JARs through Gradle so unit tests run offline against
-// Gradle's cache instead of Robolectric's runtime HttpURLConnection fetcher.
-val robolectricSdk by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-    isTransitive = false
+// Resolve each Robolectric Android framework JAR in its own configuration so Gradle does not
+// collapse multiple versions of org.robolectric:android-all-instrumented to the highest one,
+// and unit tests run offline against Gradle's cache instead of Robolectric's HttpURLConnection fetcher.
+val robolectricSdkDeps = listOf(
+    // Keep in sync with Robolectric 4.14.1 PREINSTRUMENTED_VERSION (7):
+    // SDK 34 for @Config(sdk = [34]) tests and SDK 35 (maxKnownSdk) for loadAppPackage.
+    "org.robolectric:android-all-instrumented:14-robolectric-10818077-i7",
+    "org.robolectric:android-all-instrumented:15-robolectric-12650502-i7"
+)
+
+val robolectricSdkConfigurations = robolectricSdkDeps.mapIndexed { index, notation ->
+    configurations.create("robolectricSdk$index") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+        isTransitive = false
+    }.also { config ->
+        dependencies.add(config.name, notation)
+    }
 }
+
+val robolectricSdkFiles: FileCollection = files(robolectricSdkConfigurations)
 
 val robolectricDepsDir = layout.buildDirectory.dir("robolectric-deps")
 val syncRobolectricSdk by tasks.registering(Sync::class) {
-    from(robolectricSdk)
+    from(robolectricSdkFiles)
     into(robolectricDepsDir)
 }
 
@@ -193,7 +207,7 @@ tasks.withType<Test>().configureEach {
     jvmArgumentProviders.add(
         RobolectricOfflineArgs(
             sdkDir = robolectricDepsDir,
-            sdkFiles = robolectricSdk
+            sdkFiles = robolectricSdkFiles
         )
     )
     testLogging {
@@ -236,10 +250,6 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("io.mockk:mockk:1.13.10")
     testImplementation("org.robolectric:robolectric:4.14.1")
-    // Keep in sync with Robolectric 4.14.1 PREINSTRUMENTED_VERSION (7):
-    // SDK 34 for @Config(sdk = [34]) tests and SDK 35 (maxKnownSdk) for loadAppPackage.
-    robolectricSdk("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
-    robolectricSdk("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
     testImplementation("app.cash.turbine:turbine:1.1.0")
