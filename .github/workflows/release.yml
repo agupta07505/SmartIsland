@@ -228,7 +228,7 @@ jobs:
 
           ## Project links
 
-          [Full changelog](https://github.com/$GH_REPO/blob/main/CHANGELOG.md) · [Features and setup](https://github.com/$GH_REPO#readme) · [Privacy](https://github.com/$GH_REPO/blob/main/PRIVACY.md) · [Report a bug](https://github.com/$GH_REPO/issues/new?template=bug_report.md) · [Request a feature](https://github.com/$GH_REPO/issues/new?template=feature_request.md)
+          [Features and setup](https://github.com/$GH_REPO#readme) · [Privacy](https://github.com/$GH_REPO/blob/main/PRIVACY.md) · [Report a bug](https://github.com/$GH_REPO/issues/new?template=bug_report.md) · [Request a feature](https://github.com/$GH_REPO/issues/new?template=feature_request.md)
 
           ---
           EOF
