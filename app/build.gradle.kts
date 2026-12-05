@@ -5,6 +5,17 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
+import org.gradle.api.file.Directory
+import org.gradle.api.file.FileCollection
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.Sync
+import org.gradle.api.tasks.testing.Test
+import org.gradle.process.CommandLineArgumentProvider
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -150,6 +161,42 @@ baselineProfile {
     automaticGenerationDuringBuild = false
 }
 
+// Resolve Robolectric's Android framework JARs through Gradle so unit tests run offline against
+// Gradle's cache instead of Robolectric's runtime HttpURLConnection fetcher.
+val robolectricSdk by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = false
+}
+
+val robolectricDepsDir = layout.buildDirectory.dir("robolectric-deps")
+val syncRobolectricSdk by tasks.registering(Sync::class) {
+    from(robolectricSdk)
+    into(robolectricDepsDir)
+}
+
+class RobolectricOfflineArgs(
+    @get:Internal val sdkDir: Provider<Directory>,
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    val sdkFiles: FileCollection
+) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> = listOf(
+        "-Drobolectric.offline=true",
+        "-Drobolectric.dependency.dir=${sdkDir.get().asFile.absolutePath}"
+    )
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(syncRobolectricSdk)
+    jvmArgumentProviders.add(
+        RobolectricOfflineArgs(
+            sdkDir = robolectricDepsDir,
+            sdkFiles = robolectricSdk
+        )
+    )
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.02.01")
 
@@ -184,6 +231,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("io.mockk:mockk:1.13.10")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    // Keep in sync with Robolectric 4.14.1 PREINSTRUMENTED_VERSION (7) and @Config(sdk = [34]) in tests.
+    robolectricSdk("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
     testImplementation("app.cash.turbine:turbine:1.1.0")
