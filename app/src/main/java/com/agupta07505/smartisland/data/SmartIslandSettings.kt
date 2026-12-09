@@ -90,7 +90,7 @@ data class SmartIslandSettings(
     val hideWhenIdle: Boolean = false,
     val autoHidePill: Boolean = false,
     val autoHideTimeoutSeconds: Int = 5,
-    val showInLandscape: Boolean = true,
+    val showInLandscape: Boolean = false,
     val autoExpandOnNotification: Boolean = true,
     val autoExpandOnLockScreen: Boolean = true,
     val showSuggestedReplies: Boolean = false,

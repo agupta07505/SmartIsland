@@ -21,7 +21,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,13 +34,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.AppShortcutProvider
 import com.agupta07505.smartisland.data.LaunchableApp
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.ui.components.AppSearchField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -113,7 +115,9 @@ fun ExemptAppsCard(
                 }
             }
         }
-        OutlinedButton(onClick = { picking = true }) { Text("Select apps") }
+        OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.land_exempt_select_apps))
+        }
     }
 
     if (picking) {
@@ -125,15 +129,20 @@ fun ExemptAppsCard(
         }
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text(if (landscape) "Exempt apps (landscape)" else "Exempt apps (portrait)") },
+            title = {
+                Text(
+                    stringResource(
+                        if (landscape) R.string.land_exempt_dialog_landscape else R.string.land_exempt_dialog_portrait
+                    )
+                )
+            },
             text = {
                 Column {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        singleLine = true,
-                        placeholder = { Text("Search apps") },
-                        modifier = Modifier.fillMaxWidth()
+                    AppSearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = stringResource(R.string.search_installed_apps),
+                        clearContentDescription = stringResource(R.string.cd_search_clear)
                     )
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
                         items(shown, key = { it.packageName }) { app ->

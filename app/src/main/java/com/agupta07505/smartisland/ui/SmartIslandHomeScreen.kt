@@ -514,23 +514,26 @@ private fun PositionTab(
             )
         }
     }
-    AnimationSpeedSection(
-        settings = editing.settings,
-        repository = editing.repository,
-        landscape = editing.mode.landscape
-    )
-    MergeStyleSection(
-        settings = editing.settings,
-        repository = editing.repository,
-        landscape = editing.mode.landscape
-    )
-    IdleWidgetsSection(
-        settings = settings,
-        repository = resolvedRepository,
-        onOpenSettings = {
-            onNavigateTo(FeatureDetailSection.IdleWidgets)
-        }
-    )
+    val showLandscapeExtra = !editing.mode.landscape || editing.settings.showInLandscape
+    if (showLandscapeExtra) {
+        AnimationSpeedSection(
+            settings = editing.settings,
+            repository = editing.repository,
+            landscape = editing.mode.landscape
+        )
+        MergeStyleSection(
+            settings = editing.settings,
+            repository = editing.repository,
+            landscape = editing.mode.landscape
+        )
+        IdleWidgetsSection(
+            settings = settings,
+            repository = resolvedRepository,
+            onOpenSettings = {
+                onNavigateTo(FeatureDetailSection.IdleWidgets)
+            }
+        )
+    }
 }
 
 @NonRestartableComposable

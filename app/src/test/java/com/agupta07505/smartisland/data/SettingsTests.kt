@@ -38,6 +38,7 @@ class SmartIslandSettingsTest {
         assertEquals("FullContent", settings.lockScreenPrivacy)
         assertEquals(false, settings.showSuggestedReplies)
         assertEquals(false, settings.liquidGlassTheme)
+        assertEquals(false, settings.showInLandscape)
         assertEquals(true, settings.autoExpandOnNotification)
         assertEquals(true, settings.autoExpandOnLockScreen)
         assertEquals(true, settings.enableShadow)
