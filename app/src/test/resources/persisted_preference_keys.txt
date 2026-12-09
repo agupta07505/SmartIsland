@@ -65,6 +65,7 @@ boolean show_during_dnd
 boolean show_in_landscape
 boolean show_live_events_in_foreground
 stringSet show_in_foreground_events
+boolean show_music_lyrics
 boolean show_notification_actions
 boolean show_on_lock_screen
 boolean show_recent_apps

@@ -316,6 +316,7 @@ private fun SmartIslandSettings.readAppBehaviour(prefs: Preferences): SmartIslan
         notificationHistoryRetentionHours = prefs[SettingsKeys.NotificationHistoryRetentionHours]
             ?: defaults.notificationHistoryRetentionHours,
         showBluetoothBattery = prefs[SettingsKeys.ShowBluetoothBattery] ?: defaults.showBluetoothBattery,
+        showMusicLyrics = prefs[SettingsKeys.ShowMusicLyrics] ?: defaults.showMusicLyrics,
         enableBatteryMode = prefs[SettingsKeys.EnableBatteryMode] ?: defaults.enableBatteryMode,
         developerModeEnabled = prefs[SettingsKeys.DeveloperModeEnabled] ?: defaults.developerModeEnabled,
         recordLogs = prefs[SettingsKeys.RecordLogs] ?: defaults.recordLogs,

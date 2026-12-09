@@ -88,6 +88,7 @@ internal object SettingsKeys {
     val EnableNotificationHistory = booleanPreferencesKey("enable_notification_history")
     val NotificationHistoryRetentionHours = intPreferencesKey("notification_history_retention_hours")
     val ShowBluetoothBattery = booleanPreferencesKey("show_bluetooth_battery")
+    val ShowMusicLyrics = booleanPreferencesKey("show_music_lyrics")
     val EnableBatteryMode = booleanPreferencesKey("enable_battery_mode")
     val EnableNotificationCooldown = booleanPreferencesKey("enable_notification_cooldown")
     val NotificationCooldownDurationMinutes = intPreferencesKey("notification_cooldown_duration_minutes")

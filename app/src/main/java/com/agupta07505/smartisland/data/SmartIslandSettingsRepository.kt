@@ -601,6 +601,7 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setNotificationHistoryRetentionHours(value: Int) =
             put(SettingsKeys.NotificationHistoryRetentionHours, value)
     suspend fun setShowBluetoothBattery(value: Boolean) = put(SettingsKeys.ShowBluetoothBattery, value)
+    suspend fun setShowMusicLyrics(value: Boolean) = put(SettingsKeys.ShowMusicLyrics, value)
     suspend fun setEnableNotificationCooldown(value: Boolean) = put(SettingsKeys.EnableNotificationCooldown, value)
     suspend fun setNotificationCooldownDurationMinutes(value: Int) =
             putClamped(SettingsKeys.NotificationCooldownDurationMinutes, value, 1, 60)

@@ -175,6 +175,7 @@ showCopyCodeChip=true
 showDuringDnd=false
 showInForegroundEvents=["screen_recording","audio_recording","hotspot","live_activity","download","upload","backup","file_copy_move","file_delete","app_install"]
 showInLandscape=false
+showMusicLyrics=false
 showNotificationActions=true
 showOnLockScreen=true
 showRecentApps=false

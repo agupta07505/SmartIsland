@@ -1114,4 +1114,9 @@
     <string name="land_exempt_select_apps">Select apps</string>
     <string name="land_exempt_dialog_landscape">Exempt apps (landscape)</string>
     <string name="land_exempt_dialog_portrait">Exempt apps (portrait)</string>
+
+    <!-- Synced song lyrics -->
+    <string name="toggle_music_lyrics_title">Synced Song Lyrics</string>
+    <string name="toggle_music_lyrics_desc">Show live lyrics below the artist in the expanded music card.</string>
+    <string name="toggle_music_lyrics_needs_network">Turn on Network Access above to fetch synced lyrics.</string>
 </resources>

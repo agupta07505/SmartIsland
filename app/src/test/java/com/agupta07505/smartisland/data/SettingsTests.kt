@@ -53,6 +53,7 @@ class SmartIslandSettingsTest {
         assertEquals(true, settings.enableAppShortcuts)
         assertEquals(true, settings.allowNetworkChecks)
         assertEquals(true, settings.showBluetoothBattery)
+        assertEquals(false, settings.showMusicLyrics)
         assertEquals(true, settings.enableBatteryMode)
         assertEquals(false, settings.enableNotificationCooldown)
         assertEquals(3, settings.notificationCooldownDurationMinutes)
@@ -135,6 +136,7 @@ class SmartIslandSettingsTest {
             autoHideTimeoutSeconds = 10,
             showInLandscape = true,
             showBluetoothBattery = false,
+            showMusicLyrics = true,
             enableNotificationCooldown = true,
             notificationCooldownDurationMinutes = 5,
             notificationCooldownThreshold = 4,

@@ -217,6 +217,7 @@ private fun SmartIslandSettings.writeAppBehaviour(prefs: MutablePreferences) {
     prefs[SettingsKeys.EnableNotificationHistory] = enableNotificationHistory
     prefs[SettingsKeys.NotificationHistoryRetentionHours] = notificationHistoryRetentionHours
     prefs[SettingsKeys.ShowBluetoothBattery] = showBluetoothBattery
+    prefs[SettingsKeys.ShowMusicLyrics] = showMusicLyrics
     prefs[SettingsKeys.EnableBatteryMode] = enableBatteryMode
     prefs[SettingsKeys.DeveloperModeEnabled] = developerModeEnabled
     prefs[SettingsKeys.RecordLogs] = recordLogs

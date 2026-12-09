@@ -113,6 +113,7 @@ data class SmartIslandSettings(
     val enableNotificationHistory: Boolean = false,
     val notificationHistoryRetentionHours: Int = 72,
     val showBluetoothBattery: Boolean = true,
+    val showMusicLyrics: Boolean = false,
     val enableBatteryMode: Boolean = true,
     val enableNotificationCooldown: Boolean = false,
     val notificationCooldownDurationMinutes: Int = 3,

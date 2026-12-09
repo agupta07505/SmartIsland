@@ -376,7 +376,7 @@ internal fun clampCardHeightForMode(mode: IslandMode?, height: Dp): Dp = when (m
     IslandMode.IncomingCall -> height.coerceIn(72.dp, 125.dp)
     IslandMode.CallEnded -> height.coerceIn(84.dp, 145.dp)
     IslandMode.Notification -> height.coerceIn(95.dp, NOTIFICATION_CARD_MAX_HEIGHT)
-    IslandMode.Music -> height.coerceIn(115.dp, 180.dp)
+    IslandMode.Music -> height.coerceIn(115.dp, 232.dp)
     IslandMode.LiveActivity -> height.coerceIn(140.dp, 205.dp)
     IslandMode.Navigation -> height.coerceIn(NAVIGATION_EXPANDED_HEIGHT, NAVIGATION_EXPANDED_HEIGHT + 20.dp)
     IslandMode.DownloadUpload -> height.coerceIn(120.dp, 195.dp)

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Speed
@@ -320,6 +321,19 @@ internal fun DisplayRulesCard(
             checked = settings.showBluetoothBattery,
             onCheckedChange = scope.saveToggle(repository::setShowBluetoothBattery)
         )
+        SettingsDivider(0.2f)
+
+        ToggleRowItem(
+            searchKey = "np.music_lyrics",
+            title = stringResource(R.string.toggle_music_lyrics_title),
+            subtitle = stringResource(R.string.toggle_music_lyrics_desc),
+            icon = Icons.Rounded.MusicNote,
+            checked = settings.showMusicLyrics,
+            onCheckedChange = scope.saveToggle(repository::setShowMusicLyrics)
+        )
+        if (settings.showMusicLyrics && !settings.allowNetworkChecks) {
+            SettingsDescription(stringResource(R.string.toggle_music_lyrics_needs_network))
+        }
 
     }
 }

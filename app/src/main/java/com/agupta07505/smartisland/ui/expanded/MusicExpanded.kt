@@ -7,11 +7,18 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
+import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +28,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -71,7 +79,11 @@ import com.agupta07505.smartisland.data.SmartIslandCommand
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandNotification
+import com.agupta07505.smartisland.model.LyricLine
+import com.agupta07505.smartisland.model.LyricsSync
+import com.agupta07505.smartisland.model.MusicLyricsMatcher
 import com.agupta07505.smartisland.model.NotchCollapseFade
+import com.agupta07505.smartisland.model.TrackLyricsQuery
 import com.agupta07505.smartisland.ui.LocalCardShown
 import com.agupta07505.smartisland.ui.LocalExpandedAlpha
 import com.agupta07505.smartisland.ui.WavyMusicSeekBar
@@ -79,6 +91,7 @@ import com.agupta07505.smartisland.util.MediaArt
 import com.agupta07505.smartisland.util.MediaOutput
 import com.agupta07505.smartisland.util.MediaOutputRules
 import com.agupta07505.smartisland.util.MediaOutputSwitcher
+import com.agupta07505.smartisland.util.MusicLyricsRepository
 import com.agupta07505.smartisland.util.runCatchingLogged
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -116,6 +129,7 @@ fun MusicExpanded(
     }
 
     var playbackState by remember(controller) { mutableStateOf(controller?.playbackState) }
+    var mediaMetadata by remember(controller) { mutableStateOf(controller?.metadata) }
     val playbackStateNow = rememberUpdatedState(playbackState)
     val getEstimatedPosition = remember {
         { fallbackPos: Long? ->
@@ -160,14 +174,25 @@ fun MusicExpanded(
         }
     }
 
+    LaunchedEffect(playbackState, positionMs) {
+        if (System.currentTimeMillis() - lastSeekTimeMs[0] > 1500L) {
+            livePosition.longValue = getEstimatedPosition(positionMs)
+        }
+    }
+
     DisposableEffect(controller) {
         if (controller == null) return@DisposableEffect onDispose {}
         val callback = object : MediaController.Callback() {
             override fun onPlaybackStateChanged(state: PlaybackState?) {
                 playbackState = state
             }
+
+            override fun onMetadataChanged(metadata: MediaMetadata?) {
+                mediaMetadata = metadata
+            }
         }
         playbackState = controller.playbackState
+        mediaMetadata = controller.metadata
         controller.registerCallback(callback)
         onDispose { controller.unregisterCallback(callback) }
     }
@@ -195,6 +220,17 @@ fun MusicExpanded(
     // Artwork behind the card keeps its own look
     val showsArtworkBackdrop = settings.enableMusicArtworkBackground && artworkImage != null
     val palette = if (showsArtworkBackdrop) IslandPalette.Dark else LocalIslandPalette.current
+
+    val lyricsQuery = remember(
+        notification?.title, notification?.text, durationMs, mediaMetadata, settings.showMusicLyrics
+    ) {
+        if (settings.showMusicLyrics) resolveLyricsQuery(notification, mediaMetadata) else null
+    }
+    val syncedLyrics by rememberMusicLyrics(
+        query = lyricsQuery,
+        enabled = settings.showMusicLyrics,
+        networkAllowed = settings.allowNetworkChecks
+    )
 
     val notchFadeAlpha = LocalExpandedAlpha.current
     CompositionLocalProvider(LocalIslandPalette provides palette) {
@@ -248,7 +284,19 @@ fun MusicExpanded(
                     onPlayingChange = { localIsPlaying = it },
                     resetTimer = resetTimer
                 )
-                Spacer(Modifier.height(4.dp))
+                val lyricsToShow = syncedLyrics?.takeIf { settings.showMusicLyrics && it.isNotEmpty() }
+                if (lyricsToShow != null) {
+                    Spacer(Modifier.height(8.dp))
+                    MusicLyricsRow(
+                        lines = lyricsToShow,
+                        position = livePosition,
+                        palette = palette,
+                        colors = shadeColors
+                    )
+                    if (!hasDuration) Spacer(Modifier.height(4.dp))
+                } else {
+                    Spacer(Modifier.height(4.dp))
+                }
                 MusicControlsRow(
                     notification = notification,
                     controller = controller,
@@ -296,6 +344,109 @@ private fun rememberMusicArt(notification: IslandNotification?, blurRadiusDp: Fl
         }
         // The retries are over and there is still no picture
         if (loaded.isFallbackIcon) value = loaded
+    }
+}
+
+private fun resolveLyricsQuery(
+    notification: IslandNotification?,
+    metadata: MediaMetadata?
+): TrackLyricsQuery? {
+    val metaTitle = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+        ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+    val metaArtist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
+        ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)
+        ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+    val metaDuration = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0L }
+
+    val title = notification?.title?.takeIf { it.isNotBlank() } ?: metaTitle
+    val artist = notification?.text?.takeIf { it.isNotBlank() } ?: metaArtist
+    val albumMatchesTrack = metaTitle.isNullOrBlank() || title.isNullOrBlank() ||
+        metaTitle.equals(title, ignoreCase = true)
+    val album = if (albumMatchesTrack) {
+        metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM)?.takeIf { it.isNotBlank() }
+    } else null
+    return MusicLyricsMatcher.resolveTrackQuery(
+        title = title,
+        artist = artist,
+        album = album,
+        durationMs = notification?.mediaDurationMs ?: metaDuration
+    )
+}
+
+@Composable
+private fun rememberMusicLyrics(
+    query: TrackLyricsQuery?,
+    enabled: Boolean,
+    networkAllowed: Boolean
+): State<List<LyricLine>?> {
+    return produceState(
+        initialValue = if (enabled) MusicLyricsRepository.cached(query) else null,
+        query?.cacheKey,
+        enabled,
+        networkAllowed
+    ) {
+        if (!enabled || query == null) {
+            value = null
+            return@produceState
+        }
+        val cached = MusicLyricsRepository.cached(query)
+        value = cached
+        if (cached != null) return@produceState
+        value = MusicLyricsRepository.getSyncedLyrics(query, networkAllowed)
+    }
+}
+
+@Composable
+private fun MusicLyricsRow(
+    lines: List<LyricLine>,
+    position: LongState,
+    palette: IslandPalette,
+    colors: MediaShadeColors
+) {
+    val activeIndex by remember(lines, position) {
+        derivedStateOf { LyricsSync.activeIndex(lines, position.longValue) }
+    }
+    val activeText = lines.getOrNull(activeIndex)?.text.orEmpty()
+    val isInterlude = activeText.isBlank()
+    val shade = animatedShadeColors(colors)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 32.dp)
+            .padding(horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.MusicNote,
+            contentDescription = null,
+            tint = if (isInterlude) palette.textSecondary.copy(alpha = 0.7f) else shade.container,
+            modifier = Modifier.size(14.dp)
+        )
+        AnimatedContent(
+            targetState = activeIndex to activeText,
+            transitionSpec = {
+                (fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 3 }) togetherWith
+                    (fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 3 })
+            },
+            modifier = Modifier.weight(1f),
+            label = "musicLyricLine"
+        ) { (_, lineText) ->
+            Text(
+                text = lineText.ifBlank { "• • •" },
+                color = if (lineText.isBlank()) {
+                    palette.textSecondary.copy(alpha = 0.72f)
+                } else {
+                    palette.text.copy(alpha = 0.94f)
+                },
+                fontSize = 13.sp,
+                lineHeight = 16.sp,
+                fontWeight = if (lineText.isBlank()) FontWeight.Normal else FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 

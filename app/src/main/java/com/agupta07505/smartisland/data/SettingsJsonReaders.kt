@@ -252,6 +252,7 @@ internal fun SmartIslandSettings.readJsonAppBehaviour(r: BackupReader): SmartIsl
         notificationHistoryRetentionHours = obj.optInt("notificationHistoryRetentionHours",
             defaults.notificationHistoryRetentionHours).coerceIn(1, 720),
         showBluetoothBattery = obj.optBoolean("showBluetoothBattery", defaults.showBluetoothBattery),
+        showMusicLyrics = obj.optBoolean("showMusicLyrics", defaults.showMusicLyrics),
         enableBatteryMode = obj.optBoolean("enableBatteryMode", defaults.enableBatteryMode),
         enableNotificationCooldown = obj.optBoolean("enableNotificationCooldown", defaults.enableNotificationCooldown),
         notificationCooldownDurationMinutes = obj.optInt("notificationCooldownDurationMinutes",

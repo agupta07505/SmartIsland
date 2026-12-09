@@ -293,6 +293,10 @@ private fun SearchIndexBuilder.addNotificationRuleEntries() {
         listOf("earbuds", "headphones", "airpods", "bluetooth", "battery level")
     )
     npToggle(
+        "music_lyrics", R.string.toggle_music_lyrics_title, R.string.toggle_music_lyrics_desc,
+        listOf("lyrics", "synced lyrics", "song lyrics", "music", "words", "media", "player", "sing")
+    )
+    npToggle(
         "enable_cooldown", R.string.toggle_enable_cooldown_title, R.string.toggle_enable_cooldown_desc,
         listOf("spam", "cooldown", "noisy", "rate limit", "anti-spam", "duplicate")
     )
