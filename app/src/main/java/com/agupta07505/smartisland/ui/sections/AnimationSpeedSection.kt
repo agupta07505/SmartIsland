@@ -28,15 +28,15 @@ import com.agupta07505.smartisland.ui.search.searchAnchor
 import com.agupta07505.smartisland.util.AnimationSpeed
 import kotlinx.coroutines.launch
 
+/** Layout tab: how fast the island opens, closes and settles. */
 @Composable
-internal fun AnimationSpeedSection(
+fun AnimationSpeedSection(
     settings: SmartIslandSettings,
     repository: SmartIslandSettingsRepository,
-    landscape: Boolean,
-    folded: Boolean = true
+    landscape: Boolean
 ) {
     val scope = rememberCoroutineScope()
-    val currentId = settings.speedIdFor(landscape, folded)
+    val selected = if (landscape) settings.animSpeedLandscape else settings.animSpeedPortrait
     val options = listOf(
         AnimationSpeed.ID_RELAXED to stringResource(R.string.anim_speed_relaxed),
         AnimationSpeed.ID_NORMAL to stringResource(R.string.anim_speed_normal),
@@ -65,11 +65,11 @@ internal fun AnimationSpeedSection(
 
             SegmentedOptionBar(
                 options = options,
-                selected = currentId,
+                selected = selected,
                 onSelect = { id ->
                     scope.launch {
-                        if (landscape) repository.setLandscapeAnimationSpeed(id)
-                        else repository.setAnimationSpeed(id)
+                        if (landscape) repository.setAnimSpeedLandscape(id)
+                        else repository.setAnimSpeedPortrait(id)
                     }
                 }
             )
@@ -77,15 +77,15 @@ internal fun AnimationSpeedSection(
     }
 }
 
+/** Layout tab: how the small round cutout joins the main one when it merges. */
 @Composable
-internal fun MergeStyleSection(
+fun MergeStyleSection(
     settings: SmartIslandSettings,
     repository: SmartIslandSettingsRepository,
-    landscape: Boolean,
-    folded: Boolean = true
+    landscape: Boolean
 ) {
     val scope = rememberCoroutineScope()
-    val currentId = settings.mergeStyleIdFor(landscape, folded)
+    val selected = settings.mergeStyleKind(landscape).id
     val options = listOf(
         MergeStyle.ID_SLIDE to stringResource(R.string.merge_style_slide),
         MergeStyle.ID_BUBBLE to stringResource(R.string.merge_style_bubble)
@@ -113,10 +113,10 @@ internal fun MergeStyleSection(
 
             SegmentedOptionBar(
                 options = options,
-                selected = currentId,
+                selected = selected,
                 onSelect = { id ->
                     scope.launch {
-                        if (landscape) repository.setLandscapeMergeStyle(id)
+                        if (landscape) repository.setMergeStyleLandscape(id)
                         else repository.setMergeStyle(id)
                     }
                 }

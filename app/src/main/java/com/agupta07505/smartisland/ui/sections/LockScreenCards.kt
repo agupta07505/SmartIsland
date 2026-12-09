@@ -174,17 +174,18 @@ private fun LockScreenPresetBlock(
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        val currentPreset = LockScreenPreset.from(settings)
+        val currentPreset: LockScreenPreset? = LockScreenPreset.from(settings)
+        val presetOptions: List<Pair<LockScreenPreset?, String>> = listOf(
+            LockScreenPreset.ShowAll to stringResource(R.string.lock_screen_preset_show_all),
+            LockScreenPreset.MessagesOnly to stringResource(R.string.lock_screen_preset_messages),
+            LockScreenPreset.CallsOnly to stringResource(R.string.lock_screen_preset_calls),
+            LockScreenPreset.Off to stringResource(R.string.lock_screen_preset_nothing)
+        )
         SegmentedOptionBar(
-            options = listOf(
-                LockScreenPreset.ShowAll to stringResource(R.string.lock_screen_preset_show_all),
-                LockScreenPreset.MessagesOnly to stringResource(R.string.lock_screen_preset_messages),
-                LockScreenPreset.CallsOnly to stringResource(R.string.lock_screen_preset_calls),
-                LockScreenPreset.Off to stringResource(R.string.lock_screen_preset_nothing)
-            ),
+            options = presetOptions,
             selected = currentPreset,
             maxLines = 2,
-            onSelect = { preset -> scope.launch { repository.applyLockScreenPreset(preset) } }
+            onSelect = { preset -> preset?.let { scope.launch { repository.applyLockScreenPreset(it) } } }
         )
         SettingsDescription(stringResource(R.string.lock_screen_preset_desc))
     }
