@@ -33,7 +33,11 @@ class SmartIslandSettingsTest {
         assertEquals(1f, settings.opacity)
         assertEquals(0xFF000000L, settings.pillColor)
         assertEquals(true, settings.showNotificationActions)
-        assertEquals(false, settings.hideFromNotificationShade)
+        assertEquals(true, settings.hideFromNotificationShade)
+        assertEquals(false, settings.hideInShade)
+        assertEquals("FullContent", settings.lockScreenPrivacy)
+        assertEquals(false, settings.showSuggestedReplies)
+        assertEquals(false, settings.liquidGlassTheme)
         assertEquals(true, settings.autoExpandOnNotification)
         assertEquals(true, settings.autoExpandOnLockScreen)
         assertEquals(true, settings.enableShadow)
@@ -117,9 +121,9 @@ class SmartIslandSettingsTest {
             welcomeDialogShown = true,
             torchStrobeAcknowledged = true,
             showOnLockScreen = true,
-            lockScreenPrivacy = "FullContent",
+            lockScreenPrivacy = "AppIconOnly",
             showNotificationActions = false,
-            hideFromNotificationShade = true,
+            hideFromNotificationShade = false,
             liveActivitiesEnabled = false,
             navigationEnabled = false,
             disabledNotificationPackages = setOf("com.spam.app"),
@@ -279,7 +283,7 @@ class SmartIslandSettingsTest {
         assertEquals(SmartIslandSettings.MAX_OPACITY, settings.opacity)
         assertEquals(SmartIslandSettings.MAX_SHADOW_ELEVATION, settings.shadowElevation)
         assertEquals(SmartIslandSettings.MAX_AUTO_HIDE_SECONDS, settings.autoHideTimeoutSeconds)
-        assertEquals("AppIconOnly", settings.lockScreenPrivacy)
+        assertEquals("FullContent", settings.lockScreenPrivacy)
         assertEquals(SmartIslandSettings.Default.pillColor, settings.pillColor)
     }
 
