@@ -49,14 +49,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.SwipeAction
 import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.components.CollapsibleCard
 import com.agupta07505.smartisland.ui.glass.Card
 
 private data class GestureLine(val icon: ImageVector, val gesture: String, val result: String)
@@ -213,34 +216,63 @@ private fun gestureGroups(settings: SmartIslandSettings): List<GestureGroup> {
 fun GestureReferenceCard(settings: SmartIslandSettings) {
     val groups = gestureGroups(settings)
     SettingsCard {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IconBadge(Icons.Rounded.Gesture, size = 36)
+        Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                IconBadge(Icons.Rounded.Gesture, size = 38)
                 Column {
-                    Text("All gestures", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        "What every touch does right now. Change the actions in the cards above.",
+                        text = stringResource(R.string.gesture_ref_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.gesture_ref_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             groups.forEachIndexed { index, group ->
-                SettingsDivider(0.3f)
-                Text(group.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary)
-                group.note?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                group.lines.forEach { line ->
-                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        IconBadge(line.icon, size = 30)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(line.gesture, style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold)
-                            Text(line.result, style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 17.sp)
+                SettingsDivider(0.25f)
+                CollapsibleCard(
+                    title = group.title,
+                    stateKey = "gesture_ref_group_$index",
+                    summary = stringResource(R.string.gesture_ref_group_count, group.lines.size),
+                    initiallyExpanded = index == 0,
+                    framed = false
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        group.note?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        group.lines.forEach { line ->
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                IconBadge(line.icon, size = 30)
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = line.gesture,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = line.result,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
                 }

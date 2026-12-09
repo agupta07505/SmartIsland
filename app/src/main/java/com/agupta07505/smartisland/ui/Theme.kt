@@ -173,10 +173,15 @@ fun SmartIslandTheme(
         }
     }
 
-    MaterialTheme(colorScheme = colorScheme) {
+    val semanticColors = remember(useDark, liquidGlass) { appSemanticColors(useDark, liquidGlass) }
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = SmartIslandTypography
+    ) {
         CompositionLocalProvider(
             LocalLiquidGlass provides liquidGlass,
             LocalGlassDark provides useDark,
+            LocalAppSemanticColors provides semanticColors,
             LocalGlassBackdropColors provides remember(solid) {
                 GlassBackdropColors(solid.background, solid.primary, solid.tertiary, solid.secondary)
             }

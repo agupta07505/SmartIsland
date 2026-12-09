@@ -7,23 +7,14 @@
 
 package com.agupta07505.smartisland.ui.sections
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,6 +23,9 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.model.IdleWidgets
 import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.SettingsDescription
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.search.searchAnchor
 import kotlinx.coroutines.launch
 
@@ -44,12 +38,7 @@ internal fun IdleUnitsCard(settings: SmartIslandSettings, repository: SmartIslan
     val scope = rememberCoroutineScope()
     SettingsCard(modifier = Modifier.searchAnchor("idle.units")) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(
-                text = stringResource(R.string.idle_units_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            SettingsGroupTitle(text = stringResource(R.string.idle_units_title))
             UnitChoices(
                 title = stringResource(R.string.idle_widgets_unit_title),
                 options = listOf(
@@ -72,52 +61,29 @@ internal fun IdleUnitsCard(settings: SmartIslandSettings, repository: SmartIslan
                 selected = settings.idleWidgetWindUnit,
                 onSelect = { id -> scope.launch { repository.setIdleWidgetWindUnit(id) } }
             )
-            Text(
-                text = stringResource(R.string.idle_units_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            SettingsDescription(text = stringResource(R.string.idle_units_note))
         }
     }
 }
 
 @Composable
-private fun UnitChoices(title: String, options: List<Pair<String, String>>, selected: String,
-        onSelect: (String) -> Unit) {
+private fun UnitChoices(
+    title: String,
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelect: (String) -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                .padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            options.forEach { (id, label) ->
-                val on = selected == id
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        .clickable { onSelect(id) }
-                        .padding(vertical = 8.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
+        SegmentedOptionBar(
+            options = options,
+            selected = selected,
+            onSelect = onSelect
+        )
     }
 }

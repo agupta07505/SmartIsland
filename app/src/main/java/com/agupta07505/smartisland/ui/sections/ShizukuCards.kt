@@ -9,9 +9,7 @@ package com.agupta07505.smartisland.ui.sections
 
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -40,7 +37,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.R
+import com.agupta07505.smartisland.ui.AppDesignTokens
+import com.agupta07505.smartisland.ui.components.StatusBadgePill
+import com.agupta07505.smartisland.ui.components.TonalIconBadge
 import com.agupta07505.smartisland.ui.glass.Card
+import com.agupta07505.smartisland.ui.semanticColors
 import com.agupta07505.smartisland.util.ShizukuManager
 import com.agupta07505.smartisland.util.ShizukuMethodCheck
 import kotlinx.coroutines.CoroutineScope
@@ -66,9 +67,10 @@ internal fun ShizukuCard(
 ) {
     val isExecutingShizuku by isExecutingShizukuState
     val sensitiveAllowed by sensitiveAllowedState
+    val semantic = MaterialTheme.semanticColors
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppDesignTokens.CardCornerRadius),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
         ),
@@ -129,7 +131,7 @@ internal fun ShizukuCard(
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
-                color = if (sensitiveAllowed) Color(0xFF2E9E5B) else MaterialTheme.colorScheme.error
+                color = if (sensitiveAllowed) semantic.success else MaterialTheme.colorScheme.error
             )
             MethodCheckButton(
                 context = context,
@@ -150,6 +152,35 @@ internal fun ShizukuCard(
 
 @Composable
 private fun ShizukuCardHeader(context: Context) {
+    val semantic = MaterialTheme.semanticColors
+    val hasPerm = ShizukuManager.hasPermission()
+    val badge = when {
+        !ShizukuManager.isInstalled(context) -> ShizukuBadgeInfo(
+            stringResource(R.string.shizuku_status_not_installed),
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.onSurfaceVariant,
+            MaterialTheme.colorScheme.outline
+        )
+        !ShizukuManager.isBinderAvailable() -> ShizukuBadgeInfo(
+            stringResource(R.string.shizuku_status_not_running),
+            semantic.warningContainer,
+            semantic.onWarningContainer,
+            semantic.warning
+        )
+        !hasPerm -> ShizukuBadgeInfo(
+            stringResource(R.string.shizuku_status_perm_needed),
+            semantic.warningContainer,
+            semantic.onWarningContainer,
+            semantic.warning
+        )
+        else -> ShizukuBadgeInfo(
+            stringResource(R.string.shizuku_status_ready),
+            semantic.successContainer,
+            semantic.onSuccessContainer,
+            semantic.success
+        )
+    }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -160,45 +191,35 @@ private fun ShizukuCardHeader(context: Context) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .background(
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(12.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.FlashOn,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            Column {
+            TonalIconBadge(
+                icon = Icons.Rounded.FlashOn,
+                tint = MaterialTheme.colorScheme.primary,
+                size = 42.dp,
+                iconSize = 22.dp
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = stringResource(R.string.shizuku_card_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                val shizukuStateText = when {
-                    !ShizukuManager.isInstalled(context) -> "Not Installed"
-                    !ShizukuManager.isBinderAvailable() -> "Shizuku Not Running"
-                    !ShizukuManager.hasPermission() -> "Permission Required"
-                    else -> "Ready to Auto-Grant"
-                }
-                Text(
-                    text = shizukuStateText,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (ShizukuManager.hasPermission()) Color(0xFF0F9F6E) else MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
+                StatusBadgePill(
+                    text = badge.text,
+                    containerColor = badge.bg,
+                    contentColor = badge.fg,
+                    dotColor = badge.dot
                 )
             }
         }
     }
 }
+
+private data class ShizukuBadgeInfo(
+    val text: String,
+    val bg: Color,
+    val fg: Color,
+    val dot: Color
+)
 
 @Composable
 private fun RepairAccessibilityButton(
@@ -347,7 +368,7 @@ private fun MethodCheckResults(
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = when (outcome) {
-                    ShizukuMethodCheck.Outcome.Works -> Color(0xFF2E9E5B)
+                    ShizukuMethodCheck.Outcome.Works -> MaterialTheme.semanticColors.success
                     ShizukuMethodCheck.Outcome.Missing -> MaterialTheme.colorScheme.error
                     ShizukuMethodCheck.Outcome.NotTested -> MaterialTheme.colorScheme.onSurfaceVariant
                 }

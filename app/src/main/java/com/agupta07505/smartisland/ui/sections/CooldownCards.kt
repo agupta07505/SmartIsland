@@ -25,14 +25,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HourglassBottom
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -47,6 +43,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.SliderSettingItem
+import com.agupta07505.smartisland.ui.components.AppSearchField
 import com.agupta07505.smartisland.util.NotificationCooldownManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -292,20 +289,11 @@ private fun CooldownExcludedAppsBlock(
         )
         SettingsDescription(stringResource(R.string.cooldown_excluded_apps_desc))
 
-        OutlinedTextField(
-            value = cooldownAppQuery,
-            onValueChange = onCooldownAppQueryChange,
-            placeholder = { Text(stringResource(R.string.search_installed_apps)) },
-            leadingIcon = {
-                Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-            ),
-            modifier = Modifier.fillMaxWidth()
+        AppSearchField(
+            query = cooldownAppQuery,
+            onQueryChange = onCooldownAppQueryChange,
+            placeholder = stringResource(R.string.search_installed_apps),
+            clearContentDescription = stringResource(R.string.cd_search_clear)
         )
 
         Row(

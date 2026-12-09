@@ -11,8 +11,6 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +32,6 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -63,12 +60,19 @@ import com.agupta07505.smartisland.model.IdleWidgets
 import com.agupta07505.smartisland.model.WeatherConfig
 import com.agupta07505.smartisland.model.WidgetIslandContent
 import com.agupta07505.smartisland.model.WidgetIslandTimer
-import com.agupta07505.smartisland.ui.glass.Card
+import com.agupta07505.smartisland.ui.AppDesignTokens
+import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.glass.LocalLiquidGlass
 import com.agupta07505.smartisland.ui.search.searchAnchor
 import com.agupta07505.smartisland.util.IdleWeather
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.Role
 
 /** Live readouts the collapsed cutout shows while no event is on the island. */
 @Composable
@@ -93,11 +97,10 @@ fun IdleWidgetsSection(
         if (weatherOn && locationGranted) withContext(Dispatchers.IO) { IdleWeather.captureLocation(context) }
     }
 
-    Card(
+    SettingsCard(
         modifier = Modifier
             .fillMaxWidth()
-            .searchAnchor("layout.idle_widgets"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+            .searchAnchor("layout.idle_widgets")
     ) {
         Column(
             modifier = Modifier
@@ -110,13 +113,7 @@ fun IdleWidgetsSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.idle_widgets_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
+                SettingsGroupTitle(text = stringResource(R.string.idle_widgets_title))
             }
             Text(
                 text = stringResource(R.string.idle_widgets_desc),
@@ -282,6 +279,7 @@ internal fun kindDesc(kind: IdleWidgetKind): Int = when (kind) {
 
 @Composable
 private fun ChoiceBlock(title: String, content: @Composable RowScope.() -> Unit) {
+    val isGlass = LocalLiquidGlass.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = title,
@@ -289,34 +287,45 @@ private fun ChoiceBlock(title: String, content: @Composable RowScope.() -> Unit)
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                .padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            content = content
-        )
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(AppDesignTokens.PillCornerRadius),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (isGlass) 0.48f else 0.72f),
+            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                content = content
+            )
+        }
     }
 }
 
 @Composable
 private fun ChoiceChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Box(
+    val shape = RoundedCornerShape(11.dp)
+    Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        contentAlignment = Alignment.Center
+            .clip(shape)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
+        shape = shape,
+        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onSurfaceVariant
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Box(
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            )
+        }
     }
 }
 

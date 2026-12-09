@@ -7,8 +7,10 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,11 +25,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,10 +50,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.ui.SettingsGroupCard
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.bounceClick
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -75,6 +80,9 @@ internal fun ColorStudioCard(
         )
     }
 
+    var expandedGroups by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    var showOtherEvents by rememberSaveable { mutableStateOf(false) }
+
     SettingsGroupCard(spacing = 8.dp) {
         Row(
             modifier = Modifier
@@ -83,13 +91,7 @@ internal fun ColorStudioCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = stringResource(R.string.card_color_studio_title).uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 0.8.sp
-            )
+            SettingsGroupTitle(text = stringResource(R.string.card_color_studio_title))
             if (settings.eventColors.isNotEmpty()) {
                 Text(
                     text = stringResource(R.string.event_colors_reset_all),
@@ -105,51 +107,100 @@ internal fun ColorStudioCard(
         }
 
         featureConfigs.forEachIndexed { index, config ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            val groupEvents = eventRowsOf(config.id)
+            val customCount = groupEvents.count { it.hasOwnColor(settings) }
+            val isGroupExpanded = config.id in expandedGroups
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(config.color).copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(
-                            imageVector = config.icon,
-                            contentDescription = null,
-                            tint = Color(config.color),
-                            modifier = Modifier.size(16.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(Color(config.color).copy(alpha = 0.15f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = config.icon,
+                                contentDescription = null,
+                                tint = Color(config.color),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(config.titleRes),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            if (groupEvents.isNotEmpty()) {
+                                Surface(
+                                    modifier = Modifier
+                                        .padding(top = 3.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable {
+                                            expandedGroups = if (isGroupExpanded) expandedGroups - config.id
+                                            else expandedGroups + config.id
+                                        },
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (customCount > 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                                    else MaterialTheme.colorScheme.surfaceContainerHigh
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Text(
+                                            text = if (customCount > 0) {
+                                                stringResource(R.string.color_studio_events_customized, groupEvents.size, customCount)
+                                            } else {
+                                                stringResource(R.string.color_studio_events_count, groupEvents.size)
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (customCount > 0) MaterialTheme.colorScheme.onPrimaryContainer
+                                            else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Icon(
+                                            imageVector = if (isGroupExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                                            contentDescription = null,
+                                            tint = if (customCount > 0) MaterialTheme.colorScheme.onPrimaryContainer
+                                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
-                    Text(
-                        text = stringResource(config.titleRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+
+                    ColorPresetRow(
+                        selectedColor = config.color,
+                        swatches = PRESET_COLORS,
+                        onColorSelected = { newColor -> scope.launch { config.onColorChange(newColor) } },
+                        onCustomClicked = { onPickColor(config.id, config.titleRes, config.color) }
                     )
                 }
 
-                ColorPresetRow(
-                    selectedColor = config.color,
-                    swatches = PRESET_COLORS,
-                    onColorSelected = { newColor -> scope.launch { config.onColorChange(newColor) } },
-                    onCustomClicked = { onPickColor(config.id, config.titleRes, config.color) }
-                )
-            }
-
-            eventRowsOf(config.id).forEach { eventRow ->
-                SettingsDivider(alpha = 0.15f, modifier = Modifier.padding(start = EVENT_ROW_INDENT))
-                eventItem(eventRow, true)
+                AnimatedVisibility(visible = groupEvents.isNotEmpty() && isGroupExpanded) {
+                    Column {
+                        groupEvents.forEach { eventRow ->
+                            SettingsDivider(alpha = 0.15f, modifier = Modifier.padding(start = EVENT_ROW_INDENT))
+                            eventItem(eventRow, true)
+                        }
+                    }
+                }
             }
 
             if (index < featureConfigs.lastIndex) {
@@ -158,17 +209,34 @@ internal fun ColorStudioCard(
         }
 
         SettingsDivider(alpha = 0.15f)
-        Text(
-            text = "Other",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp)
-        )
-        OTHER_EVENT_ROWS.forEachIndexed { index, eventRow ->
-            eventItem(eventRow, false)
-            if (index < OTHER_EVENT_ROWS.lastIndex) {
-                SettingsDivider(alpha = 0.15f)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .clickable { showOtherEvents = !showOtherEvents }
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.color_studio_other_events),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Icon(
+                imageVector = if (showOtherEvents) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        AnimatedVisibility(visible = showOtherEvents) {
+            Column {
+                OTHER_EVENT_ROWS.forEachIndexed { index, eventRow ->
+                    eventItem(eventRow, false)
+                    if (index < OTHER_EVENT_ROWS.lastIndex) {
+                        SettingsDivider(alpha = 0.15f)
+                    }
+                }
             }
         }
     }

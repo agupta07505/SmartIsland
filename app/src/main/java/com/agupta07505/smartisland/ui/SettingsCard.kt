@@ -24,28 +24,32 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.ui.glass.Card
 
-/** The flat outlined card every settings group sits in. */
 @Composable
 fun SettingsCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 16.dp,
+    cornerRadius: Dp = AppDesignTokens.CardCornerRadius,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(cornerRadius),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         content = content
     )
 }
 
 @Composable
-internal fun SettingsGroupCard(spacing: Dp, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsGroupCard(
+    spacing: Dp = AppDesignTokens.GroupSpacing,
+    content: @Composable ColumnScope.() -> Unit
+) {
     SettingsCard {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(AppDesignTokens.CardPadding),
             verticalArrangement = Arrangement.spacedBy(spacing),
             content = content
         )
@@ -56,9 +60,9 @@ internal fun SettingsGroupCard(spacing: Dp, content: @Composable ColumnScope.() 
 internal fun SettingsGroupTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.SemiBold
     )
 }
 

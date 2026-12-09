@@ -25,13 +25,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.SettingsDescription
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.components.StatusBadgePill
+import com.agupta07505.smartisland.ui.semanticColors
 import com.agupta07505.smartisland.util.CalendarReader
 
 /** Permission to read the calendar, shown while the Date widget is on. */
@@ -51,31 +54,20 @@ internal fun CalendarSettingsCard(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    val semantic = MaterialTheme.semanticColors
     SettingsCard(modifier = modifier) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(
-                text = stringResource(R.string.cal_cfg_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = stringResource(R.string.cal_cfg_intro),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsGroupTitle(text = stringResource(R.string.cal_cfg_title))
+            SettingsDescription(text = stringResource(R.string.cal_cfg_intro))
             if (granted) {
-                Text(
+                StatusBadgePill(
                     text = stringResource(R.string.cal_cfg_allowed),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
+                    containerColor = semantic.successContainer,
+                    contentColor = semantic.onSuccessContainer,
+                    dotColor = semantic.success
                 )
             } else {
-                Text(
-                    text = stringResource(R.string.cal_cfg_no_permission),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                SettingsDescription(text = stringResource(R.string.cal_cfg_no_permission))
                 Button(onClick = { launcher.launch(Manifest.permission.READ_CALENDAR) }) {
                     Text(stringResource(R.string.cal_cfg_allow))
                 }

@@ -9,22 +9,15 @@ package com.agupta07505.smartisland.ui.sections
 
 import android.content.Context
 import android.content.res.Configuration
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FitScreen
-import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableFloatState
@@ -33,12 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
@@ -48,8 +38,9 @@ import com.agupta07505.smartisland.model.CutoutFit
 import com.agupta07505.smartisland.model.SideCamera
 import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.SliderSettingItem
-import com.agupta07505.smartisland.ui.bounceClick
+import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.util.CameraCutoutDetector
 import kotlinx.coroutines.CoroutineScope
@@ -64,94 +55,34 @@ internal fun LayoutModeSwitch(
     configuration: Configuration,
     screenWidthDp: Float
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        val isNotch = settings.enableNotchMode
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(10.dp))
-                .background(if (!isNotch) MaterialTheme.colorScheme.surface else Color.Transparent)
-                .bounceClick {
-                    if (isNotch) {
-                        scope.launch {
-                            // Back to the compact pill's own saved layout
-                            val fallback = if (configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                                CutoutFit.plan(
-                                    screenWidthDp,
-                                    CameraCutoutDetector.detectedArea(
-                                        CameraCutoutDetector.detect(context)
-                                    )
-                                )
-                            } else null
-                            repository.switchLayoutMode(toNotch = false, compactFallback = fallback)
-                        }
-                        context.showToast(context.getString(R.string.toast_notch_mode_disabled))
-                    }
+    val isNotch = settings.enableNotchMode
+    SegmentedOptionBar(
+        options = listOf(
+            false to stringResource(R.string.preset_compact_pill),
+            true to stringResource(R.string.notch_mode_card_title)
+        ),
+        selected = isNotch,
+        onSelect = { toNotch ->
+            if (toNotch == isNotch) return@SegmentedOptionBar
+            if (toNotch) {
+                scope.launch { repository.switchLayoutMode(toNotch = true) }
+                context.showToast(context.getString(R.string.toast_notch_mode_enabled))
+            } else {
+                scope.launch {
+                    val fallback = if (configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+                        CutoutFit.plan(
+                            screenWidthDp,
+                            CameraCutoutDetector.detectedArea(
+                                CameraCutoutDetector.detect(context)
+                            )
+                        )
+                    } else null
+                    repository.switchLayoutMode(toNotch = false, compactFallback = fallback)
                 }
-                .padding(vertical = 10.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Smartphone,
-                    contentDescription = null,
-                    tint = if (!isNotch) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = stringResource(R.string.preset_compact_pill),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (!isNotch) FontWeight.Bold else FontWeight.Medium,
-                    color = if (!isNotch) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                context.showToast(context.getString(R.string.toast_notch_mode_disabled))
             }
         }
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(10.dp))
-                .background(if (isNotch) MaterialTheme.colorScheme.surface else Color.Transparent)
-                .bounceClick {
-                    if (!isNotch) {
-                        scope.launch {
-                            repository.switchLayoutMode(toNotch = true)
-                        }
-                        context.showToast(context.getString(R.string.toast_notch_mode_enabled))
-                    }
-                }
-                .padding(vertical = 10.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.FitScreen,
-                    contentDescription = null,
-                    tint = if (isNotch) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = stringResource(R.string.notch_mode_card_title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (isNotch) FontWeight.Bold else FontWeight.Medium,
-                    color = if (isNotch) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
+    )
 }
 
 @Composable
@@ -185,48 +116,18 @@ internal fun CirclePositionRow(
         val isLeft = SideCamera.circleLeft(
             cameraSide, settings.circlePosition == SmartIslandSettings.CIRCLE_POSITION_LEFT
         )
-        Row(
-            modifier = Modifier
-                .alpha(if (sideActive) 0.38f else 1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                .padding(2.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (isLeft) MaterialTheme.colorScheme.primary else Color.Transparent)
-                    .bounceClick {
-                        if (!sideActive) scope.launch { repository.setCirclePosition(SmartIslandSettings.CIRCLE_POSITION_LEFT) }
-                    }
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.circle_position_left),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isLeft) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (!isLeft) MaterialTheme.colorScheme.primary else Color.Transparent)
-                    .bounceClick {
-                        if (!sideActive) scope.launch { repository.setCirclePosition(SmartIslandSettings.CIRCLE_POSITION_RIGHT) }
-                    }
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.circle_position_right),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = if (!isLeft) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+            SegmentedOptionBar(
+                options = listOf(
+                    SmartIslandSettings.CIRCLE_POSITION_LEFT to stringResource(R.string.circle_position_left),
+                    SmartIslandSettings.CIRCLE_POSITION_RIGHT to stringResource(R.string.circle_position_right)
+                ),
+                selected = if (isLeft) SmartIslandSettings.CIRCLE_POSITION_LEFT else SmartIslandSettings.CIRCLE_POSITION_RIGHT,
+                enabled = !sideActive,
+                modifier = Modifier.width(156.dp),
+                onSelect = { pos ->
+                    if (!sideActive) scope.launch { repository.setCirclePosition(pos) }
+                }
+            )
     }
 }
 
@@ -259,14 +160,7 @@ internal fun SizeAndPositionCard(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            Text(
-                text = stringResource(R.string.precision_tuning_title).uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 0.8.sp,
-                modifier = Modifier.padding(bottom = 6.dp)
-            )
+            SettingsGroupTitle(text = stringResource(R.string.precision_tuning_title))
 
             SliderSettingItem(
                 label = stringResource(R.string.slider_island_width),

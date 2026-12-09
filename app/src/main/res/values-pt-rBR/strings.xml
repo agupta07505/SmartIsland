@@ -106,10 +106,10 @@
     <string name="toast_applied_right_preset">Predefinição do canto direito aplicado (+%1$d dp)</string>
     <string name="opacity_card_title">Opacidade e Transparência da Ilha</string>
     <string name="opacity_card_desc">Ajuste a translucidez de fundo para um visual vidralmórfico elegante</string>
-    <string name="opacity_solid">100%% Sólido</string>
-    <string name="opacity_dark">85%% Escuro</string>
-    <string name="opacity_glass">70%% Vidro</string>
-    <string name="opacity_clear">50%% Limpar</string>
+    <string name="opacity_solid" formatted="false">Sólido · 100%</string>
+    <string name="opacity_dark" formatted="false">Escuro · 85%</string>
+    <string name="opacity_glass" formatted="false">Vidro · 70%</string>
+    <string name="opacity_clear" formatted="false">Claro · 50%</string>
     <string name="slider_precision_opacity">Opacidade de Precisão</string>
     <string name="color_battery_charging">Carregamento da Bateria</string>
     <string name="color_notification_dot">Ponto de Alerta de Notificação</string>
@@ -255,7 +255,7 @@
     <string name="empty_history_title">Nenhuma notificação registrada</string>
     <string name="empty_history_desc">As notificações anteriores serão catalogadas e preservadas aqui, uma vez que o registo do histórico esteja activo</string>
     <string name="confirm_clear_history_title">Limpar o Histórico de Notificação?</string>
-    <string name="confirm_clear_history_msg">Isto apagará permanentemente todos os registos de notificação armazenados do seu banco de dados de dispositivos.</string>
+    <string name="confirm_clear_history_msg">Isto apagará permanentemente todos os %1$d registos de notificação armazenados deste dispositivo.</string>
     <string name="confirm_delete_app_history_title">Apagar o Histórico do %1$s?</string>
     <string name="confirm_delete_app_history_msg">Isto irá remover permanentemente todas as notificações logadas de %1$d do %2$s.</string>
     <string name="retention_24h">24 horas (1 dia)</string>

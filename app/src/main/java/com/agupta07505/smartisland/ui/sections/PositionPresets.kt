@@ -42,7 +42,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.CutoutPlacement
 import com.agupta07505.smartisland.data.SmartIslandSettings
@@ -52,6 +51,7 @@ import com.agupta07505.smartisland.model.CutoutSize
 import com.agupta07505.smartisland.model.PresetPlace
 import com.agupta07505.smartisland.model.PresetPlan
 import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.CameraCutoutDetector
 import kotlinx.coroutines.CoroutineScope
@@ -137,13 +137,7 @@ internal fun QuickPresetsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.presets_title).uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    letterSpacing = 0.8.sp
-                )
+                SettingsGroupTitle(text = stringResource(R.string.presets_title))
                 Text(
                     text = "${screenWidthDp.toInt()} dp",
                     style = MaterialTheme.typography.labelSmall,
@@ -314,12 +308,13 @@ internal fun PresetChipItem(
     modifier: Modifier = Modifier
 ) {
     val borderColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
         label = "presetBorder"
     )
     val bgColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha =
-            0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
         label = "presetBg"
     )
     val iconTint by animateColorAsState(

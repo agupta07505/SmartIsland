@@ -7,7 +7,6 @@
 
 package com.agupta07505.smartisland.ui.pickers
 
-import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,20 +25,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -51,53 +44,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.AppShortcutProvider
 import com.agupta07505.smartisland.data.LaunchableApp
 import com.agupta07505.smartisland.data.PinnedApps
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
-import com.agupta07505.smartisland.util.quietly
+import com.agupta07505.smartisland.ui.components.AppSearchField
+import com.agupta07505.smartisland.ui.components.rememberCachedAppIcon
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private object AppShortcutIconCache {
-    private val cache = LruCache<String, ImageBitmap>(150)
-    fun get(pkg: String): ImageBitmap? = cache.get(pkg)
-    fun put(pkg: String, bmp: ImageBitmap) { cache.put(pkg, bmp) }
-}
-
 @Composable
-internal fun rememberAppIcon(packageName: String): ImageBitmap? {
-    val context = LocalContext.current
-    var iconBitmap by remember(packageName) { mutableStateOf(AppShortcutIconCache.get(packageName)) }
-
-    LaunchedEffect(packageName) {
-        if (iconBitmap == null) {
-            val loaded = withContext(Dispatchers.IO) {
-                quietly {
-                    val drawable = context.packageManager.getApplicationIcon(packageName)
-                    val bmp = drawable.toBitmap(width = 72, height = 72)
-                    bmp.asImageBitmap()
-                }
-            }
-            if (loaded != null) {
-                AppShortcutIconCache.put(packageName, loaded)
-                iconBitmap = loaded
-            }
-        }
-    }
-    return iconBitmap
-}
+internal fun rememberAppIcon(packageName: String): ImageBitmap? = rememberCachedAppIcon(packageName)
 
 @Composable
 fun AppPickerDialog(
@@ -209,27 +175,11 @@ private fun PickerSearchField(
     query: String,
     onQueryChange: (String) -> Unit
 ) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        placeholder = { Text(stringResource(R.string.search_installed_apps)) },
-        leadingIcon = {
-            Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Clear search", modifier = Modifier.size(18.dp))
-                }
-            }
-        },
-        singleLine = true,
-        shape = RoundedCornerShape(12.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-        ),
-        modifier = Modifier.fillMaxWidth()
+    AppSearchField(
+        query = query,
+        onQueryChange = onQueryChange,
+        placeholder = stringResource(R.string.search_installed_apps),
+        clearContentDescription = stringResource(R.string.cd_search_clear)
     )
 }
 

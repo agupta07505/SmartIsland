@@ -9,6 +9,7 @@ package com.agupta07505.smartisland.ui.sections
 
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupCard
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,14 +23,19 @@ import androidx.compose.material.icons.rounded.BluetoothConnected
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -169,21 +175,17 @@ private fun LockScreenPresetBlock(
             color = MaterialTheme.colorScheme.onSurface
         )
         val currentPreset = LockScreenPreset.from(settings)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(
-                LockScreenPreset.ShowAll to R.string.lock_screen_preset_show_all,
-                LockScreenPreset.MessagesOnly to R.string.lock_screen_preset_messages,
-                LockScreenPreset.CallsOnly to R.string.lock_screen_preset_calls,
-                LockScreenPreset.Off to R.string.lock_screen_preset_nothing
-            ).forEach { (preset, label) ->
-                PrivacySegmentButton(
-                    label = stringResource(label),
-                    selected = currentPreset == preset,
-                    onClick = { scope.launch { repository.applyLockScreenPreset(preset) } },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
+        SegmentedOptionBar(
+            options = listOf(
+                LockScreenPreset.ShowAll to stringResource(R.string.lock_screen_preset_show_all),
+                LockScreenPreset.MessagesOnly to stringResource(R.string.lock_screen_preset_messages),
+                LockScreenPreset.CallsOnly to stringResource(R.string.lock_screen_preset_calls),
+                LockScreenPreset.Off to stringResource(R.string.lock_screen_preset_nothing)
+            ),
+            selected = currentPreset,
+            maxLines = 2,
+            onSelect = { preset -> scope.launch { repository.applyLockScreenPreset(preset) } }
+        )
         SettingsDescription(stringResource(R.string.lock_screen_preset_desc))
     }
 }
@@ -206,23 +208,14 @@ private fun PrivacyLevelPicker(
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            PrivacySegmentButton(
-                label = stringResource(R.string.privacy_app_icon_only),
-                selected = settings.lockScreenPrivacy == "AppIconOnly",
-                onClick = { scope.launch { repository.setLockScreenPrivacy("AppIconOnly") } },
-                modifier = Modifier.weight(1f)
-            )
-            PrivacySegmentButton(
-                label = stringResource(R.string.privacy_full_content),
-                selected = settings.lockScreenPrivacy == "FullContent",
-                onClick = { scope.launch { repository.setLockScreenPrivacy("FullContent") } },
-                modifier = Modifier.weight(1f)
-            )
-        }
+        SegmentedOptionBar(
+            options = listOf(
+                "AppIconOnly" to stringResource(R.string.privacy_app_icon_only),
+                "FullContent" to stringResource(R.string.privacy_full_content)
+            ),
+            selected = settings.lockScreenPrivacy,
+            onSelect = { privacy -> scope.launch { repository.setLockScreenPrivacy(privacy) } }
+        )
     }
 }
 
@@ -359,31 +352,50 @@ private fun ForegroundEventList(
                 )
                 SettingsDescription(stringResource(R.string.toggle_live_events_foreground_desc))
             }
-            Text(
-                text = "$shownCount / ${events.size}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (open) {
-            events.forEach { event ->
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = event.label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
+                        text = "$shownCount / ${events.size}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
-                    Switch(
-                        checked = event.id in settings.showInForegroundEvents,
-                        onCheckedChange = { shown ->
-                            scope.launch { repository.setEventShownInForeground(event.id, shown) }
-                        }
+                    Icon(
+                        imageVector = if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(16.dp)
                     )
+                }
+            }
+        }
+        AnimatedVisibility(visible = open) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                events.forEach { event ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = event.label,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = event.id in settings.showInForegroundEvents,
+                            onCheckedChange = { shown ->
+                                scope.launch { repository.setEventShownInForeground(event.id, shown) }
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -419,31 +431,50 @@ private fun LockScreenEventList(
                 )
                 SettingsDescription(stringResource(R.string.lock_screen_per_event_desc))
             }
-            Text(
-                text = "$hiddenCount / ${events.size}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (open) {
-            events.forEach { event ->
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = event.label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
+                        text = "$hiddenCount / ${events.size}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
-                    Switch(
-                        checked = event.id in settings.hideOnLockScreenEvents,
-                        onCheckedChange = { hide ->
-                            scope.launch { repository.setEventHiddenOnLockScreen(event.id, hide) }
-                        }
+                    Icon(
+                        imageVector = if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(16.dp)
                     )
+                }
+            }
+        }
+        AnimatedVisibility(visible = open) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                events.forEach { event ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = event.label,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = event.id in settings.hideOnLockScreenEvents,
+                            onCheckedChange = { hide ->
+                                scope.launch { repository.setEventHiddenOnLockScreen(event.id, hide) }
+                            }
+                        )
+                    }
                 }
             }
         }

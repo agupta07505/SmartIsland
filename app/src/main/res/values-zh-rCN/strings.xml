@@ -106,10 +106,10 @@
     <string name="toast_applied_right_preset">已应用右上角预设（+%1$d dp）</string>
     <string name="opacity_card_title">灵动岛不透明度与透明度</string>
     <string name="opacity_card_desc">可调背景半透明，呈现精致玻璃质感</string>
-    <string name="opacity_solid">100%%实色</string>
-    <string name="opacity_dark">85%%深色</string>
-    <string name="opacity_glass">70%%玻璃</string>
-    <string name="opacity_clear">50%%透明</string>
+    <string name="opacity_solid" formatted="false">实色 · 100%</string>
+    <string name="opacity_dark" formatted="false">深色 · 85%</string>
+    <string name="opacity_glass" formatted="false">玻璃 · 70%</string>
+    <string name="opacity_clear" formatted="false">透明 · 50%</string>
     <string name="slider_precision_opacity">精准不透明度</string>
     <string name="color_battery_charging">电池充电</string>
     <string name="color_notification_dot">通知提醒小点</string>
@@ -255,7 +255,7 @@
     <string name="empty_history_title">暂无通知记录</string>
     <string name="empty_history_desc">启用历史记录后，过往通知会被归档保存在这里</string>
     <string name="confirm_clear_history_title">清空通知历史？</string>
-    <string name="confirm_clear_history_msg">这将永久删除设备数据库中所有已保存的通知记录。</string>
+    <string name="confirm_clear_history_msg">这将从设备中永久删除全部 %1$d 条已保存的通知记录。</string>
     <string name="confirm_delete_app_history_title">删除%1$s的历史记录？</string>
     <string name="confirm_delete_app_history_msg">这将永久删除已记录的%1$d条%2$s通知。</string>
     <string name="retention_24h">24小时（1天）</string>

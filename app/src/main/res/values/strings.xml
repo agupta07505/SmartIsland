@@ -7,7 +7,7 @@
 -->
 <resources>
     <string name="app_name">Smart Island</string>
-    <string name="app_subtitle">Floating Dynamic Overlay</string>
+    <string name="app_subtitle">Dynamic Cutout Companion</string>
     <string name="app_description">A floating overlay that shows notifications with interactive controls and animations.</string>
     <string name="accessibility_service_label">Smart Island Service</string>
     <string name="accessibility_service_description">Lets the island sit above the status bar so you can tap the pill around your camera cutout.</string>
@@ -29,30 +29,30 @@
     <string name="card_notifications_privacy_title">Notifications &amp; Privacy</string>
     <string name="card_notifications_privacy_status_lock">Lock Screen</string>
     <string name="card_app_shortcuts_title">App Shortcuts</string>
-    <string name="card_app_shortcuts_desc">Long-press the collapsed island to quick-launch pinned apps</string>
+    <string name="card_app_shortcuts_desc">Long-press the collapsed pill to quick-launch pinned apps</string>
     <string name="card_app_shortcuts_status">%1$d/8 pinned</string>
     <string name="card_notification_history_title">Notification History</string>
-    <string name="card_notification_history_desc">Saved notifications with grouping &amp; auto-clean</string>
+    <string name="card_notification_history_desc">Search saved alerts with grouping &amp; auto-clean</string>
     <string name="card_notification_history_status_active">Active</string>
     <string name="card_color_studio_title">Colors &amp; Opacity</string>
     <string name="event_colors_reset_all">Reset all</string>
     <string name="event_color_reset">Reset</string>
-    <string name="card_color_studio_desc">Background opacity, album backdrop &amp; color themes</string>
+    <string name="card_color_studio_desc">Background opacity, blur &amp; event accent colors</string>
     <string name="card_color_studio_status">%1$d%% Opacity</string>
     <string name="card_gestures_guide_title">Gestures</string>
-    <string name="card_gestures_guide_desc">Gesture guide, tour &amp; swipe actions</string>
+    <string name="card_gestures_guide_desc">Swipe actions, haptics, and interactive guide</string>
     <string name="card_permissions_setup_title">Permissions</string>
-    <string name="card_permissions_setup_desc">Accessibility, notification access &amp; battery</string>
+    <string name="card_permissions_setup_desc">Accessibility, notifications, battery &amp; Shizuku</string>
     <string name="card_support_requests_title">Support &amp; Community</string>
-    <string name="card_support_requests_desc">GitHub, issues &amp; Telegram community</string>
+    <string name="card_support_requests_desc">GitHub, issue tracker &amp; Telegram group</string>
     <string name="detail_title_notifications_privacy">Notifications &amp; Privacy</string>
-    <string name="detail_title_app_shortcuts">App Shortcuts Launcher</string>
-    <string name="detail_title_notification_history">Notification History Log</string>
-    <string name="detail_title_color_studio">Appearance, Opacity &amp; Colors</string>
+    <string name="detail_title_app_shortcuts">App Shortcuts</string>
+    <string name="detail_title_notification_history">Notification History</string>
+    <string name="detail_title_color_studio">Colors &amp; Opacity</string>
     <string name="detail_title_gestures_guide">Gestures &amp; Guide</string>
-    <string name="card_updates_downloads_title">Updates &amp; Downloads</string>
-    <string name="card_updates_downloads_desc">Update checker &amp; changelogs</string>
-    <string name="detail_title_updates_downloads">App Updates &amp; Downloads</string>
+    <string name="card_updates_downloads_title">Updates</string>
+    <string name="card_updates_downloads_desc">Check for new releases &amp; changelogs</string>
+    <string name="detail_title_updates_downloads">Updates</string>
     <string name="current_version_title">Current Version</string>
     <string name="btn_check_for_updates">Check for updates</string>
     <string name="btn_checking_for_updates">Checking for updates…</string>
@@ -60,9 +60,9 @@
     <string name="changelogs_desc">Release notes and update history</string>
     <string name="status_up_to_date">Smart Island is up to date</string>
     <string name="btn_download_apk">Download APK</string>
-    <string name="detail_title_permissions_center">Permissions &amp; Setup Center</string>
+    <string name="detail_title_permissions_center">Permissions &amp; Setup</string>
     <string name="detail_title_support_community">Support &amp; Feedback</string>
-    <string name="shizuku_card_title">Shizuku 1-Tap Auto Setup</string>
+    <string name="shizuku_card_title">Shizuku Auto-Setup</string>
     <string name="shizuku_card_desc">Grants permissions via Shizuku, so you skip each settings page.</string>
     <string name="shizuku_btn_running">Running…</string>
     <string name="shizuku_not_running">Shizuku is not running or permission not granted</string>
@@ -112,10 +112,10 @@
     <string name="toast_applied_right_preset">Applied Right Corner preset (+%1$d dp)</string>
     <string name="opacity_card_title">Island Opacity &amp; Transparency</string>
     <string name="opacity_card_desc">Adjust background translucency for a sleek glassmorphic look</string>
-    <string name="opacity_solid">100%% Solid</string>
-    <string name="opacity_dark">85%% Dark</string>
-    <string name="opacity_glass">70%% Glass</string>
-    <string name="opacity_clear">50%% Clear</string>
+    <string name="opacity_solid" formatted="false">Solid · 100%</string>
+    <string name="opacity_dark" formatted="false">Dark · 85%</string>
+    <string name="opacity_glass" formatted="false">Glass · 70%</string>
+    <string name="opacity_clear" formatted="false">Clear · 50%</string>
     <string name="slider_precision_opacity">Precision Opacity</string>
     <string name="color_battery_charging">Battery Charging</string>
     <string name="color_notification_dot">Notification Alert Dot</string>
@@ -206,14 +206,14 @@
     <string name="display_rules_desc">Auto-expand, quick actions and shade mirroring</string>
     <string name="toggle_auto_expand_title">Auto-Expand on New Notification</string>
     <string name="toggle_suggested_replies_title">Suggested Replies</string>
-    <string name="toggle_copy_code_chip_title">Copy Code Chip</string>
-    <string name="toggle_copy_code_chip_desc">Shows a Copy code chip on one-time code messages: the app\'s own button first, then Android\'s (needs Enhanced notifications and Suggested Replies), then the island\'s own detection.</string>
-    <string name="toggle_suggested_replies_desc">Shows one-tap reply chips on message cards. Needs Enhanced notifications turned on in Android settings.</string>
-    <string name="toggle_auto_expand_desc">Opens the card when an alert arrives. Starts with loud notifications only; change per app or event.</string>
+    <string name="toggle_copy_code_chip_title">Quick Copy OTP Codes</string>
+    <string name="toggle_copy_code_chip_desc">Adds a one-tap Copy button to verification code notifications.</string>
+    <string name="toggle_suggested_replies_desc">Shows one-tap reply suggestions on messages (requires Android Enhanced Notifications).</string>
+    <string name="toggle_auto_expand_desc">Automatically opens the card when a sound-enabled notification arrives.</string>
     <string name="toggle_quick_actions_title">Notification Quick Actions</string>
     <string name="toggle_quick_actions_desc">Show Reply, Mark Read and Dismiss in the expanded card</string>
-    <string name="toggle_mirror_only_title">Mirror Only (Hide from System Shade)</string>
-    <string name="toggle_mirror_only_desc">Show notifications only in the island, not the shade</string>
+    <string name="toggle_mirror_only_title">Hide from Notification Shade</string>
+    <string name="toggle_mirror_only_desc">Show alerts only in the island and remove them from the system shade</string>
     <string name="toggle_auto_hide_idle_title">Auto-Hide Pill When Idle</string>
     <string name="toggle_auto_hide_idle_desc">Hide the pill when there are no alerts, music or live events</string>
     <string name="landscape_layout_style_title">Landscape layout</string>
@@ -261,7 +261,7 @@
     <string name="empty_history_title">No Notifications Logged</string>
     <string name="empty_history_desc">Past notifications appear here once history is enabled</string>
     <string name="confirm_clear_history_title">Clear Notification History?</string>
-    <string name="confirm_clear_history_msg">Permanently deletes all stored notification logs from this device.</string>
+    <string name="confirm_clear_history_msg">Permanently delete all %1$d saved notification records from this device?</string>
     <string name="confirm_delete_app_history_title">Delete History for %1$s?</string>
     <string name="confirm_delete_app_history_msg">This will permanently remove all %1$d logged notifications from %2$s.</string>
     <string name="retention_24h">24 Hours (1 Day)</string>
@@ -274,8 +274,8 @@
     <string name="filter_by_app">Filter by App</string>
     <string name="shortcuts_title">Open Apps Shortcut</string>
     <string name="shortcuts_desc">Long-press the collapsed island to open up to 8 apps. If the cutout is mid-pill, long-press a glyph.</string>
-    <string name="toggle_enable_shortcuts_title">Enable App Shortcut Launcher</string>
-    <string name="toggle_enable_shortcuts_desc">Tap the empty island to open pinned or recent apps</string>
+    <string name="toggle_enable_shortcuts_title">Quick-Launch App Shortcuts</string>
+    <string name="toggle_enable_shortcuts_desc">Long-press the collapsed pill (or glyph) to open pinned and recent apps</string>
     <string name="toggle_recent_apps_title">Turn on Recently Used Apps</string>
     <string name="toggle_recent_apps_desc_granted">Adds a Recents page to quick-launch. Swipe sideways to switch pages.</string>
     <string name="toggle_recent_apps_desc_needed">Usage stats permission required for recent apps</string>
@@ -326,7 +326,7 @@
     <string name="version_title">Version</string>
     <string name="developer_contact_title">Developer &amp; Contact</string>
     <string name="detail_title_backup_restore">Backup &amp; Restore</string>
-    <string name="card_backup_restore_title">Backup &amp; Restore Settings</string>
+    <string name="card_backup_restore_title">Backup &amp; Restore</string>
     <string name="backup_overview_title">Settings Backup &amp; Restore</string>
     <string name="backup_overview_desc">Back up or restore layout, themes, shortcuts and notification rules.</string>
     <string name="backup_status_details">Width: %1$ddp • Opacity: %2$d%% • Elevation: %3$ddp • %4$d Shortcuts</string>
@@ -349,8 +349,8 @@
     <string name="toast_backup_restore_failed">Failed to restore backup: %1$s</string>
     <string name="toast_backup_invalid_file">Selected file is not a valid Smart Island backup.</string>
     <string name="toast_reset_all_success">All settings reset to defaults</string>
-    <string name="card_developer_options_title">Developer Options &amp; Logs</string>
-    <string name="card_developer_options_desc">Record diagnostic logs, view system snapshot, export</string>
+    <string name="card_developer_options_title">Developer Options</string>
+    <string name="card_developer_options_desc">Diagnostics, system info &amp; log export</string>
     <string name="detail_title_developer_options">Developer Options</string>
     <string name="dev_record_logs_title">Record Application Logs</string>
     <string name="dev_record_logs_desc">Record notifications, overlay lifecycle and exceptions for debugging</string>
@@ -430,7 +430,7 @@
     <string name="camera_cutout_summary">Set the camera hole by hand if it is not detected</string>
     <string name="camera_cutout_manual_title">Set camera cutout manually</string>
     <string name="camera_cutout_manual_desc">Use your own area instead of the detected one. Tapping it closes the expanded island (portrait).</string>
-    <string name="camera_cutout_x">Cutout centre (X from screen centre)</string>
+    <string name="camera_cutout_x">Cutout center (X from screen center)</string>
     <string name="camera_cutout_y">Cutout top (Y from screen top)</string>
     <string name="camera_cutout_width">Cutout width</string>
     <string name="camera_cutout_height">Cutout height</string>
@@ -452,8 +452,8 @@
     <string name="toggle_oled_black_title">OLED Black</string>
     <string name="toggle_oled_black_desc">Draws the cutout and the dark open island in pure black (#000000)</string>
     <string name="toggle_expanded_gradient_title">Card Gradient</string>
-    <string name="toggle_expanded_gradient_desc">Fade open island cards from the pill colour toward a second colour</string>
-    <string name="color_expanded_gradient">Gradient Colour</string>
+    <string name="toggle_expanded_gradient_desc">Blend open cards from the pill color toward a subtle second tint</string>
+    <string name="color_expanded_gradient">Gradient Color</string>
     <string name="slider_expanded_gradient_strength">Gradient Strength</string>
     <string name="expanded_theme_title">Expanded island theme</string>
     <string name="expanded_theme_desc">Dark or light card. System follows your phone\'s setting.</string>
@@ -465,13 +465,13 @@
     <string name="swipe_gesture_right_title">Swipe Right (Expanded)</string>
     <string name="swipe_gesture_right_desc">Drag right on the expanded card</string>
     <string name="swipe_action_next_event_title">Next Event</string>
-    <string name="swipe_action_next_event_desc">Next stored event: live cards and loud notifications still in the shade (silent ones skipped)</string>
+    <string name="swipe_action_next_event_desc">Switch forward to the next active card or alert</string>
     <string name="swipe_action_prev_event_title">Previous Event</string>
-    <string name="swipe_action_prev_event_desc">Previous stored event: live cards and loud notifications still in the shade (silent ones skipped)</string>
-    <string name="swipe_action_next_sibling_title">Next Sibling</string>
-    <string name="swipe_action_next_sibling_desc">Next card of the same app (wraps around). No effect with one card.</string>
-    <string name="swipe_action_prev_sibling_title">Previous Sibling</string>
-    <string name="swipe_action_prev_sibling_desc">Previous card of the same app (wraps around). No effect with one card.</string>
+    <string name="swipe_action_prev_event_desc">Switch back to the previous active card or alert</string>
+    <string name="swipe_action_next_sibling_title">Next Same-App Alert</string>
+    <string name="swipe_action_next_sibling_desc">Cycle forward through notifications from the same app</string>
+    <string name="swipe_action_prev_sibling_title">Previous Same-App Alert</string>
+    <string name="swipe_action_prev_sibling_desc">Cycle back through notifications from the same app</string>
     <string name="long_press_card_title">Long press</string>
     <string name="long_press_card_desc">Long press the collapsed pill. Rotation overrides it: landscape hides the pill, portrait restores it.</string>
     <string name="long_press_gesture_title">Long press on Pill</string>
@@ -479,7 +479,7 @@
     <string name="swipe_action_toggle_pill_title">Hide / show collapsed pill</string>
     <string name="swipe_action_toggle_pill_desc">Hides the collapsed pill until a call comes (idle pill shows instead). Long press the idle pill to restore.</string>
     <string name="toggle_transfer_speed_title">Detect transfers by network speed</string>
-    <string name="toggle_transfer_speed_desc">Last resort when an app shows no transfer card. Estimates from overall network speed; can\'t tell which app.</string>
+    <string name="toggle_transfer_speed_desc">Fallback estimate from total network speed when an app doesn\'t report download progress.</string>
     <string name="toggle_hide_all_lock_screen_title">Hide every event on the lock screen</string>
     <string name="toggle_hide_all_lock_screen_desc">While locked, no event shows in the pill (calls always do); idle cutout stays</string>
     <string name="lock_screen_preset_title">Lock screen preset</string>
@@ -519,10 +519,10 @@
     <string name="sibling_picker_title">%1$s · %2$d cards</string>
     <string name="sibling_picker_close">Close list</string>
     <string name="card_about_title">About</string>
-    <string name="card_about_subtitle">Version, the original project and licences</string>
+    <string name="card_about_subtitle">Version, open-source repo &amp; licenses</string>
     <string name="detail_title_about">About</string>
     <string name="about_fonts_title">Fonts</string>
-    <string name="about_fonts_body">Lora, Inter Display and Poppins are bundled under the SIL Open Font License 1.1. Fonts you add stay on your device under their own licences.</string>
+    <string name="about_fonts_body">Lora, Inter Display, and Poppins are bundled under the SIL Open Font License 1.1. Imported fonts stay on your device under their own licenses.</string>
     <string name="card_timing_title">Timing</string>
     <string name="card_timing_subtitle">How long cards stay and when the island idles</string>
     <string name="detail_title_timing">Timing</string>
@@ -537,7 +537,7 @@
     <string name="timing_transfer_label">Stuck download expiry</string>
     <string name="timing_transfer_hint">Removes a download or upload card not updated for this long. 0 keeps it until the app removes it.</string>
     <string name="timing_pulse_label">Pulse length</string>
-    <string name="timing_pulse_hint">Scales how long every pulse of the collapsed pill stays: notifications and events. 1x is as designed. A ringing call is not changed. Cards of quick events still leave on their own timer, so a longer pulse for them is cut at that point.</string>
+    <string name="timing_pulse_hint">Adjusts how long collapsed pill alerts pulse before settling. 1x is default; ringing calls are unaffected.</string>
     <string name="timing_reset">Reset timings</string>
     <string name="timing_autohide_label">Auto-hide pill</string>
     <string name="timing_autohide_hint">Hide the idle pill after a delay.</string>
@@ -699,7 +699,7 @@
     <string name="idle_widgets_unit_f">\u00B0F</string>
     <string name="idle_widgets_weather_needs_network">Weather needs Network checks, which are off. Turn them on in Notifications and privacy.</string>
     <string name="idle_widgets_weather_no_location">Without location access, weather uses your internet connection\'s approximate place (wrong on a VPN).</string>
-    <string name="idle_widgets_weather_location_ok">Uses your approximate location (about 10 km). Only that rounded place goes to your weather provider (Open-Meteo by default).</string>
+    <string name="idle_widgets_weather_location_ok">Uses your approximate location (~10 km). Only your general area is sent to your weather provider (Open-Meteo by default).</string>
     <string name="idle_widgets_weather_manual_note">Uses the city picked in Settings > Idle widgets > Weather. No location is read.</string>
     <string name="idle_widgets_weather_last_known_note">Uses only the last stored place. No new location or internet lookup.</string>
     <string name="idle_widgets_allow_location">Allow approximate location</string>
@@ -761,7 +761,7 @@
     <string name="toggle_live_events_foreground_title">Live events in foreground apps</string>
     <string name="toggle_live_events_foreground_desc">Choose which live cards stay on the island while their own app is open</string>
     <string name="toggle_hide_in_fullscreen_title">Hide in fullscreen apps</string>
-    <string name="toggle_hide_in_fullscreen_desc">Hide the island while a video or game has no status bar. Tap the camera cutout or wait for a new event to see it for a moment. Portrait, and landscape with the edge pill.</string>
+    <string name="toggle_hide_in_fullscreen_desc">Hide the island during fullscreen videos or games (portrait and edge-pill landscape). Tap the cutout area to peek.</string>
     <string name="toggle_hide_in_shade_title">Hide in notification shade</string>
     <string name="toggle_hide_in_shade_desc">Hide the island completely while the notification shade or quick settings is open. It comes back when the shade closes.</string>
     <string name="utilities_editor_full">Every utility cell is taken. Remove one first.</string>
@@ -791,7 +791,7 @@
     <string name="weather_cfg_city_search">Search</string>
     <string name="weather_cfg_city_searching">Searching…</string>
     <string name="weather_cfg_city_no_results">No city found. Check the spelling, or that Network checks is on.</string>
-    <string name="weather_cfg_city_privacy">No location permission needed. Search text goes to Open-Meteo; only the chosen city\'s rounded place is kept.</string>
+    <string name="weather_cfg_city_privacy">No location permission needed. Search terms go to Open-Meteo and only the city\'s approximate coordinates are kept.</string>
     <string name="weather_cfg_refresh_title">Refresh interval</string>
     <string name="weather_cfg_refresh_15m">15 min</string>
     <string name="weather_cfg_refresh_30m">30 min</string>
@@ -807,12 +807,12 @@
     <string name="weather_cfg_provider_title">Data provider</string>
     <string name="weather_cfg_provider_open_meteo">Open-Meteo</string>
     <string name="weather_cfg_provider_custom">Custom</string>
-    <string name="weather_cfg_provider_open_meteo_desc">Free, no account or API key. Only the rounded place is sent.</string>
+    <string name="weather_cfg_provider_open_meteo_desc">Free forecasts with no account or API key. Only your approximate location is sent.</string>
     <string name="weather_cfg_custom_url">Service address (https)</string>
     <string name="weather_cfg_custom_url_invalid">Enter an https address, for example https://example.com/v1/forecast.</string>
     <string name="weather_cfg_custom_key">API key (optional)</string>
     <string name="weather_cfg_custom_save">Save</string>
-    <string name="weather_cfg_custom_desc">A service that answers like Open-Meteo\'s forecast API. It gets the rounded place and your key, which stays on this device and isn\'t backed up.</string>
+    <string name="weather_cfg_custom_desc">Uses an Open-Meteo-compatible forecast API. Receives only your approximate coordinates and optional key (not backed up).</string>
     <string name="weather_cfg_pill_title">Pill display</string>
     <string name="weather_cfg_pill_temp_icon">Temp + icon</string>
     <string name="weather_cfg_pill_temp_only">Temp only</string>
@@ -876,16 +876,16 @@
     <string name="idle_off_when_stored_title">Off while a notification is stored</string>
     <string name="idle_off_when_stored_desc">No idle widget shows while the island holds any notification; they return when none is left.</string>
     <string name="led_tick_title">Tick style</string>
-    <string name="led_tick_switch_title">LED footsteps tick</string>
-    <string name="led_tick_switch_desc">Glyphs change in short hops on an LED grid instead of one smooth slide.</string>
+    <string name="led_tick_switch_title">LED step animation</string>
+    <string name="led_tick_switch_desc">Change glyphs in crisp discrete steps across an LED grid instead of sliding smoothly.</string>
     <string name="led_tick_pattern_title">Ticks per change</string>
     <string name="led_tick_pattern_desc">Numbers 1 to 9, used in turn and repeated. 1, 2, 3 = one tick, then two, then three, then again.</string>
     <string name="led_tick_pace_title">Pace</string>
     <string name="led_tick_pace_desc">Time between ticks. Lower is faster.</string>
     <string name="led_tick_ms">%1$d ms</string>
-    <string name="led_tick_stagger_title">Glyph first, value after</string>
-    <string name="led_tick_stagger_desc">The value steps half a pace after the glyph. A new minute or temperature steps only the value; a new widget steps both.</string>
-    <string name="led_tick_color_title">LED colour</string>
+    <string name="led_tick_stagger_title">Animate icon before value</string>
+    <string name="led_tick_stagger_desc">Steps the value half a beat after the icon. A subtle value update only animates the value.</string>
+    <string name="led_tick_color_title">LED color</string>
     <string name="led_tick_color_red">Red</string>
     <string name="led_tick_color_amber">Amber</string>
     <string name="led_tick_color_green">Green</string>
@@ -904,7 +904,7 @@
     <string name="status_bar_tile_shizuku_required">Shizuku is not ready. Open Smart Island to set it up.</string>
     <string name="detail_title_apps">Apps</string>
     <string name="card_apps_title">Apps</string>
-    <string name="card_apps_subtitle">Notifications, sound and card behaviour for each app</string>
+    <string name="card_apps_subtitle">Per-app notifications, sound &amp; expansion rules</string>
     <string name="apps_search_hint">Search %1$d apps</string>
     <string name="apps_select">Select</string>
     <string name="apps_cancel_select">Cancel</string>
@@ -948,13 +948,115 @@
     <string name="cutout_style_teardrop">Teardrop</string>
     <string name="cutout_no_detect_banner">No camera cutout detected. Pick where your camera is so the island lines up.</string>
     <string name="cutout_detected_line">Detected: %1$s, %2$d dp</string>
-    <string name="cutout_assumed_note">Nothing detected, so the island assumes a centre camera. Pick Center or Teardrop to adjust it.</string>
+    <string name="cutout_assumed_note">Nothing detected, so a centered hole is assumed. Pick Center or Teardrop to adjust it.</string>
     <string name="cutout_x_offset">Move sideways (X)</string>
     <string name="cutout_size_radius">Size (radius)</string>
     <string name="cutout_teardrop_width">Teardrop width</string>
     <string name="cutout_teardrop_depth">Teardrop depth (from the top edge)</string>
     <string name="cutout_prompt_title">Where is your camera?</string>
-    <string name="cutout_prompt_body">No camera cutout was detected on this phone. Tell Smart Island where the camera is so the island lines up. You can change it later in Position, under Camera cutout.</string>
+    <string name="cutout_prompt_body">No camera cutout was detected on this phone. Choose where the camera sits so the island aligns properly. You can change it later in Layout under Camera cutout.</string>
     <string name="cutout_prompt_action">Set camera position</string>
     <string name="cutout_prompt_dismiss">Not now</string>
+
+    <!-- Navigation & Accessibility -->
+    <string name="app_short_monogram">SI</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_app_logo">Smart Island logo</string>
+    <string name="cd_search_clear">Clear search</string>
+    <string name="cd_decrease_value">Decrease %1$s</string>
+    <string name="cd_increase_value">Increase %1$s</string>
+    <string name="cd_accent_selected">%1$s selected</string>
+
+    <!-- Main Shell, Categories & Detail Titles -->
+    <string name="welcome_take_tour">Take a quick gesture tour</string>
+    <string name="category_notifications_apps">Notifications &amp; Apps</string>
+    <string name="category_behavior_island">Behavior &amp; Island</string>
+    <string name="status_recommended">Recommended</string>
+    <string name="setup_chip_accessibility">Accessibility</string>
+    <string name="setup_chip_notifications">Notifications</string>
+    <string name="setup_chip_battery">Battery</string>
+    <string name="detail_title_diagnostics">Diagnostic Log</string>
+    <string name="detail_title_face_id">Face ID Settings</string>
+    <string name="detail_title_status_bar">Status Bar</string>
+    <string name="settings_search_empty_hint">Try a keyword like battery, clock, lock screen, or notch</string>
+
+    <!-- Settings Hub & App Theme -->
+    <string name="card_notifications_privacy_desc">Lock screen visibility, privacy mode, and rules</string>
+    <string name="card_island_font_summary">Custom typeface and weight mapping</string>
+    <string name="card_status_bar_title">Status Bar</string>
+    <string name="card_status_bar_subtitle">Hide status bar icons individually (requires Shizuku)</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="app_colors_title">App Theme &amp; Colors</string>
+    <string name="app_colors_summary_dynamic">Wallpaper colors enabled</string>
+    <string name="app_colors_summary_custom">Liquid glass &amp; accent palette</string>
+    <string name="theme_liquid_glass_title">Liquid Glass</string>
+    <string name="theme_liquid_glass_desc">Translucent frosted cards with subtle lit borders</string>
+    <string name="theme_material_you_title">Material You Colors</string>
+    <string name="theme_material_you_desc">Match the app palette automatically to your wallpaper</string>
+    <string name="theme_accent_color_title">Accent Color</string>
+    <string name="theme_accent_color_desc_disabled">Turn off Material You to pick a custom seed color</string>
+    <string name="theme_accent_color_desc">Choose a seed color to generate the palette</string>
+    <string name="theme_custom_hue_label">Custom hue</string>
+
+    <!-- Layout, Color Studio & Event Notes -->
+    <string name="shadow_subtle_value">6 dp</string>
+    <string name="shadow_medium_value">10 dp</string>
+    <string name="shadow_standard_value">14 dp</string>
+    <string name="shadow_deep_value">22 dp</string>
+    <string name="color_studio_events_count">%1$d events</string>
+    <string name="color_studio_events_customized">%1$d events (%2$d custom)</string>
+    <string name="color_studio_other_events">Other events</string>
+    <string name="event_note_wifi_location_permission">Wi-Fi: allow location permission to display the network name</string>
+    <string name="event_note_wifi_location_services">Wi-Fi: turn on Location Services to display the network name</string>
+    <string name="event_note_vpn_network_checks">VPN: country lookup requires Network checks in Notifications &amp; Privacy</string>
+    <string name="event_action_grant">Grant</string>
+    <string name="event_action_turn_on">Turn on</string>
+
+    <!-- Gestures & Demo -->
+    <string name="gesture_ref_title">Gesture Reference</string>
+    <string name="gesture_ref_subtitle">Tap any zone below to see how interactions behave right now</string>
+    <string name="gesture_ref_group_count">%1$d actions</string>
+    <string name="demo_sample_cards_title">Sample Cards</string>
+    <string name="demo_intro_not_ready">The island service is still initializing. Please reopen the app.</string>
+    <string name="demo_intro_disabled">The island is currently off. Turn it on from Home, then preview sample cards here.</string>
+    <string name="demo_intro_ready">Preview how events appear and expand on the island. Alerts switched off on Home stay hidden.</string>
+    <string name="demo_open_expanded">Open cards expanded</string>
+    <string name="demo_clear_all_empty">No demo cards active</string>
+    <string name="demo_clear_all_count">Clear all demo cards (%1$d)</string>
+    <string name="demo_pulse_title">Pulse Scenarios</string>
+    <string name="demo_play">Play</string>
+    <string name="demo_show">Show</string>
+    <string name="demo_clear_cd">Clear %1$s</string>
+    <string name="demo_disabled_note">Turned off on the Home tab</string>
+    <string name="demo_face_id_mix_no_face">Face ID expanded / mix (not recognized)</string>
+    <string name="demo_face_id_expanded_accepted">Face ID expanded (accepted)</string>
+    <string name="demo_face_id_mix_accepted">Face ID mix (accepted)</string>
+    <string name="demo_face_id_cutout_no_face">Face ID cutout mode (not recognized)</string>
+    <string name="demo_face_id_cutout_accepted">Face ID cutout mode (accepted)</string>
+
+    <!-- Permissions, Shizuku, Status Bar & Dev -->
+    <string name="perm_overlay_warning_title">Hide System Overlay Banner</string>
+    <string name="perm_overlay_warning_desc">Opens Android channel settings so you can hide the \"displaying over other apps\" notification.</string>
+    <string name="perm_oem_autostart_title">OEM Autostart &amp; Background Protection</string>
+    <string name="perm_oem_autostart_desc">On Xiaomi/HyperOS, Samsung, OPPO, and Vivo devices, allow Autostart to keep background tasks alive.</string>
+    <string name="perm_status_configured">Configured</string>
+    <string name="perm_btn_hide_alert">Hide Alert</string>
+    <string name="perm_btn_shizuku">Shizuku</string>
+    <string name="perm_btn_fix_kills">Open Settings</string>
+    <string name="toast_cannot_open_notification_settings">Cannot open app notification settings on this device.</string>
+    <string name="toast_oem_autostart_granted">OEM autostart granted via Shizuku</string>
+    <string name="toast_generic_error">Error: %1$s</string>
+    <string name="shizuku_status_not_installed">Not Installed</string>
+    <string name="shizuku_status_not_running">Service Not Running</string>
+    <string name="shizuku_status_perm_needed">Permission Required</string>
+    <string name="shizuku_status_ready">Ready</string>
+    <string name="status_bar_hide_title">Hide Status Bar Icons</string>
+    <string name="status_bar_hide_desc">Cleanly hide selected status bar icons via Shizuku so the island sits unobstructed at the top.</string>
+    <string name="status_bar_all_system_icons_note">All system icons are hidden. Turn this off to pick icons individually.</string>
+    <string name="status_bar_choose_icons_title">Individual System Icons</string>
+    <string name="status_bar_choose_icons_summary">%1$d of %2$d hidden</string>
+    <string name="dev_fullscreen_probe_title">Fullscreen Detection Probe</string>
+    <string name="dev_fullscreen_probe_desc">Displays a compact diagnostic overlay showing fullscreen detection state across windows. Clears on restart.</string>
 </resources>

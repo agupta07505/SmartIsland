@@ -12,9 +12,7 @@ import android.content.Context
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ClearAll
 import androidx.compose.material.icons.rounded.Close
@@ -41,10 +38,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandEvent
@@ -52,8 +50,9 @@ import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.components.AppSwitchRow
 import com.agupta07505.smartisland.ui.components.CollapsibleCard
-import com.agupta07505.smartisland.ui.glass.Switch
+import com.agupta07505.smartisland.ui.components.TonalIconBadge
 import com.agupta07505.smartisland.util.DemoEvents
 import com.agupta07505.smartisland.util.DemoNotification
 import com.agupta07505.smartisland.util.FaceIdController
@@ -112,33 +111,23 @@ private fun DemoControlsCard(
     showingKeys: Set<String>
 ) {
     val context = LocalContext.current
-    SettingsCard(cornerRadius = 20.dp) {
+    SettingsCard {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SettingsGroupTitle("Sample cards")
+            SettingsGroupTitle(stringResource(R.string.demo_sample_cards_title))
             Text(
                 text = when {
-                    notificationRepository == null -> "The island is not ready yet. Open the app again."
-                    !settings.enabled -> "The island is off. Turn it on from the Home tab, then tap a button to see that card."
-                    else -> "Tap Show to put a sample card on the island. Short events leave by themselves; " +
-                        "the others stay until you clear them. Events switched off on the Home tab stay hidden."
+                    notificationRepository == null -> stringResource(R.string.demo_intro_not_ready)
+                    !settings.enabled -> stringResource(R.string.demo_intro_disabled)
+                    else -> stringResource(R.string.demo_intro_ready)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Open the card expanded",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                Switch(checked = openExpanded, onCheckedChange = onOpenExpandedChange)
-            }
+            AppSwitchRow(
+                title = stringResource(R.string.demo_open_expanded),
+                checked = openExpanded,
+                onCheckedChange = onOpenExpandedChange
+            )
             FilledTonalButton(
                 onClick = { notificationRepository?.let { DemoEvents.clearAll(it, context) } },
                 enabled = notificationRepository != null && showingKeys.isNotEmpty(),
@@ -146,7 +135,10 @@ private fun DemoControlsCard(
             ) {
                 Icon(Icons.Rounded.ClearAll, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(if (showingKeys.isEmpty()) "No demo cards showing" else "Clear all demo cards (${showingKeys.size})")
+                Text(
+                    if (showingKeys.isEmpty()) stringResource(R.string.demo_clear_all_empty)
+                    else stringResource(R.string.demo_clear_all_count, showingKeys.size)
+                )
             }
         }
     }
@@ -156,11 +148,11 @@ private fun DemoControlsCard(
 private fun PulseScenarioCard(
     notificationRepository: INotificationRepository?,
     enabled: Boolean,
-    context: android.content.Context
+    context: Context
 ) {
-    SettingsCard(cornerRadius = 20.dp) {
+    SettingsCard {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SettingsGroupTitle("Pulse scenarios")
+            SettingsGroupTitle(stringResource(R.string.demo_pulse_title))
             PulseScenario.entries.forEach { scenario ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -180,7 +172,7 @@ private fun PulseScenarioCard(
                         onClick = { notificationRepository?.let { PulseDemo.play(context, it, scenario) } },
                         enabled = enabled && notificationRepository != null
                     ) {
-                        Text("Play")
+                        Text(stringResource(R.string.demo_play))
                     }
                 }
             }
@@ -219,9 +211,10 @@ private fun DemoGroupCard(
             }
             val showing = if (event == IslandEvent.FACE_UNLOCK) faceIdState.active else isShowing(event)
             val off = !settings.isEventEnabled(event.id)
+            val offNote = if (off) stringResource(R.string.demo_disabled_note) else null
             DemoRow(
-                title = if (event == IslandEvent.FACE_UNLOCK) "Face ID expanded / mix (no face found)" else event.label,
-                subtitle = if (off) "Switched off on the Home tab" else null,
+                title = if (event == IslandEvent.FACE_UNLOCK) stringResource(R.string.demo_face_id_mix_no_face) else event.label,
+                subtitle = offNote,
                 event = event,
                 showing = showing,
                 enabled = notificationRepository != null || event == IslandEvent.FACE_UNLOCK,
@@ -247,7 +240,7 @@ private fun DemoGroupCard(
                 }
             )
             if (event == IslandEvent.FACE_UNLOCK) {
-                FaceIdDemoRows(event = event, off = off, faceIdState = faceIdState)
+                FaceIdDemoRows(event = event, off = off, offNote = offNote, faceIdState = faceIdState)
             }
         }
     }
@@ -257,12 +250,13 @@ private fun DemoGroupCard(
 private fun FaceIdDemoRows(
     event: IslandEvent,
     off: Boolean,
+    offNote: String?,
     faceIdState: FaceIdController.State
 ) {
     SettingsDivider(0.2f)
     DemoRow(
-        title = "Face ID expanded (face accepted)",
-        subtitle = if (off) "Switched off on the Home tab" else null,
+        title = stringResource(R.string.demo_face_id_expanded_accepted),
+        subtitle = offNote,
         event = event,
         showing = faceIdState.active,
         enabled = true,
@@ -273,8 +267,8 @@ private fun FaceIdDemoRows(
     )
     SettingsDivider(0.2f)
     DemoRow(
-        title = "Face ID mix (face accepted)",
-        subtitle = if (off) "Switched off on the Home tab" else null,
+        title = stringResource(R.string.demo_face_id_mix_accepted),
+        subtitle = offNote,
         event = event,
         showing = faceIdState.active,
         enabled = true,
@@ -285,8 +279,8 @@ private fun FaceIdDemoRows(
     )
     SettingsDivider(0.2f)
     DemoRow(
-        title = "Face ID cutout mode (no face found)",
-        subtitle = if (off) "Switched off on the Home tab" else null,
+        title = stringResource(R.string.demo_face_id_cutout_no_face),
+        subtitle = offNote,
         event = event,
         showing = faceIdState.active,
         enabled = true,
@@ -297,8 +291,8 @@ private fun FaceIdDemoRows(
     )
     SettingsDivider(0.2f)
     DemoRow(
-        title = "Face ID cutout mode (face accepted)",
-        subtitle = if (off) "Switched off on the Home tab" else null,
+        title = stringResource(R.string.demo_face_id_cutout_accepted),
+        subtitle = offNote,
         event = event,
         showing = faceIdState.active,
         enabled = true,
@@ -331,24 +325,15 @@ private fun DemoRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(
-                        if (showing) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = iconFor(event),
-                    contentDescription = null,
-                    tint = if (showing) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            TonalIconBadge(
+                icon = iconFor(event),
+                tint = if (showing) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                containerColor = if (showing) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceContainerHigh,
+                size = 36.dp,
+                iconSize = 18.dp
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
@@ -363,13 +348,13 @@ private fun DemoRow(
         }
         if (showing) {
             IconButton(onClick = onClear, enabled = enabled) {
-                Icon(Icons.Rounded.Close, contentDescription = "Clear $title")
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.demo_clear_cd, title))
             }
         } else {
             FilledTonalButton(onClick = onShow, enabled = enabled) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Show")
+                Text(stringResource(R.string.demo_show))
             }
         }
     }

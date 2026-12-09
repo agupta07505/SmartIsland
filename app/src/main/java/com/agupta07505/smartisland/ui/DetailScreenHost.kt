@@ -12,46 +12,41 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.service.SmartIslandNotificationListenerService
+import com.agupta07505.smartisland.ui.glass.LocalLiquidGlass
 import com.agupta07505.smartisland.ui.search.searchAnchor
 import com.agupta07505.smartisland.ui.sections.AboutSection
 import com.agupta07505.smartisland.ui.sections.AppShortcutsSection
@@ -87,10 +82,8 @@ internal fun DetailScreenHost(
     onRefreshPermissions: () -> Unit,
     onNavigateTo: (FeatureDetailSection) -> Unit = {}
 ) {
-    val scope = rememberCoroutineScope()
-
-    // the history and Apps pages hold their own lazy list
-    val isScrollableParent = section != FeatureDetailSection.NotificationHistory && section != FeatureDetailSection.Apps
+    val isScrollableParent = section != FeatureDetailSection.NotificationHistory &&
+        section != FeatureDetailSection.Apps
     val scrollModifier = if (isScrollableParent) Modifier.verticalScroll(rememberScrollState()) else Modifier
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val horizontalPad = contentSidePadding(screenWidthDp)
@@ -98,15 +91,9 @@ internal fun DetailScreenHost(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .then(scrollModifier)
-            .padding(
-                start = horizontalPad,
-                end = horizontalPad,
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp,
-                bottom = if (isScrollableParent) 28.dp else 12.dp
-            ),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = horizontalPad, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         DetailHeader(section = section, onBack = onBack)
 
@@ -122,6 +109,10 @@ internal fun DetailScreenHost(
             onRefreshPermissions = onRefreshPermissions,
             onNavigateTo = onNavigateTo
         )
+
+        if (isScrollableParent) {
+            Spacer(modifier = Modifier.height(16.dp))
+        }
     }
 }
 
@@ -130,53 +121,65 @@ private fun DetailHeader(
     section: FeatureDetailSection,
     onBack: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+    val isGlass = LocalLiquidGlass.current
+    val title = when (section) {
+        FeatureDetailSection.NotificationRules -> stringResource(R.string.detail_title_notifications_privacy)
+        FeatureDetailSection.AppShortcuts -> stringResource(R.string.detail_title_app_shortcuts)
+        FeatureDetailSection.NotificationHistory -> stringResource(R.string.detail_title_notification_history)
+        FeatureDetailSection.ColorStudio -> stringResource(R.string.detail_title_color_studio)
+        FeatureDetailSection.GesturesGuide -> stringResource(R.string.detail_title_gestures_guide)
+        FeatureDetailSection.PermissionsCenter -> stringResource(R.string.detail_title_permissions_center)
+        FeatureDetailSection.BackupRestore -> stringResource(R.string.detail_title_backup_restore)
+        FeatureDetailSection.Diagnostics -> stringResource(R.string.detail_title_diagnostics)
+        FeatureDetailSection.Timing -> stringResource(R.string.detail_title_timing)
+        FeatureDetailSection.Apps -> stringResource(R.string.detail_title_apps)
+        FeatureDetailSection.IdleWidgets -> stringResource(R.string.idle_widgets_title)
+        FeatureDetailSection.About -> stringResource(R.string.detail_title_about)
+        FeatureDetailSection.UpdatesAndDownloads -> stringResource(R.string.detail_title_updates_downloads)
+        FeatureDetailSection.SupportCommunity -> stringResource(R.string.detail_title_support_community)
+        FeatureDetailSection.DeveloperOptions -> stringResource(R.string.detail_title_developer_options)
+        FeatureDetailSection.FaceIdSettings -> stringResource(R.string.detail_title_face_id)
+        FeatureDetailSection.WeatherSettings -> stringResource(R.string.weather_cfg_title)
+        FeatureDetailSection.NetSpeedSettings -> stringResource(R.string.net_cfg_title)
+        FeatureDetailSection.CalendarSettings -> stringResource(R.string.cal_cfg_title)
+        FeatureDetailSection.StatusBarHide -> stringResource(R.string.detail_title_status_bar)
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onSurface
+            FilledTonalIconButton(
+                onClick = onBack,
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(
+                        alpha = if (isGlass) 0.65f else 1f
+                    ),
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.cd_back),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
         }
-        Spacer(modifier = Modifier.width(12.dp))
-        val title = when (section) {
-            FeatureDetailSection.NotificationRules -> stringResource(R.string.detail_title_notifications_privacy)
-            FeatureDetailSection.AppShortcuts -> stringResource(R.string.detail_title_app_shortcuts)
-            FeatureDetailSection.NotificationHistory -> stringResource(R.string.detail_title_notification_history)
-            FeatureDetailSection.ColorStudio -> stringResource(R.string.detail_title_color_studio)
-            FeatureDetailSection.GesturesGuide -> stringResource(R.string.detail_title_gestures_guide)
-            FeatureDetailSection.PermissionsCenter -> stringResource(R.string.detail_title_permissions_center)
-            FeatureDetailSection.BackupRestore -> stringResource(R.string.detail_title_backup_restore)
-            FeatureDetailSection.Diagnostics -> "Diagnostic log"
-            FeatureDetailSection.Timing -> stringResource(R.string.detail_title_timing)
-            FeatureDetailSection.Apps -> stringResource(R.string.detail_title_apps)
-            FeatureDetailSection.IdleWidgets -> stringResource(R.string.idle_widgets_title)
-            FeatureDetailSection.About -> stringResource(R.string.detail_title_about)
-            FeatureDetailSection.UpdatesAndDownloads -> stringResource(R.string.detail_title_updates_downloads)
-            FeatureDetailSection.SupportCommunity -> stringResource(R.string.detail_title_support_community)
-            FeatureDetailSection.DeveloperOptions -> stringResource(R.string.detail_title_developer_options)
-            FeatureDetailSection.FaceIdSettings -> "Face ID settings"
-            FeatureDetailSection.WeatherSettings -> stringResource(R.string.weather_cfg_title)
-            FeatureDetailSection.NetSpeedSettings -> stringResource(R.string.net_cfg_title)
-            FeatureDetailSection.CalendarSettings -> stringResource(R.string.cal_cfg_title)
-            FeatureDetailSection.StatusBarHide -> "Status bar"
-        }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Bold
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
         )
     }
 }
@@ -273,12 +276,18 @@ private fun ColumnScope.DetailBody(
             FaceIdSettingsSection(settings = settings, repository = repository)
         }
         FeatureDetailSection.WeatherSettings -> {
-            WeatherSettingsCard(settings = settings, repository = repository,
-                modifier = Modifier.searchAnchor("idle.weather"))
+            WeatherSettingsCard(
+                settings = settings,
+                repository = repository,
+                modifier = Modifier.searchAnchor("idle.weather")
+            )
         }
         FeatureDetailSection.NetSpeedSettings -> {
-            NetSpeedSettingsCard(settings = settings, repository = repository,
-                modifier = Modifier.searchAnchor("idle.netspeed"))
+            NetSpeedSettingsCard(
+                settings = settings,
+                repository = repository,
+                modifier = Modifier.searchAnchor("idle.netspeed")
+            )
         }
         FeatureDetailSection.CalendarSettings -> {
             CalendarSettingsCard(modifier = Modifier.searchAnchor("idle.calendar"))

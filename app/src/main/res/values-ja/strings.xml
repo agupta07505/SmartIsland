@@ -106,10 +106,10 @@
     <string name="toast_applied_right_preset">応用直角プリセット(+%1$d dp)</string>
     <string name="opacity_card_title">アイランドオパシティ&amp;透明性</string>
     <string name="opacity_card_desc">洗練されたガラス形態の外観のための背景の透明度を調整する</string>
-    <string name="opacity_solid">100%% ソリッド</string>
-    <string name="opacity_dark">85%% ダーク</string>
-    <string name="opacity_glass">70%% ガラス</string>
-    <string name="opacity_clear">50%% クリア</string>
+    <string name="opacity_solid" formatted="false">ソリッド · 100%</string>
+    <string name="opacity_dark" formatted="false">ダーク · 85%</string>
+    <string name="opacity_glass" formatted="false">ガラス · 70%</string>
+    <string name="opacity_clear" formatted="false">クリア · 50%</string>
     <string name="slider_precision_opacity">精密オパシティ</string>
     <string name="color_battery_charging">バッテリー充電</string>
     <string name="color_notification_dot">通知アラートドット</string>
@@ -255,7 +255,7 @@
     <string name="empty_history_title">通知ログなし</string>
     <string name="empty_history_desc">過去の通知は、履歴ログが有効になったら、ここにカタログおよび保存されます</string>
     <string name="confirm_clear_history_title">明確な通知履歴?</string>
-    <string name="confirm_clear_history_msg">これは、デバイスデータベースから保存されたすべての通知ログを永久に削除します.</string>
+    <string name="confirm_clear_history_msg">保存された %1$d 件の通知履歴をこの端末から完全に削除しますか？</string>
     <string name="confirm_delete_app_history_title">%1$sの履歴を削除しますか?</string>
     <string name="confirm_delete_app_history_msg">これにより、%2$s のログに記録された %1$d 件の通知がすべて完全に削除されます。</string>
     <string name="retention_24h">24時間(1日)</string>

@@ -150,11 +150,8 @@ fun DeveloperOptionsSection(
         // Which signals flip in a fullscreen video, game or immersive page, read by the island with no root or Shizuku
         val fullscreenProbe by FullscreenProbe.enabled.collectAsStateWithLifecycle()
         DevToggleCard(
-            title = "Fullscreen detection test",
-            description = "Floats a small readout over every app showing whether the island can see the status bar " +
-                "hidden (A: a plain overlay window, B: the island's own window, C: the app window against the screen, " +
-                "S: the status bar's own window). Open a fullscreen video, game or immersive page, and the changes " +
-                "are also written to the logs (turn Record logs on). Off after the app restarts.",
+            title = stringResource(R.string.dev_fullscreen_probe_title),
+            description = stringResource(R.string.dev_fullscreen_probe_desc),
             checked = fullscreenProbe,
             onCheckedChange = { FullscreenProbe.enabled.value = it }
         )

@@ -12,15 +12,12 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -28,7 +25,6 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -43,18 +39,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.ui.PermissionCard
 import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.SettingsDescription
+import com.agupta07505.smartisland.ui.components.StatusBadgePill
+import com.agupta07505.smartisland.ui.components.TonalIconBadge
+import com.agupta07505.smartisland.ui.semanticColors
 import com.agupta07505.smartisland.util.OemAutostartUtil
 import com.agupta07505.smartisland.util.ShizukuManager
 import com.agupta07505.smartisland.util.ShizukuMethodCheck
@@ -229,15 +227,13 @@ private fun OverlayWarningCard(
     isOverlayWarningDisabledState: MutableState<Boolean>
 ) {
     var isOverlayWarningDisabled by isOverlayWarningDisabledState
-    val warningIconColor =
-        if (isOverlayWarningDisabled) Color(0xFF0F9F6E) else MaterialTheme.colorScheme.onSurfaceVariant
-    val warningBgColor = if (isOverlayWarningDisabled) Color(0xFF0F9F6E)
-        .copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant
+    val semantic = MaterialTheme.semanticColors
     SettingsCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -249,40 +245,25 @@ private fun OverlayWarningCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .background(warningBgColor, shape = RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (isOverlayWarningDisabled) Icons.Rounded.CheckCircle else Icons.Rounded.VisibilityOff,
-                            contentDescription = null,
-                            tint = warningIconColor,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Column {
+                    TonalIconBadge(
+                        icon = if (isOverlayWarningDisabled) Icons.Rounded.CheckCircle else Icons.Rounded.VisibilityOff,
+                        tint = if (isOverlayWarningDisabled) semantic.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                        containerColor = if (isOverlayWarningDisabled) semantic.successContainer
+                        else MaterialTheme.colorScheme.surfaceContainerHigh
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "Suppress System Overlay Warning",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            text = stringResource(R.string.perm_overlay_warning_title),
+                            style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         if (isOverlayWarningDisabled) {
-                            Spacer(Modifier.height(3.dp))
-                            Box(
-                                modifier = Modifier
-                                    .background(Color(0xFF0F9F6E).copy(alpha = 0.12f), shape = RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = "Configured",
-                                    color = Color(0xFF0F9F6E),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
+                            StatusBadgePill(
+                                text = stringResource(R.string.perm_status_configured),
+                                containerColor = semantic.successContainer,
+                                contentColor = semantic.onSuccessContainer,
+                                dotColor = semantic.success
+                            )
                         }
                     }
                 }
@@ -295,23 +276,20 @@ private fun OverlayWarningCard(
                         }
                         context.safeStartActivity(
                             intent,
-                            "Cannot open app notification settings on this device."
+                            context.getString(R.string.toast_cannot_open_notification_settings)
                         )
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                 ) {
-                    Text(if (isOverlayWarningDisabled) "Open" else "Hide Alert", fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = stringResource(if (isOverlayWarningDisabled) R.string.btn_open else R.string.perm_btn_hide_alert),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = "Opens Android system notification channels to hide the persistent \"Smart Island is displaying over other apps\" banner.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 16.sp
-            )
+            SettingsDescription(stringResource(R.string.perm_overlay_warning_desc))
         }
     }
 }
@@ -323,14 +301,13 @@ private fun OemAutostartCard(
     isOemAutostartEnabledState: MutableState<Boolean>
 ) {
     var isOemAutostartEnabled by isOemAutostartEnabledState
-    val oemIconColor = if (isOemAutostartEnabled) Color(0xFF0F9F6E) else MaterialTheme.colorScheme.tertiary
-    val oemBgColor = if (isOemAutostartEnabled) Color(0xFF0F9F6E)
-        .copy(alpha = 0.12f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
+    val semantic = MaterialTheme.semanticColors
     SettingsCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -342,40 +319,25 @@ private fun OemAutostartCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .background(oemBgColor, shape = RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (isOemAutostartEnabled) Icons.Rounded.CheckCircle else Icons.Rounded.Build,
-                            contentDescription = null,
-                            tint = oemIconColor,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Column {
+                    TonalIconBadge(
+                        icon = if (isOemAutostartEnabled) Icons.Rounded.CheckCircle else Icons.Rounded.Build,
+                        tint = if (isOemAutostartEnabled) semantic.success else MaterialTheme.colorScheme.tertiary,
+                        containerColor = if (isOemAutostartEnabled) semantic.successContainer
+                        else MaterialTheme.colorScheme.tertiaryContainer
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "OEM Autostart & Kill Protection",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            text = stringResource(R.string.perm_oem_autostart_title),
+                            style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         if (isOemAutostartEnabled) {
-                            Spacer(Modifier.height(3.dp))
-                            Box(
-                                modifier = Modifier
-                                    .background(Color(0xFF0F9F6E).copy(alpha = 0.12f), shape = RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = "Configured",
-                                    color = Color(0xFF0F9F6E),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
+                            StatusBadgePill(
+                                text = stringResource(R.string.perm_status_configured),
+                                containerColor = semantic.successContainer,
+                                contentColor = semantic.onSuccessContainer,
+                                dotColor = semantic.success
+                            )
                         }
                     }
                 }
@@ -388,16 +350,16 @@ private fun OemAutostartCard(
                                     val result = ShizukuManager.grantOemAutostartAndKillProtection(context)
                                     result.onSuccess {
                                         isOemAutostartEnabled = true
-                                        context.showToast("OEM autostart granted via Shizuku!")
+                                        context.showToast(context.getString(R.string.toast_oem_autostart_granted))
                                     }.onFailure { err ->
-                                        context.showToast("Error: ${err.localizedMessage}")
+                                        context.showToast(context.getString(R.string.toast_generic_error, err.localizedMessage ?: ""))
                                     }
                                 }
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                         ) {
-                            Text("Shizuku", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.perm_btn_shizuku), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     OutlinedButton(
@@ -405,20 +367,14 @@ private fun OemAutostartCard(
                             isOemAutostartEnabled = true
                             OemAutostartUtil.openAutostartSettings(context)
                         },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Text("Fix Kills", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.perm_btn_fix_kills), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = "On Xiaomi/HyperOS, Samsung OneUI, OPPO ColorOS, and Vivo OriginOS, enable Autostart to prevent custom OEM task killers from terminating Smart Island.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 16.sp
-            )
+            SettingsDescription(stringResource(R.string.perm_oem_autostart_desc))
         }
     }
 }
@@ -435,23 +391,17 @@ internal fun SetupOption(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f))
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.78f))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            lineHeight = 16.sp
-        )
+        SettingsDescription(description)
         if (filled) {
             Button(
                 onClick = onClick,
@@ -459,7 +409,7 @@ internal fun SetupOption(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text(text = buttonText, fontWeight = FontWeight.Bold)
+                Text(text = buttonText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             }
         } else {
             OutlinedButton(
@@ -468,7 +418,7 @@ internal fun SetupOption(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text(text = buttonText, fontWeight = FontWeight.Bold)
+                Text(text = buttonText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             }
         }
     }

@@ -31,12 +31,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.OpenInFull
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -50,12 +48,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.agupta07505.smartisland.ui.components.AppSearchField
+import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
@@ -235,26 +233,11 @@ private fun AppsSearchRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            placeholder = { Text(stringResource(R.string.apps_search_hint, appCount)) },
-            leadingIcon = {
-                Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(18.dp))
-                    }
-                }
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-            ),
+        AppSearchField(
+            query = query,
+            onQueryChange = onQueryChange,
+            placeholder = stringResource(R.string.apps_search_hint, appCount),
+            clearContentDescription = stringResource(R.string.cd_search_clear),
             modifier = Modifier.weight(1f)
         )
         TextButton(onClick = onToggleSelecting) {
@@ -751,20 +734,15 @@ private fun AppSheetAutoExpand(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 14.sp
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(
-                AppAutoExpand.DEFAULT to R.string.auto_expand_choice_default,
-                AppAutoExpand.ALWAYS to R.string.auto_expand_choice_always,
-                AppAutoExpand.NEVER to R.string.auto_expand_choice_never
-            ).forEach { (choice, label) ->
-                PrivacySegmentButton(
-                    label = stringResource(label),
-                    selected = flags.autoExpand == choice,
-                    onClick = { scope.launch { repository.setAppAutoExpand(app.packageName, choice) } },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
+        SegmentedOptionBar(
+            options = listOf(
+                AppAutoExpand.DEFAULT to stringResource(R.string.auto_expand_choice_default),
+                AppAutoExpand.ALWAYS to stringResource(R.string.auto_expand_choice_always),
+                AppAutoExpand.NEVER to stringResource(R.string.auto_expand_choice_never)
+            ),
+            selected = flags.autoExpand,
+            onSelect = { choice -> scope.launch { repository.setAppAutoExpand(app.packageName, choice) } }
+        )
     }
 }
 

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,13 +28,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.ui.SettingsDescription
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.components.CollapsibleCard
+import com.agupta07505.smartisland.ui.components.StatusBadgePill
 import com.agupta07505.smartisland.ui.glass.Card
+import com.agupta07505.smartisland.ui.glass.Switch
+import com.agupta07505.smartisland.ui.semanticColors
 import com.agupta07505.smartisland.util.ShizukuManager
 import com.agupta07505.smartisland.util.StatusBarHider
 import com.agupta07505.smartisland.util.StatusBarReapplier
@@ -162,34 +168,34 @@ fun StatusBarHideSection(
 
 @Composable
 private fun StatusBarHeaderBlock(stateLabel: String) {
+    val semantic = MaterialTheme.semanticColors
+    val (bg, fg, dot) = when (stateLabel) {
+        "Hidden" -> Triple(semantic.successContainer, semantic.onSuccessContainer, semantic.success)
+        "Failed", "Needs Shizuku" -> Triple(
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer,
+            MaterialTheme.colorScheme.error
+        )
+        else -> Triple(
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.onSurfaceVariant,
+            MaterialTheme.colorScheme.outline
+        )
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = "Hide the status bar",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
+        SettingsGroupTitle(text = stringResource(R.string.status_bar_hide_title))
+        StatusBadgePill(
             text = stateLabel,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            color = when (stateLabel) {
-                "Hidden" -> Color(0xFF0F9F6E)
-                "Failed", "Needs Shizuku" -> MaterialTheme.colorScheme.error
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
+            containerColor = bg,
+            contentColor = fg,
+            dotColor = dot
         )
     }
-    Text(
-        text = "Hides the parts of the status bar you pick (notification icons, clock, system icons) so the island is the " +
-            "only thing at the top. Applied through Shizuku and put back again after a screen on, an unlock or a SystemUI restart.",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    SettingsDescription(text = stringResource(R.string.status_bar_hide_desc))
 }
 
 @Composable
@@ -284,19 +290,24 @@ private fun WhatToHideBlock(
         }
     )
     if (settings.statusBarHideAllSystemIcons) {
-        HintText("All system icons are hidden. Turn this off to choose them one by one.")
+        SettingsDescription(text = stringResource(R.string.status_bar_all_system_icons_note))
     } else {
-        Column(
-            modifier = Modifier.padding(start = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+        val selectedCount = StatusBarSystemIcon.entries.count { it.key in settings.statusBarHiddenSystemIcons }
+        CollapsibleCard(
+            title = stringResource(R.string.status_bar_choose_icons_title),
+            stateKey = "status_bar_system_icons_list",
+            summary = stringResource(R.string.status_bar_choose_icons_summary, selectedCount, StatusBarSystemIcon.entries.size),
+            framed = false
         ) {
-            StatusBarSystemIcon.entries.forEach { icon ->
-                StatusBarSwitchRow(
-                    label = statusBarSystemIconLabel(icon),
-                    checked = icon.key in settings.statusBarHiddenSystemIcons,
-                    onChange = { value -> scope.launch { repository.setStatusBarSystemIconHidden(icon.key, value) } },
-                    compact = true
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatusBarSystemIcon.entries.forEach { icon ->
+                    StatusBarSwitchRow(
+                        label = statusBarSystemIconLabel(icon),
+                        checked = icon.key in settings.statusBarHiddenSystemIcons,
+                        onChange = { value -> scope.launch { repository.setStatusBarSystemIconHidden(icon.key, value) } },
+                        compact = true
+                    )
+                }
             }
         }
     }

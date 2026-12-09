@@ -62,6 +62,7 @@ import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SliderSettingItem
 import com.agupta07505.smartisland.ui.bounceClick
+import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.ui.search.searchAnchor
 import com.agupta07505.smartisland.util.CameraCutoutDetector
@@ -482,39 +483,25 @@ internal fun ShadowCard(
                         }
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        listOf(
-                            6f to stringResource(R.string.shadow_subtle),
-                            10f to stringResource(R.string.shadow_medium),
-                            14f to stringResource(R.string.shadow_standard),
-                            22f to stringResource(R.string.shadow_deep)
-                        ).forEach { (targetVal, label) ->
-                            val isSelected = abs(localShadowElevation - targetVal) < 0.5f
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-                                    .border(0.5.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
-                                    .bounceClick {
-                                        localShadowElevation = targetVal
-                                        scope.launch { repository.setShadowElevation(targetVal) }
-                                    }
-                                    .padding(vertical = 6.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "${targetVal.toInt()}dp",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                    val shadowPresets: List<Pair<Float?, String>> = listOf(
+                        6f to stringResource(R.string.shadow_subtle_value),
+                        10f to stringResource(R.string.shadow_medium_value),
+                        14f to stringResource(R.string.shadow_standard_value),
+                        22f to stringResource(R.string.shadow_deep_value)
+                    )
+                    val matchedShadow = shadowPresets.firstOrNull { (v, _) ->
+                        v != null && abs(localShadowElevation - v) < 0.5f
+                    }?.first
+                    SegmentedOptionBar(
+                        options = shadowPresets,
+                        selected = matchedShadow,
+                        onSelect = { targetVal ->
+                            if (targetVal != null) {
+                                localShadowElevation = targetVal
+                                scope.launch { repository.setShadowElevation(targetVal) }
                             }
                         }
-                    }
+                    )
                 }
             }
         }

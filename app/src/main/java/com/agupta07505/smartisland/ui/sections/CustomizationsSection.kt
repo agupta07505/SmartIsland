@@ -8,15 +8,11 @@
 package com.agupta07505.smartisland.ui.sections
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.BatteryChargingFull
@@ -45,19 +41,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.SliderSettingItem
-import com.agupta07505.smartisland.ui.bounceClick
+import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.glass.Switch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -235,13 +230,7 @@ private fun PillLookCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = stringResource(R.string.opacity_card_title).uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 0.8.sp
-            )
+            SettingsGroupTitle(text = stringResource(R.string.opacity_card_title))
 
             SliderSettingItem(
                 label = stringResource(R.string.slider_precision_opacity),
@@ -254,39 +243,26 @@ private fun PillLookCard(
                 onValueChangeFinished = { scope.launch { repository.setOpacity(localOpacity) } }
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                listOf(
-                    1.0f to stringResource(R.string.opacity_solid),
-                    0.85f to stringResource(R.string.opacity_dark),
-                    0.70f to stringResource(R.string.opacity_glass),
-                    0.50f to stringResource(R.string.opacity_clear)
-                ).forEach { (targetVal, label) ->
-                    val isSelected = abs(localOpacity - targetVal) < 0.04f
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-                            .border(0.5.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
-                            .bounceClick {
-                                localOpacity = targetVal
-                                scope.launch { repository.setOpacity(targetVal) }
-                            }
-                            .padding(vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            val opacityPresets: List<Pair<Float?, String>> = listOf(
+                1.0f to stringResource(R.string.opacity_solid),
+                0.85f to stringResource(R.string.opacity_dark),
+                0.70f to stringResource(R.string.opacity_glass),
+                0.50f to stringResource(R.string.opacity_clear)
+            )
+            val matchedPreset = opacityPresets.firstOrNull { (valTarget, _) ->
+                valTarget != null && abs(localOpacity - valTarget) < 0.04f
+            }?.first
+            SegmentedOptionBar(
+                options = opacityPresets,
+                selected = matchedPreset,
+                maxLines = 2,
+                onSelect = { targetVal ->
+                    if (targetVal != null) {
+                        localOpacity = targetVal
+                        scope.launch { repository.setOpacity(targetVal) }
                     }
                 }
-            }
+            )
 
             SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 4.dp))
 
