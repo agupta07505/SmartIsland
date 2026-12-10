@@ -76,3 +76,35 @@ data class StatusBarPlan(
         val CLOCK_SLOTS = listOf("clock", "time")
     }
 }
+
+object DynamicStatusBarRules {
+    /** Extra width (dp) above base width that indicates the pill needs status bar room. */
+    const val WIDE_PILL_THRESHOLD_DP = 16f
+
+    /** Wait (ms) after returning to idle before restoring icons so shrink animations finish cleanly. */
+    const val RESTORE_SETTLE_MS = 380L
+
+    fun needsHide(
+        islandEnabled: Boolean,
+        suppressed: Boolean,
+        expanded: Boolean,
+        appsLauncherOpen: Boolean,
+        widgetIslandOpen: Boolean,
+        faceIdActive: Boolean,
+        secondaryApart: Boolean,
+        pulseBusy: Boolean,
+        tickHold: Boolean,
+        contentWidthDp: Float,
+        baseWidthDp: Float
+    ): Boolean {
+        if (!islandEnabled || suppressed) return false
+        return expanded ||
+            appsLauncherOpen ||
+            widgetIslandOpen ||
+            faceIdActive ||
+            secondaryApart ||
+            pulseBusy ||
+            tickHold ||
+            contentWidthDp > baseWidthDp + WIDE_PILL_THRESHOLD_DP
+    }
+}

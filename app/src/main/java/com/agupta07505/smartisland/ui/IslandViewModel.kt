@@ -42,7 +42,9 @@ import com.agupta07505.smartisland.model.cardClosesWidgetIsland
 import com.agupta07505.smartisland.model.nextAppGroupIndex
 import com.agupta07505.smartisland.model.nextSiblingIndex
 import com.agupta07505.smartisland.util.AppEventRules
+import com.agupta07505.smartisland.util.DynamicStatusBarRules
 import com.agupta07505.smartisland.util.ExpandedSelection
+import com.agupta07505.smartisland.util.FaceIdController
 import com.agupta07505.smartisland.util.GoneCardGuard
 import com.agupta07505.smartisland.util.TorchController
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
@@ -412,6 +414,60 @@ class IslandViewModel(
 
     private var autoExpandSuppressedUntilMs = 0L
     private var recentGoneCards: List<GoneCardGuard.Gone> = emptyList()
+
+    private data class PillSizeFlags(
+        val enabled: Boolean,
+        val expanded: Boolean,
+        val appsOpen: Boolean,
+        val widgetOpen: Boolean,
+        val contentWidthDp: Float,
+        val baseWidthDp: Float
+    )
+
+    private data class PillMotionFlags(
+        val pulseBusy: Boolean,
+        val secondaryApart: Boolean,
+        val tickHold: Boolean,
+        val faceIdActive: Boolean
+    )
+
+    /** True whenever the pill has grown or opened past its idle size and needs status bar room. */
+    val pillNeedsStatusBarClear: StateFlow<Boolean> = combine(
+        combine(displaySettings, settings, expanded, appsLauncherOpen, widgetIsland.open) {
+            display, base, open, apps, widgets ->
+            PillSizeFlags(display.enabled, open, apps, widgets, display.width, base.width)
+        },
+        combine(
+            collapsedPulse.map { it.busy }.distinctUntilChanged(),
+            secondaryApart,
+            tickHold,
+            FaceIdController.state.map { it.active }.distinctUntilChanged()
+        ) { pulseBusy, secondary, tick, faceId ->
+            PillMotionFlags(pulseBusy, secondary, tick, faceId)
+        },
+        combine(shadeOpen, pillHidden, fullscreenHidden, islandExemption) {
+            shade, hidden, fullscreen, exempt ->
+            shade || hidden || fullscreen || exempt == ExemptMode.Off
+        }
+    ) { size, motion, suppressed ->
+        DynamicStatusBarRules.needsHide(
+            islandEnabled = size.enabled,
+            suppressed = suppressed,
+            expanded = size.expanded,
+            appsLauncherOpen = size.appsOpen,
+            widgetIslandOpen = size.widgetOpen,
+            faceIdActive = motion.faceIdActive,
+            secondaryApart = motion.secondaryApart,
+            pulseBusy = motion.pulseBusy,
+            tickHold = motion.tickHold,
+            contentWidthDp = size.contentWidthDp,
+            baseWidthDp = size.baseWidthDp
+        )
+    }.distinctUntilChanged().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = false
+    )
 
     init {
         observeNotificationList()

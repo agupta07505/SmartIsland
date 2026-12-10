@@ -1001,4 +1001,136 @@ class StatusBarReapplierTest {
         advanceTimeBy(1500)
         assertEquals(after, hides)
     }
+
+    @Test
+    fun dynamicCommandsMergeExistingUserBlacklistAndSkipPolicyControl() {
+        val plan = StatusBarPlan(notificationIcons = true, clock = true, allSystemIcons = false, systemIcons = setOf("wifi"))
+        val hideCmds = StatusBarHider.dynamicHideCommands(plan, existingBlacklist = "nfc, wifi")
+        assertEquals(listOf("cmd statusbar send-disable-flag clock notification-icons",
+            "settings put secure icon_blacklist \"nfc,wifi,clock,time\""), hideCmds)
+        assertFalse(hideCmds.any { "policy_control" in it || "demo" in it })
+
+        val inProcessHide = StatusBarHider.dynamicHideCommands(
+            StatusBarPlan(notificationIcons = false, clock = false, allSystemIcons = false, systemIcons = setOf("wifi")),
+            existingBlacklist = "nfc",
+            writeBlacklistViaShell = false
+        )
+        assertTrue(inProcessHide.isEmpty())
+
+        val restoreWithSaved = StatusBarHider.dynamicRestoreCommands(savedBlacklist = "nfc,alarm_clock", resetDisableFlags = true)
+        assertEquals(listOf("settings put secure icon_blacklist \"nfc,alarm_clock\"",
+            "cmd statusbar send-disable-flag none"), restoreWithSaved)
+
+        val restoreEmpty = StatusBarHider.dynamicRestoreCommands(savedBlacklist = null, resetDisableFlags = false)
+        assertEquals(listOf("settings put secure icon_blacklist \"\"", "settings delete secure icon_blacklist"), restoreEmpty)
+    }
+
+    @Test
+    fun dynamicRulesFollowsPillGrowthAndSuppressions() {
+        fun check(
+            enabled: Boolean = true,
+            suppressed: Boolean = false,
+            expanded: Boolean = false,
+            pulseBusy: Boolean = false,
+            secondaryApart: Boolean = false,
+            contentWidthDp: Float = 123.2f,
+            baseWidthDp: Float = 112f
+        ) = DynamicStatusBarRules.needsHide(
+            islandEnabled = enabled,
+            suppressed = suppressed,
+            expanded = expanded,
+            appsLauncherOpen = false,
+            widgetIslandOpen = false,
+            faceIdActive = false,
+            secondaryApart = secondaryApart,
+            pulseBusy = pulseBusy,
+            tickHold = false,
+            contentWidthDp = contentWidthDp,
+            baseWidthDp = baseWidthDp
+        )
+
+        assertFalse(check())
+        assertTrue(check(expanded = true))
+        assertTrue(check(pulseBusy = true))
+        assertTrue(check(secondaryApart = true))
+        assertTrue(check(contentWidthDp = 140f))
+        assertFalse(check(expanded = true, suppressed = true))
+        assertFalse(check(expanded = true, enabled = false))
+    }
+
+    @Test
+    fun dynamicModeHidesImmediatelyOnGrowAndRestoresAfterSettleDelay() = runTest {
+        var staticHides = 0
+        var dynamicHides = 0
+        var staticRestores = 0
+        var dynamicRestores = 0
+        val engine = StatusBarReapplier(
+            scope = backgroundScope,
+            interactive = { true },
+            hasShizuku = { true },
+            hide = { staticHides++; Result.success(Unit) },
+            isHidden = { true },
+            restore = { staticRestores++; Result.success(Unit) },
+            hideDynamic = { dynamicHides++; Result.success(Unit) },
+            restoreDynamic = { dynamicRestores++; Result.success(Unit) }
+        )
+
+        // Idle standby does not touch status bar
+        engine.onSettings(true, StatusBarPlan.Everything, dynamic = true, dynamicActive = false)
+        runCurrent()
+        assertEquals(0, dynamicHides)
+        assertEquals(0, dynamicRestores)
+        assertEquals(Status.Off, engine.status.value)
+
+        // Pill grows -> 1 immediate dynamic hide pass (not 4 passes)
+        engine.onSettings(true, StatusBarPlan.Everything, dynamic = true, dynamicActive = true)
+        advanceTimeBy(1500)
+        assertEquals(1, dynamicHides)
+        assertEquals(0, staticHides)
+        assertEquals(Status.Applied, engine.status.value)
+
+        // Brief shrink followed by quick grow cancels restore without flicker
+        engine.onSettings(true, StatusBarPlan.Everything, dynamic = true, dynamicActive = false, dynamicRestoreDelayMs = 400L)
+        advanceTimeBy(200)
+        assertEquals(0, dynamicRestores)
+        engine.onSettings(true, StatusBarPlan.Everything, dynamic = true, dynamicActive = true, dynamicRestoreDelayMs = 400L)
+        advanceTimeBy(500)
+        assertEquals(0, dynamicRestores)
+        assertEquals(1, dynamicHides)
+
+        // Full settle restores icons via dynamic restore
+        engine.onSettings(true, StatusBarPlan.Everything, dynamic = true, dynamicActive = false, dynamicRestoreDelayMs = 400L)
+        advanceTimeBy(399)
+        assertEquals(0, dynamicRestores)
+        advanceTimeBy(1)
+        assertEquals(1, dynamicRestores)
+        assertEquals(0, staticRestores)
+        assertEquals(Status.Off, engine.status.value)
+    }
+
+    @Test
+    fun switchingFromStaticAlwaysToDynamicStandbyUsesFullRestore() = runTest {
+        var staticRestores = 0
+        var dynamicRestores = 0
+        val engine = StatusBarReapplier(
+            scope = backgroundScope,
+            interactive = { true },
+            hasShizuku = { true },
+            hide = { Result.success(Unit) },
+            isHidden = { true },
+            restore = { staticRestores++; Result.success(Unit) },
+            hideDynamic = { Result.success(Unit) },
+            restoreDynamic = { dynamicRestores++; Result.success(Unit) }
+        )
+
+        engine.onSettings(true, StatusBarPlan.Everything, dynamic = false)
+        runCurrent()
+        assertEquals(Status.Applied, engine.status.value)
+
+        engine.onSettings(true, StatusBarPlan.Everything, dynamic = true, dynamicActive = false)
+        runCurrent()
+        assertEquals(1, staticRestores)
+        assertEquals(0, dynamicRestores)
+        assertEquals(Status.Off, engine.status.value)
+    }
 }

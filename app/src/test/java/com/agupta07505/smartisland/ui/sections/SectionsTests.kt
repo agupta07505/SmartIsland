@@ -58,6 +58,8 @@ class StatusBarHideSectionTest {
         assertEquals("Hidden", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Applied))
         assertEquals("Failed", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Failed))
         assertEquals("Applying…", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Off))
+        assertEquals("Standby", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Off, dynamic = true))
+        assertEquals("Hidden", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Applied, dynamic = true))
     }
 
 

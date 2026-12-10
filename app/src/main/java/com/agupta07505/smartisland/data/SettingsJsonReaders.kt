@@ -273,6 +273,7 @@ internal fun SmartIslandSettings.readJsonAppBehaviour(r: BackupReader): SmartIsl
         appFaceIdStyle = obj.optString("appFaceIdStyle", defaults.appFaceIdStyle)
             .takeIf { it in setOf("square", "cutout", "square_tick") } ?: defaults.appFaceIdStyle,
         statusBarHidden = obj.optBoolean("statusBarHidden", defaults.statusBarHidden),
+        statusBarHideDynamic = obj.optBoolean("statusBarHideDynamic", defaults.statusBarHideDynamic),
         statusBarHidePersistent = obj.optBoolean("statusBarHidePersistent", defaults.statusBarHidePersistent),
         statusBarHideNotificationIcons = obj.optBoolean("statusBarHideNotificationIcons",
             defaults.statusBarHideNotificationIcons),

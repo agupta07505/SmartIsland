@@ -55,7 +55,14 @@ class AutostartReceiver : BroadcastReceiver() {
                         if (settings.statusBarHidden && action != Intent.ACTION_USER_PRESENT &&
                             action != Intent.ACTION_LOCKED_BOOT_COMPLETED
                         ) {
-                            handleStatusBar(action, settings.statusBarHidePersistent, settings.statusBarPlan())
+                            if (settings.statusBarHideDynamic) {
+                                // Dynamic mode starts restored at boot/update so icons never stay stuck hidden
+                                if (StatusBarReapplier.awaitShizuku(timeoutMs = SHIZUKU_WAIT_MS)) {
+                                    StatusBarHider.restoreDynamic(context)
+                                }
+                            } else {
+                                handleStatusBar(action, settings.statusBarHidePersistent, settings.statusBarPlan())
+                            }
                         }
                     }
                 } finally {

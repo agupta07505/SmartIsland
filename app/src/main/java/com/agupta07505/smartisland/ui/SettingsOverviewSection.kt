@@ -325,7 +325,8 @@ private fun SystemGroup(
                 statusBarStateLabel(
                     hidden = true,
                     readiness = shizukuReadiness(context),
-                    status = statusBarStatus
+                    status = statusBarStatus,
+                    dynamic = settings.statusBarHideDynamic
                 )
             } else null,
             onClick = { onNavigateTo(FeatureDetailSection.StatusBarHide) }

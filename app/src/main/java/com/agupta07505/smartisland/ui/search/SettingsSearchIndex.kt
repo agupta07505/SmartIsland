@@ -610,7 +610,9 @@ private fun SearchIndexBuilder.addScreenEntries() {
         "statusbar.screen", "Status bar", detail(FeatureDetailSection.StatusBarHide), settingsTab,
             Icons.Rounded.VisibilityOff,
         "Hide notification icons, the clock and system icons one by one, keep it after reboot, restore the default",
-        listOf("status bar", "hide", "immersive", "clock", "battery", "icons", "notification icons", "system icons", "wifi", "bluetooth", "cleanbar", "shizuku", "restore", "reboot", "persistent")
+        listOf("status bar", "hide", "immersive", "clock", "battery", "icons", "notification icons", "system icons",
+            "wifi", "bluetooth", "cleanbar", "shizuku", "restore", "reboot", "persistent",
+            "dynamic", "beta", "temporary", "auto restore")
     )
 
     add(

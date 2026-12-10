@@ -238,6 +238,7 @@ private fun SmartIslandSettings.writeFaceAndStatusBar(prefs: MutablePreferences)
     prefs[SettingsKeys.AppFaceIdEnabled] = appFaceIdEnabled
     prefs[SettingsKeys.AppFaceIdStyle] = appFaceIdStyle
     prefs[SettingsKeys.StatusBarHidden] = statusBarHidden
+    prefs[SettingsKeys.StatusBarHideDynamic] = statusBarHideDynamic
     prefs[SettingsKeys.StatusBarHidePersistent] = statusBarHidePersistent
     prefs[SettingsKeys.StatusBarHideNotificationIcons] = statusBarHideNotificationIcons
     prefs[SettingsKeys.StatusBarHideClock] = statusBarHideClock

@@ -95,7 +95,7 @@ class StatusBarTileService : TileService() {
                 ).show()
                 return@launch
             }
-            StatusBarSwitch.set(repository, !hidden, "tile")
+            StatusBarSwitch.set(repository, !hidden, "tile", this@StatusBarTileService)
         }
     }
 

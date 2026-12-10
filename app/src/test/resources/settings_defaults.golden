@@ -184,6 +184,7 @@ statusBarHidden=false
 statusBarHiddenSystemIcons=[]
 statusBarHideAllSystemIcons=true
 statusBarHideClock=true
+statusBarHideDynamic=false
 statusBarHideNotificationIcons=true
 statusBarHidePersistent=true
 stopwatchColor=4278630100

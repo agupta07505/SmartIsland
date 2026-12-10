@@ -102,6 +102,7 @@ internal object SettingsKeys {
     val AppFaceIdEnabled = booleanPreferencesKey("app_face_id_enabled")
     val AppFaceIdStyle = stringPreferencesKey("app_face_id_style")
     val StatusBarHidden = booleanPreferencesKey("status_bar_hidden")
+    val StatusBarHideDynamic = booleanPreferencesKey("status_bar_hide_dynamic")
     val StatusBarHidePersistent = booleanPreferencesKey("status_bar_hide_persistent")
     val StatusBarHideNotificationIcons = booleanPreferencesKey("status_bar_hide_notification_icons")
     val StatusBarHideClock = booleanPreferencesKey("status_bar_hide_clock")

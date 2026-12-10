@@ -73,6 +73,7 @@ boolean show_suggested_replies
 boolean status_bar_hidden
 boolean status_bar_hide_all_system_icons
 boolean status_bar_hide_clock
+boolean status_bar_hide_dynamic
 boolean status_bar_hide_notification_icons
 boolean status_bar_hide_persistent
 boolean torch_strobe_acknowledged

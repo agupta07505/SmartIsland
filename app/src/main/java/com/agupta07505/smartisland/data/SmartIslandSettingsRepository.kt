@@ -627,6 +627,7 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
         it[SettingsKeys.FaceIdStyle] = if (value == "cutout" || value == "square_tick") value else "square"
     }
     suspend fun setStatusBarHidden(value: Boolean) = put(SettingsKeys.StatusBarHidden, value)
+    suspend fun setStatusBarHideDynamic(value: Boolean) = put(SettingsKeys.StatusBarHideDynamic, value)
     suspend fun setStatusBarHidePersistent(value: Boolean) = put(SettingsKeys.StatusBarHidePersistent, value)
     suspend fun setStatusBarHideNotificationIcons(value: Boolean) =
             put(SettingsKeys.StatusBarHideNotificationIcons, value)

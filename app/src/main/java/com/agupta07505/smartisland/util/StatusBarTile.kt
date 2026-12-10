@@ -7,14 +7,26 @@
 
 package com.agupta07505.smartisland.util
 
+import android.content.Context
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import kotlinx.coroutines.flow.first
 
 object StatusBarSwitch {
-    suspend fun set(repository: SmartIslandSettingsRepository, value: Boolean, source: String) {
+    suspend fun set(
+        repository: SmartIslandSettingsRepository,
+        value: Boolean,
+        source: String,
+        context: Context? = null
+    ) {
+        val current = repository.settings.first()
         val serviceWasTracking = StatusBarReapplier.shared.value != StatusBarReapplier.Status.Off
         repository.setStatusBarHidden(value)
         if (!value && !serviceWasTracking && ShizukuManager.hasPermission()) {
-            StatusBarHider.restore()
+            if (current.statusBarHideDynamic && context != null) {
+                StatusBarHider.restoreDynamic(context)
+            } else {
+                StatusBarHider.restore(context)
+            }
         }
     }
 }

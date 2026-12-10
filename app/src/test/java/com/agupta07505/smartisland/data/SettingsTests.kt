@@ -63,6 +63,7 @@ class SmartIslandSettingsTest {
         assertEquals(72, settings.notificationHistoryRetentionHours)
         assertEquals(true, settings.developerModeEnabled)
         assertEquals(false, settings.recordLogs)
+        assertEquals(false, settings.statusBarHideDynamic)
         assertEquals(false, settings.enableNotchMode)
         assertEquals(true, settings.enableSwipeActions)
         assertEquals("DismissCurrent", settings.swipeUpAction)
@@ -630,6 +631,8 @@ class StatusBarSettingsPlanTest {
             statusBarHiddenSystemIcons = setOf("wifi", "battery")
         )
         assertEquals(StatusBarPlan(false, true, false, setOf("wifi", "battery")), settings.statusBarPlan())
+        val dynamic = SmartIslandSettings.fromJson("""{"settings":{"statusBarHidden":true,"statusBarHideDynamic":true}}""")
+        assertEquals(true, dynamic.statusBarHideDynamic)
     }
 }
 

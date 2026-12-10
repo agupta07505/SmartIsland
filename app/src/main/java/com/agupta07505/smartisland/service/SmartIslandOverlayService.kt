@@ -64,6 +64,7 @@ import com.agupta07505.smartisland.util.InAppStopwatch
 import com.agupta07505.smartisland.util.InAppTimer
 import com.agupta07505.smartisland.util.ShadeDetector
 import com.agupta07505.smartisland.util.SilentActionGuard
+import com.agupta07505.smartisland.util.StatusBarHider
 import com.agupta07505.smartisland.util.StatusBarReapplier
 import com.agupta07505.smartisland.util.SystemAnimScale
 import com.agupta07505.smartisland.util.TorchController
@@ -144,7 +145,9 @@ class SmartIslandOverlayService : AccessibilityService() {
     private val statusBarReapplier by lazy {
         StatusBarReapplier(
             scope = serviceScope,
-            interactive = { (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive != false }
+            interactive = { (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive != false },
+            hideDynamic = { StatusBarHider.hideDynamic(this@SmartIslandOverlayService, it) },
+            restoreDynamic = { StatusBarHider.restoreDynamic(this@SmartIslandOverlayService) }
         )
     }
 
@@ -596,9 +599,28 @@ class SmartIslandOverlayService : AccessibilityService() {
                 repository.settings.collect { settings ->
                     if (destroyed) return@collect
                     AppLogRecorder.applySetting(applicationContext, settings.recordLogs)
-                    // Independent of the island switch: the hide has its own setting
-                    statusBarReapplier.onSettings(settings.statusBarHidden, settings.statusBarPlan())
                     updateOverlaySession(settings.enabled)
+                }
+            }
+        }
+
+        serviceScope.launch {
+            runSuspendCatchingLogged(TAG, "Status bar collector failed") {
+                combine(
+                    repository.settings.map { Triple(it.statusBarHidden, it.statusBarPlan(), it.statusBarHideDynamic) }
+                        .distinctUntilChanged(),
+                    viewModel.pillNeedsStatusBarClear
+                ) { (hidden, plan, dynamic), needed ->
+                    Triple(hidden, plan, dynamic to needed)
+                }.collect { (hidden, plan, dynamicState) ->
+                    if (destroyed) return@collect
+                    val (dynamic, needed) = dynamicState
+                    statusBarReapplier.onSettings(
+                        hidden = hidden,
+                        plan = plan,
+                        dynamic = dynamic,
+                        dynamicActive = needed
+                    )
                 }
             }
         }
@@ -786,6 +808,12 @@ class SmartIslandOverlayService : AccessibilityService() {
         fullscreenHide?.stop()
         rotation.unregisterRotationListener()
         statusBarReapplier.stopWatcher()
+        if (viewModelHolder.ready) {
+            val snapshot = viewModel.settingsSnapshot()
+            if (snapshot.statusBarHidden && snapshot.statusBarHideDynamic) {
+                CoroutineScope(Dispatchers.IO).launch { StatusBarHider.restoreDynamic(applicationContext) }
+            }
+        }
         StatusBarReapplier.clearShared()
         TorchController.stopPattern()
         serviceScope.cancel()

@@ -351,6 +351,7 @@ private fun SmartIslandSettings.readFaceAndStatusBar(prefs: Preferences): SmartI
         appFaceIdStyle = prefs[SettingsKeys.AppFaceIdStyle]?.takeIf { it in setOf("square", "cutout", "square_tick") }
             ?: defaults.appFaceIdStyle,
         statusBarHidden = prefs[SettingsKeys.StatusBarHidden] ?: defaults.statusBarHidden,
+        statusBarHideDynamic = prefs[SettingsKeys.StatusBarHideDynamic] ?: defaults.statusBarHideDynamic,
         statusBarHidePersistent = prefs[SettingsKeys.StatusBarHidePersistent] ?: defaults.statusBarHidePersistent,
         statusBarHideNotificationIcons = prefs[SettingsKeys.StatusBarHideNotificationIcons]
             ?: defaults.statusBarHideNotificationIcons,

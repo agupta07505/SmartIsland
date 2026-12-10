@@ -127,6 +127,7 @@ data class SmartIslandSettings(
     val appFaceIdEnabled: Boolean = true,
     val appFaceIdStyle: String = "square_tick",
     val statusBarHidden: Boolean = false,
+    val statusBarHideDynamic: Boolean = false,
     /** True if the hide is reapplied after unlock, screen on and boot. */
     val statusBarHidePersistent: Boolean = true,
     val statusBarHideNotificationIcons: Boolean = true,

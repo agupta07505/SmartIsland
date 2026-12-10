@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,12 +96,14 @@ internal fun statusBarSystemIconLabel(icon: StatusBarSystemIcon): String = when 
 internal fun statusBarStateLabel(
     hidden: Boolean,
     readiness: ShizukuReadiness,
-    status: StatusBarReapplier.Status
+    status: StatusBarReapplier.Status,
+    dynamic: Boolean = false
 ): String = when {
     !hidden -> "Off"
     readiness != ShizukuReadiness.Ready || status == StatusBarReapplier.Status.ShizukuLost -> "Needs Shizuku"
     status == StatusBarReapplier.Status.Failed -> "Failed"
     status == StatusBarReapplier.Status.Applied -> "Hidden"
+    dynamic -> "Standby"
     else -> "Applying…"
 }
 
@@ -130,7 +134,7 @@ fun StatusBarHideSection(
         }
     }
 
-    val stateLabel = statusBarStateLabel(settings.statusBarHidden, readiness, status)
+    val stateLabel = statusBarStateLabel(settings.statusBarHidden, readiness, status, settings.statusBarHideDynamic)
     val needsShizuku = readiness != ShizukuReadiness.Ready
 
     Card(
@@ -151,8 +155,10 @@ fun StatusBarHideSection(
                 scope = scope,
                 status = status,
                 needsShizuku = needsShizuku,
+                context = context,
                 explainShizuku = { explainShizuku() }
             )
+            DynamicHideBlock(settings = settings, repository = repository, scope = scope)
             WhatToHideBlock(settings = settings, repository = repository, scope = scope)
             KeepAfterRebootBlock(settings = settings, repository = repository, scope = scope)
             RestoreBlock(
@@ -171,6 +177,11 @@ private fun StatusBarHeaderBlock(stateLabel: String) {
     val semantic = MaterialTheme.semanticColors
     val (bg, fg, dot) = when (stateLabel) {
         "Hidden" -> Triple(semantic.successContainer, semantic.onSuccessContainer, semantic.success)
+        "Standby" -> Triple(
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
+            MaterialTheme.colorScheme.secondary
+        )
         "Failed", "Needs Shizuku" -> Triple(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
@@ -223,6 +234,7 @@ private fun HideSwitchBlock(
     scope: CoroutineScope,
     status: StatusBarReapplier.Status,
     needsShizuku: Boolean,
+    context: Context,
     explainShizuku: () -> Unit
 ) {
     Row(
@@ -241,7 +253,7 @@ private fun HideSwitchBlock(
                 if (value && needsShizuku) {
                     explainShizuku()
                 } else {
-                    scope.launch { StatusBarSwitch.set(repository, value, "settings") }
+                    scope.launch { StatusBarSwitch.set(repository, value, "settings", context) }
                 }
             }
         )
@@ -251,6 +263,65 @@ private fun HideSwitchBlock(
             text = "The last attempt failed. It is retried on the next screen on and every 30 seconds.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.error
+        )
+    }
+}
+
+@Composable
+private fun DynamicHideBlock(
+    settings: SmartIslandSettings,
+    repository: SmartIslandSettingsRepository,
+    scope: CoroutineScope
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.status_bar_dynamic_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    ) {
+                        Text(
+                            text = stringResource(R.string.status_bar_dynamic_beta_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.status_bar_dynamic_desc),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Switch(
+                checked = settings.statusBarHideDynamic,
+                onCheckedChange = { value -> scope.launch { repository.setStatusBarHideDynamic(value) } }
+            )
+        }
+        Text(
+            text = stringResource(R.string.status_bar_dynamic_beta_warning),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -372,7 +443,7 @@ private fun RestoreBlock(
                 restoring = true
                 scope.launch {
                     repository.setStatusBarHidden(false)
-                    val result = StatusBarHider.restore()
+                    val result = StatusBarHider.restore(context)
                     restoring = false
                     context.showToast(
                         if (result.isSuccess) "Status bar restored to the system default." else "Restore failed. Try again.",
