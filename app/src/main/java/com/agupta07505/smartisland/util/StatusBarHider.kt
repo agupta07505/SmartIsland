@@ -133,12 +133,12 @@ object StatusBarHider {
             prefs.edit()
                 .putString(KEY_BLACKLIST, current)
                 .putBoolean(KEY_ACTIVE, true)
-                .commit()
+                .apply()
             current
         }
 
         if (plan.disableFlags.isNotEmpty()) {
-            prefs.edit().putBoolean(KEY_USED_DISABLE_FLAGS, true).commit()
+            prefs.edit().putBoolean(KEY_USED_DISABLE_FLAGS, true).apply()
         }
 
         val mergedBlacklist = mergeBlacklistSlots(savedBlacklist, plan.iconBlacklist)
