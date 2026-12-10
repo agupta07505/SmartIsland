@@ -12,10 +12,20 @@ import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -34,6 +44,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.SkipNext
@@ -285,16 +297,30 @@ fun MusicExpanded(
                     resetTimer = resetTimer
                 )
                 val lyricsToShow = syncedLyrics?.takeIf { settings.showMusicLyrics && it.isNotEmpty() }
-                if (lyricsToShow != null) {
-                    Spacer(Modifier.height(8.dp))
-                    MusicLyricsRow(
-                        lines = lyricsToShow,
-                        position = livePosition,
-                        palette = palette,
-                        colors = shadeColors
-                    )
-                    if (!hasDuration) Spacer(Modifier.height(4.dp))
-                } else {
+                var renderedLyrics by remember { mutableStateOf(lyricsToShow) }
+                if (lyricsToShow != null) renderedLyrics = lyricsToShow
+                AnimatedVisibility(
+                    visible = lyricsToShow != null,
+                    enter = fadeIn(tween(260, easing = FastOutSlowInEasing)) +
+                        expandVertically(tween(240, easing = FastOutSlowInEasing)),
+                    exit = fadeOut(tween(180, easing = FastOutSlowInEasing)) +
+                        shrinkVertically(tween(200, easing = FastOutSlowInEasing))
+                ) {
+                    val activeLines = renderedLyrics
+                    if (activeLines != null) {
+                        Column {
+                            Spacer(Modifier.height(8.dp))
+                            MusicLyricsRow(
+                                lines = activeLines,
+                                position = livePosition,
+                                palette = palette,
+                                colors = shadeColors
+                            )
+                            if (!hasDuration) Spacer(Modifier.height(4.dp))
+                        }
+                    }
+                }
+                if (lyricsToShow == null) {
                     Spacer(Modifier.height(4.dp))
                 }
                 MusicControlsRow(
@@ -396,6 +422,18 @@ private fun rememberMusicLyrics(
     }
 }
 
+private data class LyricStep(val index: Int, val text: String)
+
+private val LYRIC_ENTER_SLIDE_SPEC = spring<IntOffset>(
+    dampingRatio = 0.86f,
+    stiffness = 360f
+)
+
+private val LYRIC_EXIT_SLIDE_SPEC = tween<IntOffset>(
+    durationMillis = 240,
+    easing = FastOutSlowInEasing
+)
+
 @Composable
 private fun MusicLyricsRow(
     lines: List<LyricLine>,
@@ -409,6 +447,21 @@ private fun MusicLyricsRow(
     val activeText = lines.getOrNull(activeIndex)?.text.orEmpty()
     val isInterlude = activeText.isBlank()
     val shade = animatedShadeColors(colors)
+    val iconTint by animateColorAsState(
+        targetValue = if (isInterlude) palette.textSecondary.copy(alpha = 0.68f) else shade.container,
+        animationSpec = tween(300, easing = FastOutSlowInEasing),
+        label = "musicLyricIconTint"
+    )
+    val noteScale = remember { Animatable(1f) }
+    LaunchedEffect(activeIndex) {
+        if (!isInterlude) {
+            noteScale.snapTo(1f)
+            noteScale.animateTo(1.18f, spring(dampingRatio = 0.65f, stiffness = 600f))
+            noteScale.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = 380f))
+        } else if (noteScale.value != 1f) {
+            noteScale.animateTo(1f, tween(180))
+        }
+    }
 
     Row(
         modifier = Modifier
@@ -421,18 +474,47 @@ private fun MusicLyricsRow(
         Icon(
             imageVector = Icons.Rounded.MusicNote,
             contentDescription = null,
-            tint = if (isInterlude) palette.textSecondary.copy(alpha = 0.7f) else shade.container,
-            modifier = Modifier.size(14.dp)
+            tint = iconTint,
+            modifier = Modifier
+                .size(14.dp)
+                .graphicsLayer {
+                    val s = noteScale.value
+                    scaleX = s
+                    scaleY = s
+                }
         )
         AnimatedContent(
-            targetState = activeIndex to activeText,
+            targetState = LyricStep(activeIndex, activeText),
             transitionSpec = {
-                (fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 3 }) togetherWith
-                    (fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 3 })
+                val forward = targetState.index >= initialState.index
+                val enterSlide = slideInVertically(LYRIC_ENTER_SLIDE_SPEC) { fullHeight ->
+                    val dist = (fullHeight * 0.65f).toInt().coerceAtLeast(1)
+                    if (forward) dist else -dist
+                }
+                val exitSlide = slideOutVertically(LYRIC_EXIT_SLIDE_SPEC) { fullHeight ->
+                    val dist = (fullHeight * 0.55f).toInt().coerceAtLeast(1)
+                    if (forward) -dist else dist
+                }
+                val enter = enterSlide +
+                    fadeIn(tween(durationMillis = 320, delayMillis = 45, easing = FastOutSlowInEasing)) +
+                    scaleIn(
+                        initialScale = 0.94f,
+                        animationSpec = spring(dampingRatio = 0.88f, stiffness = 360f)
+                    )
+                val exit = exitSlide +
+                    fadeOut(tween(durationMillis = 200, easing = FastOutSlowInEasing)) +
+                    scaleOut(
+                        targetScale = 0.94f,
+                        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
+                    )
+                (enter togetherWith exit).using(SizeTransform(clip = false))
             },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .clipToBounds(),
             label = "musicLyricLine"
-        ) { (_, lineText) ->
+        ) { step ->
+            val lineText = step.text
             Text(
                 text = lineText.ifBlank { "• • •" },
                 color = if (lineText.isBlank()) {
