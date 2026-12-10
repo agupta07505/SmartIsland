@@ -179,11 +179,13 @@ internal fun CollapsedGlyphContent(
         IslandMode.IncomingCall -> {
             val icon = notification?.largeIcon ?: notification?.icon
             if (icon != null) {
+                val avatarSize = if (notification?.largeIcon != null) settings.pillThumbDp(22f)
+                else settings.pillGlyphDp(22f)
                 Image(
                     bitmap = icon.asImageBitmap(),
                     contentDescription = null,
                     modifier = Modifier
-                        .size(22.dp)
+                        .size(avatarSize.dp)
                         .clip(CircleShape)
                 )
             } else {
@@ -191,7 +193,7 @@ internal fun CollapsedGlyphContent(
                     Icons.Rounded.Call,
                     contentDescription = null,
                     tint = Color(settings.callColor),
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(settings.pillGlyphDp(16f).dp)
                 )
             }
         }
@@ -203,13 +205,14 @@ internal fun CollapsedGlyphContent(
                     contentDescription = null,
                     filterQuality = FilterQuality.High,
                     modifier = Modifier
-                        .size(22.dp)
+                        .size(settings.pillThumbDp(22f).dp)
                         .clip(CircleShape)
                 )
             } else {
+                val sizeDp = settings.pillGlyphDp(22f)
                 Box(
                     modifier = Modifier
-                        .size(22.dp)
+                        .size(sizeDp.dp)
                         .clip(CircleShape)
                         .background(Color(settings.musicVisualizerColor)),
                     contentAlignment = Alignment.Center
@@ -218,7 +221,7 @@ internal fun CollapsedGlyphContent(
                         Icons.Rounded.MusicNote,
                         contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size((sizeDp * (14f / 22f)).dp)
                     )
                 }
             }
@@ -242,9 +245,10 @@ internal fun CollapsedGlyphContent(
             ConnectionCollapsedGlyph(notification = notification, settings = settings)
         }
         IslandMode.Flashlight -> {
+            val sizeDp = settings.pillGlyphDp(22f)
             Box(
                 modifier = Modifier
-                    .size(22.dp)
+                    .size(sizeDp.dp)
                     .clip(CircleShape)
                     .background(Color(settings.flashlightColor).copy(alpha = 0.25f)),
                 contentAlignment = Alignment.Center
@@ -253,7 +257,7 @@ internal fun CollapsedGlyphContent(
                     Icons.Rounded.FlashlightOn,
                     contentDescription = "Flashlight",
                     tint = Color(settings.flashlightColor),
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size((sizeDp * (14f / 22f)).dp)
                 )
             }
         }

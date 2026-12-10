@@ -72,7 +72,8 @@ internal fun PinnedTile(
     draggedAppState: MutableState<LaunchableApp?>,
     dragCenterState: MutableState<Offset>,
     dropTargetState: MutableState<String?>,
-    dropIntoFolderState: MutableState<Boolean>
+    dropIntoFolderState: MutableState<Boolean>,
+    iconScale: Float = 1f
 ) {
     var openFolder by openFolderState
     var menuApp by menuAppState
@@ -92,6 +93,7 @@ internal fun PinnedTile(
         highlighted = dropTarget == pkg && !dropIntoFolder,
         joinHint = dropTarget == pkg && dropIntoFolder,
         dimmed = draggedApp?.packageName == pkg,
+        iconScale = iconScale,
         modifier = Modifier.onGloballyPositioned { slotBounds[pkg] = it.boundsInRoot() },
         // only pinned entries can be moved
         gestureModifier =
@@ -134,8 +136,9 @@ internal fun PinnedTile(
 }
 
 @Composable
-internal fun AddAppTile(onClick: () -> Unit) {
+internal fun AddAppTile(onClick: () -> Unit, iconScale: Float = 1f) {
     val palette = LocalIslandPalette.current
+    val scaledDp = (44f * iconScale).coerceIn(30f, 54f).dp
     Column(
         modifier = Modifier
             .size(width = 64.dp, height = 76.dp)
@@ -145,7 +148,7 @@ internal fun AddAppTile(onClick: () -> Unit) {
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(scaledDp)
                 .clip(RoundedCornerShape(11.dp))
                 .background(palette.text.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
@@ -154,7 +157,7 @@ internal fun AddAppTile(onClick: () -> Unit) {
                 imageVector = Icons.Rounded.Add,
                 contentDescription = stringResource(R.string.pin_apps_add),
                 tint = palette.text,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size((24f * iconScale).coerceIn(16f, 30f).dp)
             )
         }
         Text(
@@ -175,9 +178,11 @@ internal fun ShortcutApp(
     highlighted: Boolean = false,
     joinHint: Boolean = false,
     dimmed: Boolean = false,
+    iconScale: Float = 1f,
     gestureModifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val iconDp = (44f * iconScale).coerceIn(30f, 54f).dp
     val isFolder = PinnedApps.isFolder(app.packageName)
     val icon = remember(app.packageName) {
         if (isFolder) null else quietly {
@@ -208,12 +213,12 @@ internal fun ShortcutApp(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (isFolder) {
-            FolderTile(PinnedApps.members(app.packageName))
+            FolderTile(PinnedApps.members(app.packageName), iconDp)
         } else if (icon != null) {
             Image(
                 bitmap = icon,
                 contentDescription = app.label,
-                modifier = Modifier.size(44.dp)
+                modifier = Modifier.size(iconDp)
             )
         }
         Text(
@@ -226,11 +231,12 @@ internal fun ShortcutApp(
 }
 
 @Composable
-private fun FolderTile(members: List<String>) {
+private fun FolderTile(members: List<String>, iconDp: androidx.compose.ui.unit.Dp = 44.dp) {
     val context = LocalContext.current
+    val miniDp = iconDp * (17f / 44f)
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(iconDp)
             .clip(RoundedCornerShape(11.dp))
             .background(LocalIslandPalette.current.text.copy(alpha = 0.14f))
             .padding(4.dp)
@@ -247,7 +253,7 @@ private fun FolderTile(members: List<String>) {
                             }
                         }
                         if (mini != null) {
-                            Image(bitmap = mini, contentDescription = null, modifier = Modifier.size(17.dp))
+                            Image(bitmap = mini, contentDescription = null, modifier = Modifier.size(miniDp))
                         } else {
                             Spacer(Modifier.size(17.dp))
                         }

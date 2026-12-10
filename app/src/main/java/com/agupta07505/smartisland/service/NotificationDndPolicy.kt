@@ -30,7 +30,8 @@ internal object NotificationDndPolicy {
         settings: SmartIslandSettings,
         sbn: StatusBarNotification,
         rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
+        filterOverride: Int? = null,
+        capturedRanking: CapturedNotificationRanking? = null
     ): Boolean {
         val filter = filterOverride ?: runCatchingLogged(TAG, "Failed to get interruption filter") {
             service.currentInterruptionFilter
@@ -58,6 +59,9 @@ internal object NotificationDndPolicy {
             return false
         }
 
+        if (capturedRanking != null) {
+            return !capturedRanking.matchesInterruptionFilter
+        }
         val rMap = rankingMap ?: runCatchingLogged(TAG, "Failed to get current ranking") { service.currentRanking }
         if (rMap != null) {
             val ranking = NotificationListenerService.Ranking()

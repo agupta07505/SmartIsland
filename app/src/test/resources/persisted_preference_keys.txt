@@ -116,6 +116,7 @@ float x_offset
 float y_offset
 int auto_hide_timeout_seconds
 int battery_warning_ms
+int icon_scale_percent
 int idle_glyph_scale
 int idle_schedule_night_end_hour
 int idle_schedule_night_start_hour
@@ -125,12 +126,14 @@ int idle_timeout_ms
 int idle_widget_cycle_seconds
 int led_tick_pace_ms
 int net_speed_threshold_kbps
+int notification_auto_clear_seconds
 int notification_cooldown_duration_minutes
 int notification_cooldown_threshold
 int notification_history_retention_hours
 int popup_ms
 int pulse_hold_percent
 int secondary_merge_ms
+int thumbnail_scale_percent
 int transfer_expiry_minutes
 int weather_cold_c
 int weather_hot_c

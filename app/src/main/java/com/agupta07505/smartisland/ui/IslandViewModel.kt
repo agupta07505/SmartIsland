@@ -34,6 +34,7 @@ import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandPriority
 import com.agupta07505.smartisland.model.LauncherClose
+import com.agupta07505.smartisland.model.NotificationAutoClear
 import com.agupta07505.smartisland.model.ReplyDrafts
 import com.agupta07505.smartisland.model.TorchCard
 import com.agupta07505.smartisland.model.TorchTimeout
@@ -483,6 +484,7 @@ class IslandViewModel(
         observeExpandedMedia()
         observeAutoCollapsePause()
         observeSelection()
+        observeNotificationAutoClear()
         resetAutoExpandedOnClose()
         observeInputActive()
         resumeTyping()
@@ -916,6 +918,48 @@ class IslandViewModel(
                     if (!open) {
                         autoExpanded.value = false
                         pulseGate.releaseKept()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun observeNotificationAutoClear() {
+        viewModelScope.launch {
+            runSuspendCatchingLogged(TAG, "Notification auto-clear failed") {
+                val activeExpandedKeyFlow = combine(expanded, visibleNotifications, selectedIndex) {
+                    open, list, index ->
+                    if (open) list.getOrNull(index)?.key else null
+                }.distinctUntilChanged()
+
+                combine(
+                    notifications,
+                    settings.map { it.notificationAutoClearSeconds }.distinctUntilChanged(),
+                    activeExpandedKeyFlow,
+                    combine(isInputActive, textSelecting) { typing, selecting -> typing || selecting }
+                ) { list, timeoutSec, expandedKey, interacting ->
+                    val protectedKey = expandedKey ?: if (interacting) list.getOrNull(selectedIndex.value)?.key else null
+                    timeoutSec to protectedKey
+                }.collectLatest { (timeoutSec, protectedKey) ->
+                    if (timeoutSec <= 0) return@collectLatest
+                    while (true) {
+                        val now = wallClockMs()
+                        val expired = NotificationAutoClear.expiredKeys(
+                            notifications = notificationRepo.notifications.value,
+                            nowMs = now,
+                            timeoutSeconds = timeoutSec,
+                            activeExpandedKey = protectedKey
+                        )
+                        if (expired.isNotEmpty()) {
+                            expired.forEach { notificationRepo.removeNotification(it) }
+                        }
+                        val nextDeadline = NotificationAutoClear.nextDeadlineMs(
+                            notifications = notificationRepo.notifications.value,
+                            timeoutSeconds = timeoutSec,
+                            activeExpandedKey = protectedKey
+                        ) ?: break
+                        val waitMs = (nextDeadline - wallClockMs()).coerceAtLeast(250L)
+                        delay(waitMs)
                     }
                 }
             }

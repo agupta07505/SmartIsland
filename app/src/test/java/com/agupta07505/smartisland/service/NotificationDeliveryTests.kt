@@ -8,11 +8,13 @@
 package com.agupta07505.smartisland.service
 
 import android.app.Notification
+import android.app.NotificationManager
 import android.service.notification.NotificationListenerService
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandTimings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -76,6 +78,51 @@ class PostedNotificationRulesTest {
         assertFalse(sound(mode = IslandMode.DownloadUpload, islandOnly = true))
         assertFalse(sound(recording = true))
         assertFalse(sound(mode = IslandMode.ScreenRecording, islandOnly = true, recording = true))
+
+        // Updated message alert on an existing chat key still sounds when not FLAG_ONLY_ALERT_ONCE
+        assertTrue(
+            PostedNotificationRules.shouldPlayIslandSound(
+                isInitialSync = false,
+                removedFromShade = true,
+                isNewNotif = false,
+                mode = IslandMode.Notification,
+                shouldIslandOnly = true,
+                isRecordingEvent = false,
+                updatedAlert = true
+            )
+        )
+    }
+
+    @Test
+    fun updatedAlertRuleRespectsOnlyAlertOnceAndReposts() {
+        assertTrue(
+            PostedNotificationRules.isUpdatedAlert(
+                existingTimeMillis = 100L, existingTitle = "Alice", existingText = "Hi",
+                newTimeMillis = 200L, newTitle = "Alice", newText = "How are you?",
+                onlyAlertOnce = false, repostOfShownPost = false
+            )
+        )
+        assertFalse(
+            PostedNotificationRules.isUpdatedAlert(
+                existingTimeMillis = 100L, existingTitle = "Alice", existingText = "Hi",
+                newTimeMillis = 200L, newTitle = "Alice", newText = "How are you?",
+                onlyAlertOnce = true, repostOfShownPost = false
+            )
+        )
+        assertFalse(
+            PostedNotificationRules.isUpdatedAlert(
+                existingTimeMillis = 100L, existingTitle = "Alice", existingText = "Hi",
+                newTimeMillis = 200L, newTitle = "Alice", newText = "How are you?",
+                onlyAlertOnce = false, repostOfShownPost = true
+            )
+        )
+        assertFalse(
+            PostedNotificationRules.isUpdatedAlert(
+                existingTimeMillis = 100L, existingTitle = "Alice", existingText = "Hi",
+                newTimeMillis = 100L, newTitle = "Alice", newText = "Hi",
+                onlyAlertOnce = false, repostOfShownPost = false
+            )
+        )
     }
 
     @Test fun musicReplacementPerApp() {
@@ -185,5 +232,84 @@ class SuppressedKeysTest {
         assertFalse(k.contains("a"))
         k.clear()
         assertEquals(0, k.size)
+    }
+}
+
+class NotificationSoundRulesTest {
+    @Test
+    fun selectsCustomChannelSoundAndRespectsSilentChannel() {
+        val custom = NotificationSoundRules.selectSoundUriString(
+            hasChannel = true,
+            channelImportance = NotificationManager.IMPORTANCE_HIGH,
+            channelSoundUri = "content://media/external/audio/media/42",
+            payloadSoundUri = null,
+            payloadDefaults = 0,
+            onlyAlertOnce = false
+        )
+        assertEquals("content://media/external/audio/media/42", custom)
+
+        // User silenced channel -> stays silent even if app passed deprecated payload sound
+        val silencedChannel = NotificationSoundRules.selectSoundUriString(
+            hasChannel = true,
+            channelImportance = NotificationManager.IMPORTANCE_DEFAULT,
+            channelSoundUri = null,
+            payloadSoundUri = "content://legacy/ding",
+            payloadDefaults = Notification.DEFAULT_SOUND,
+            onlyAlertOnce = false
+        )
+        assertNull(silencedChannel)
+
+        val lowImportance = NotificationSoundRules.selectSoundUriString(
+            hasChannel = true,
+            channelImportance = NotificationManager.IMPORTANCE_LOW,
+            channelSoundUri = "content://media/external/audio/media/42",
+            payloadSoundUri = null,
+            payloadDefaults = 0,
+            onlyAlertOnce = false
+        )
+        assertNull(lowImportance)
+
+        // When OEM ranking is missing, fallback to payload sound or system default
+        assertEquals(
+            "android.resource://com.app/raw/chime",
+            NotificationSoundRules.selectSoundUriString(
+                hasChannel = false,
+                channelImportance = NotificationManager.IMPORTANCE_DEFAULT,
+                channelSoundUri = null,
+                payloadSoundUri = "android.resource://com.app/raw/chime",
+                payloadDefaults = 0,
+                onlyAlertOnce = false
+            )
+        )
+        assertEquals(
+            NotificationSoundRules.DEFAULT_SYSTEM_SOUND,
+            NotificationSoundRules.selectSoundUriString(
+                hasChannel = false,
+                channelImportance = NotificationManager.IMPORTANCE_DEFAULT,
+                channelSoundUri = null,
+                payloadSoundUri = null,
+                payloadDefaults = 0,
+                onlyAlertOnce = false
+            )
+        )
+    }
+
+    @Test
+    fun parsesAndroidResourceAndStripsMultiUserPrefix() {
+        assertEquals(
+            listOf("content://0@media/external/audio/media/9", "content://media/external/audio/media/9"),
+            NotificationSoundRules.candidateUriStrings("content://0@media/external/audio/media/9")
+        )
+        assertEquals(
+            AndroidResourceRef("com.chat.app", "raw", "custom_ping"),
+            NotificationSoundRules.parseAndroidResourceUri("android.resource://com.chat.app/raw/custom_ping")
+        )
+        assertEquals(
+            AndroidResourceRef("com.chat.app", null, "2131820544"),
+            NotificationSoundRules.parseAndroidResourceUri("android.resource://com.chat.app/2131820544")
+        )
+        assertTrue(NotificationSoundRules.isSystemDefaultSoundUri("content://settings/system/notification_sound"))
+        assertTrue(NotificationSoundRules.isSystemDefaultSoundUri("content://0@settings/system/notification_sound"))
+        assertFalse(NotificationSoundRules.isSystemDefaultSoundUri("content://media/external/audio/media/42"))
     }
 }

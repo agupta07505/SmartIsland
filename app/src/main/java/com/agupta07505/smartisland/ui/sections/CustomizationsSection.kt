@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableFloatState
@@ -57,6 +58,7 @@ import com.agupta07505.smartisland.ui.glass.Switch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 internal val PRESET_COLORS = listOf(
     0xFF10B981L to "Emerald",
@@ -201,6 +203,7 @@ fun CustomizationsSection(
             gradientStrength = localGradientStrength,
             onPickColor = openColorPicker
         )
+        IconAndThumbnailSizeCard(settings = settings, repository = repository, scope = scope)
         ColorStudioCard(
             featureConfigs = featureConfigs,
             scope = scope,
@@ -317,6 +320,73 @@ private fun PillLookCard(
                     checked = settings.oledBlack,
                     onCheckedChange = { checked -> scope.launch { repository.setOledBlack(checked) } }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IconAndThumbnailSizeCard(
+    settings: SmartIslandSettings,
+    repository: SmartIslandSettingsRepository,
+    scope: CoroutineScope
+) {
+    var localIconScale by remember(settings.iconScalePercent) {
+        mutableFloatStateOf(settings.iconScalePercent.toFloat())
+    }
+    var localThumbnailScale by remember(settings.thumbnailScalePercent) {
+        mutableFloatStateOf(settings.thumbnailScalePercent.toFloat())
+    }
+    SettingsCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            SettingsGroupTitle(text = stringResource(R.string.media_sizes_card_title))
+            HintText(stringResource(R.string.media_sizes_card_desc))
+
+            SliderSettingItem(
+                label = stringResource(R.string.slider_icon_size),
+                value = localIconScale,
+                range = SmartIslandSettings.MIN_ITEM_SCALE_PERCENT.toFloat()..
+                    SmartIslandSettings.MAX_ITEM_SCALE_PERCENT.toFloat(),
+                suffix = "%",
+                step = 5f,
+                onValueChange = { localIconScale = it },
+                onValueChangeFinished = { scope.launch { repository.setIconScalePercent(localIconScale.roundToInt()) } }
+            )
+
+            SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 2.dp))
+
+            SliderSettingItem(
+                label = stringResource(R.string.slider_thumbnail_size),
+                value = localThumbnailScale,
+                range = SmartIslandSettings.MIN_ITEM_SCALE_PERCENT.toFloat()..
+                    SmartIslandSettings.MAX_ITEM_SCALE_PERCENT.toFloat(),
+                suffix = "%",
+                step = 5f,
+                onValueChange = { localThumbnailScale = it },
+                onValueChangeFinished = {
+                    scope.launch { repository.setThumbnailScalePercent(localThumbnailScale.roundToInt()) }
+                }
+            )
+
+            if (settings.iconScalePercent != SmartIslandSettings.DEFAULT_ITEM_SCALE_PERCENT ||
+                settings.thumbnailScalePercent != SmartIslandSettings.DEFAULT_ITEM_SCALE_PERCENT
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            repository.setIconScalePercent(SmartIslandSettings.DEFAULT_ITEM_SCALE_PERCENT)
+                            repository.setThumbnailScalePercent(SmartIslandSettings.DEFAULT_ITEM_SCALE_PERCENT)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.media_sizes_reset))
+                }
             }
         }
     }

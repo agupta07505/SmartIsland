@@ -166,9 +166,10 @@ private fun RowScope.ConnectionInfo(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.weight(1f, fill = false)
     ) {
+        val badgeDp = settings.expandedIconDp(42f)
         Box(
             modifier = Modifier
-                .size(42.dp)
+                .size(badgeDp.dp)
                 .clip(CircleShape)
                 .background(accent.copy(alpha = 0.2f)),
             contentAlignment = Alignment.Center
@@ -177,7 +178,7 @@ private fun RowScope.ConnectionInfo(
                 imageVector = connectivityLeadingIcon(category),
                 contentDescription = "Connection",
                 tint = accent,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(settings.expandedIconDp(24f).dp)
             )
         }
 

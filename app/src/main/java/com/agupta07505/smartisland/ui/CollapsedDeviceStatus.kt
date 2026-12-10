@@ -69,9 +69,10 @@ import com.agupta07505.smartisland.ui.IslandText as Text
 internal fun HotspotCollapsedGlyph(notification: IslandNotification?,
         settings: SmartIslandSettings = SmartIslandSettings.Default) {
     val hotspotColor = Color(settings.hotspotColor)
+    val sizeDp = settings.pillGlyphDp(22f)
     Box(
         modifier = Modifier
-            .size(22.dp)
+            .size(sizeDp.dp)
             .clip(CircleShape)
             .background(hotspotColor.copy(alpha = 0.2f)),
         contentAlignment = Alignment.Center
@@ -80,7 +81,7 @@ internal fun HotspotCollapsedGlyph(notification: IslandNotification?,
             imageVector = Icons.Rounded.WifiTethering,
             contentDescription = "Hotspot",
             tint = hotspotColor,
-            modifier = Modifier.size(15.dp)
+            modifier = Modifier.size((sizeDp * (15f / 22f)).dp)
         )
     }
 }
@@ -128,8 +129,9 @@ internal fun BatteryCollapsedGlyph(notification: IslandNotification?, settings: 
         BatteryVisual.Low -> Icons.Rounded.BatteryAlert
         BatteryVisual.Saver -> Icons.Rounded.BatterySaver
     }
+    val sizeDp = settings.pillGlyphDp(22f)
     Box(
-        modifier = Modifier.size(22.dp).clip(CircleShape).background(accent.copy(alpha = 0.2f)),
+        modifier = Modifier.size(sizeDp.dp).clip(CircleShape).background(accent.copy(alpha = 0.2f)),
         contentAlignment = Alignment.Center
     ) {
         MorphSwap(icon) { shown ->
@@ -137,7 +139,7 @@ internal fun BatteryCollapsedGlyph(notification: IslandNotification?, settings: 
                 imageVector = shown,
                 contentDescription = null,
                 tint = accent,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size((sizeDp * (14f / 22f)).dp)
             )
         }
     }
@@ -157,8 +159,9 @@ internal fun ConnectionCollapsedGlyph(notification: IslandNotification?, setting
     val deviceBattery = if (settings.showBluetoothBattery && isPlainBluetooth(notification)) {
         bluetoothBatteryLevel(notification)
     } else null
+    val sizeDp = settings.pillGlyphDp(22f)
     Box(
-        modifier = Modifier.size(22.dp).clip(CircleShape).background(accent.copy(alpha = 0.2f)),
+        modifier = Modifier.size(sizeDp.dp).clip(CircleShape).background(accent.copy(alpha = 0.2f)),
         contentAlignment = Alignment.Center
     ) {
         if (deviceBattery != null) {
@@ -181,7 +184,7 @@ internal fun ConnectionCollapsedGlyph(notification: IslandNotification?, setting
                 tint = accent,
                 slashed = StateWords.slashed(notification?.category),
                 slashAmount = slash,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size((sizeDp * (14f / 22f)).dp)
             )
         }
     }
@@ -226,7 +229,7 @@ fun BluetoothCollapsedRight(
             painter = painterResource(id = R.drawable.ic_bluetooth_device),
             contentDescription = "Bluetooth Device",
             modifier = Modifier
-                .size(20.dp)
+                .size(settings.pillGlyphDp(20f).dp)
                 .clip(CircleShape)
         )
     } else {
@@ -277,9 +280,10 @@ fun BluetoothCollapsedRight(
                     )
                 }
             } else {
+                val badgeDp = settings.pillGlyphDp(20f)
                 Box(
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(badgeDp.dp)
                         .clip(CircleShape)
                         .background(Color(settings.bluetoothColor).copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
@@ -288,7 +292,7 @@ fun BluetoothCollapsedRight(
                         imageVector = Icons.Rounded.Headphones,
                         contentDescription = "Earbuds",
                         tint = Color(settings.bluetoothColor),
-                        modifier = Modifier.size(13.dp)
+                        modifier = Modifier.size((badgeDp * (13f / 20f)).dp)
                     )
                 }
             }

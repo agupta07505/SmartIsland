@@ -586,7 +586,8 @@ private fun SplitPictureIsland(
             onPick = { index ->
                 cardStepsAccess.set(splitCard.key, CardSteps.pickFromSelector(islandSteps, index))
             },
-            modifier = islandModifier
+            modifier = islandModifier,
+            thumbnailScale = settings.thumbnailScale
         )
     } else if (shown != null) {
         ExpandedMediaViewer(

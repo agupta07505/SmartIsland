@@ -475,6 +475,11 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             return@runCatchingLogged
         }
 
+        // Capture channel sound and ranking synchronously before synchronous cancel removes it from currentRanking
+        val capturedRanking = runCatchingLogged(TAG, "Failed to capture notification ranking") {
+            NotificationSoundPlayer.captureRanking(sbn.key, rankingMap, currentRanking)
+        }
+
         // Suppress from the shade synchronously, before the coroutine is scheduled
         try {
             if (currentSettings.enabled &&
@@ -516,7 +521,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                     return@runSuspendCatchingLogged
                 }
 
-                handleNotificationPosted(sbn, settings)
+                handleNotificationPosted(sbn, settings, capturedRanking = capturedRanking)
             }
         }
         }
@@ -673,7 +678,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     internal fun handleNotificationPosted(
         sbn: StatusBarNotification,
         settings: SmartIslandSettings,
-        isInitialSync: Boolean = false
+        isInitialSync: Boolean = false,
+        capturedRanking: CapturedNotificationRanking? = null
     ) {
         if (sbn.packageName == packageName && !DemoNotification.isDemo(sbn)) return
         val notification = sbn.notification
@@ -771,7 +777,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         val content = PostedContent(
             sbn, notification, mode, appName, notifTitle, notifText, computedTimeMillis, actions, pictures
         )
-        val card = buildIslandNotification(
+        val buildParams = buildIslandNotification(
             content = content,
             mediaInfo = mediaInfo,
             transferVerdict = transferVerdict,
@@ -780,7 +786,19 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             miuiClock = miuiClock,
             connectingText = connectingText,
             isShadeFixCard = isShadeFixCard,
-            timerFinished = timerFinished
+            timerFinished = timerFinished,
+            capturedRanking = capturedRanking
+        )
+        val card = buildParams
+        val updatedAlert = existingNotif != null && PostedNotificationRules.isUpdatedAlert(
+            existingTimeMillis = existingNotif.timeMillis,
+            existingTitle = existingNotif.title,
+            existingText = existingNotif.text,
+            newTimeMillis = computedTimeMillis,
+            newTitle = notifTitle,
+            newText = notifText,
+            onlyAlertOnce = (notification.flags and Notification.FLAG_ONLY_ALERT_ONCE) != 0,
+            repostOfShownPost = repostOfShownPost
         )
         val cardToPost = if (mode == IslandMode.Notification) {
             card.copy(
@@ -794,12 +812,13 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             cardToPost,
             autoExpand = shouldAutoExpand(
                 sbn, settings, mode, isMiuiRom, isInitialSync, repostOfShownPost, shouldIslandOnly,
-                timerJustFinished
+                timerJustFinished, capturedRanking
             )
         )
 
         afterPost(
-            content, settings, isInitialSync, removedFromShade, isNewNotif, shouldIslandOnly, timer.viewRunningMs
+            content, settings, isInitialSync, removedFromShade, isNewNotif, shouldIslandOnly, timer.viewRunningMs,
+            capturedRanking = capturedRanking, updatedAlert = updatedAlert
         )
     }
 
@@ -870,7 +889,9 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         removedFromShade: Boolean,
         isNewNotif: Boolean,
         shouldIslandOnly: Boolean,
-        timerViewRunningMs: Long?
+        timerViewRunningMs: Long?,
+        capturedRanking: CapturedNotificationRanking? = null,
+        updatedAlert: Boolean = false
     ) {
         val sbn = content.sbn
         val notification = content.notification
@@ -892,10 +913,10 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         val isRecordingEvent = mode == IslandMode.ScreenRecording || mode == IslandMode.AudioRecording ||
             isRecordingNotification(sbn, notification)
         if (PostedNotificationRules.shouldPlayIslandSound(
-                isInitialSync, removedFromShade, isNewNotif, mode, shouldIslandOnly, isRecordingEvent
+                isInitialSync, removedFromShade, isNewNotif, mode, shouldIslandOnly, isRecordingEvent, updatedAlert
             )
         ) {
-            soundPlayer.play(sbn)
+            soundPlayer.play(sbn, capturedRanking)
         }
 
         when (mode) {
@@ -1007,7 +1028,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         miuiClock: MiuiClockValues,
         connectingText: String?,
         isShadeFixCard: Boolean,
-        timerFinished: Boolean = false
+        timerFinished: Boolean = false,
+        capturedRanking: CapturedNotificationRanking? = null
     ): IslandNotification {
         val sbn = content.sbn
         val notification = content.notification
@@ -1065,7 +1087,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                 (isStopwatch || !notification.isScreenRecordingComplete())) ||
                 (mode == IslandMode.Timer && (timer.paused ||
                     TimerStopwatchParser.isTimerPaused(notification))),
-            isSilent = mode == IslandMode.Notification && isSilentNotification(sbn),
+            isSilent = mode == IslandMode.Notification && isSilentNotification(sbn, capturedRanking = capturedRanking),
             callStatusText = connectingText.orEmpty(),
             media = content.pictures,
             readerText = if (content.pictures.isNotEmpty()) {
@@ -1093,7 +1115,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         isInitialSync: Boolean,
         repostOfShownPost: Boolean,
         shouldIslandOnly: Boolean,
-        timerJustFinished: Boolean = false
+        timerJustFinished: Boolean = false,
+        capturedRanking: CapturedNotificationRanking? = null
     ): Boolean = AutoExpandDecision.shouldAutoExpand(
         isMiuiRom = isMiuiRom,
         isInitialSync = isInitialSync,
@@ -1110,11 +1133,12 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                 noExpandPackages = settings.noExpandPackages,
                 packageName = sbn.packageName,
                 mode = mode,
-                isLoud = !(mode == IslandMode.Notification && isSilentNotification(sbn))
+                isLoud = !(mode == IslandMode.Notification &&
+                    isSilentNotification(sbn, capturedRanking = capturedRanking))
             )
         },
         quietedByDnd = {
-            val quieted = !settings.autoExpandDuringDnd && isBlockedByDoNotDisturb(sbn)
+            val quieted = !settings.autoExpandDuringDnd && isBlockedByDoNotDisturb(sbn, capturedRanking = capturedRanking)
             if (quieted) tracer.traceStage(sbn, "NO-AUTO-EXPAND", "stage=do-not-disturb mode=$mode")
             quieted
         },
@@ -1141,11 +1165,15 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     internal fun isBlockedByDoNotDisturb(
         sbn: StatusBarNotification,
         rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
-    ): Boolean = admission.isBlockedByDoNotDisturb(sbn, rankingMap, filterOverride)
+        filterOverride: Int? = null,
+        capturedRanking: CapturedNotificationRanking? = null
+    ): Boolean = admission.isBlockedByDoNotDisturb(sbn, rankingMap, filterOverride, capturedRanking)
 
-    internal fun isSilentNotification(sbn: StatusBarNotification, rankingMap: RankingMap? = null): Boolean =
-        admission.isSilent(sbn, rankingMap)
+    internal fun isSilentNotification(
+        sbn: StatusBarNotification,
+        rankingMap: RankingMap? = null,
+        capturedRanking: CapturedNotificationRanking? = null
+    ): Boolean = admission.isSilent(sbn, rankingMap, capturedRanking)
 
     internal fun shouldSuppressFromIsland(
         sbn: StatusBarNotification,
@@ -1214,7 +1242,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
 
     private val soundPlayer by lazy {
         NotificationSoundPlayer(applicationContext, { currentSettings }, { currentRanking },
-            { isBlockedByDoNotDisturb(it) })
+            { sbn, captured -> isBlockedByDoNotDisturb(sbn, capturedRanking = captured) })
     }
 
     private val mediaReader by lazy { NotificationMediaReader(applicationContext) }

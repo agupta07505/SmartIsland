@@ -208,6 +208,9 @@ internal fun SmartIslandSettings.readJsonDisplayAndExpandedStyle(r: BackupReader
         autoHidePill = obj.optBoolean("autoHidePill", defaults.autoHidePill),
         autoHideTimeoutSeconds = obj.optInt("autoHideTimeoutSeconds", defaults.autoHideTimeoutSeconds)
             .coerceIn(MIN_AUTO_HIDE_SECONDS, MAX_AUTO_HIDE_SECONDS),
+        notificationAutoClearSeconds = normalizeAutoClearSeconds(
+            obj.optInt("notificationAutoClearSeconds", defaults.notificationAutoClearSeconds)
+        ),
         showInLandscape = obj.optBoolean("showInLandscape", defaults.showInLandscape),
         autoExpandOnNotification = obj.optBoolean("autoExpandOnNotification", defaults.autoExpandOnNotification),
         autoExpandOnLockScreen = obj.optBoolean("autoExpandOnLockScreen", defaults.autoExpandOnLockScreen),
@@ -229,6 +232,12 @@ internal fun SmartIslandSettings.readJsonDisplayAndExpandedStyle(r: BackupReader
             "mediaOpacity",
             safeFloat("opacity", defaults.mediaOpacity, MIN_OPACITY, MAX_OPACITY),
             MIN_OPACITY, MAX_OPACITY
+        ),
+        iconScalePercent = normalizeScalePercent(
+            obj.optInt("iconScalePercent", defaults.iconScalePercent)
+        ),
+        thumbnailScalePercent = normalizeScalePercent(
+            obj.optInt("thumbnailScalePercent", defaults.thumbnailScalePercent)
         ),
         expandedGradientEnabled = obj.optBoolean("expandedGradientEnabled", defaults.expandedGradientEnabled),
         expandedGradientColor = safeColor("expandedGradientColor", defaults.expandedGradientColor),

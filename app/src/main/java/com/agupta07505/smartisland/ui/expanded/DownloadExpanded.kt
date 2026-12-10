@@ -129,7 +129,7 @@ fun DownloadExpanded(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            DownloadAppColumn(notification = notification, accentColor = accentColor)
+            DownloadAppColumn(notification = notification, accentColor = accentColor, iconScale = settings.iconScale)
 
             DownloadReadout(
                 notification = notification,
@@ -158,8 +158,10 @@ fun DownloadExpanded(
 }
 
 @Composable
-private fun DownloadAppColumn(notification: IslandNotification, accentColor: Color) {
+private fun DownloadAppColumn(notification: IslandNotification, accentColor: Color, iconScale: Float = 1f) {
     val palette = LocalIslandPalette.current
+    val iconSize = (44f * iconScale).dp
+    val cornerDp = (13f * iconScale).dp
     Column(
         modifier = Modifier.width(64.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -171,14 +173,14 @@ private fun DownloadAppColumn(notification: IslandNotification, accentColor: Col
                 bitmap = mainIcon.asImageBitmap(),
                 contentDescription = null,
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(13.dp))
+                    .size(iconSize)
+                    .clip(RoundedCornerShape(cornerDp))
             )
         } else {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(13.dp))
+                    .size(iconSize)
+                    .clip(RoundedCornerShape(cornerDp))
                     .background(accentColor),
                 contentAlignment = Alignment.Center
             ) {

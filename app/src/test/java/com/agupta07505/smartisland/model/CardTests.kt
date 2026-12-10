@@ -292,3 +292,41 @@ class DisplayKeyTest {
         assertEquals(0f, ExpandedAnchor.centreOffsetDp(null, 300f, 360f), 0f)
     }
 }
+
+class NotificationAutoClearTest {
+    private fun notif(
+        key: String,
+        mode: IslandMode = IslandMode.Notification,
+        lastPostedMs: Long = 1_000L
+    ) = IslandNotification(
+        key = key,
+        packageName = "com.example.chat",
+        appName = "Chat",
+        title = "Hi",
+        text = "Message",
+        timeMillis = lastPostedMs,
+        lastPostedMs = lastPostedMs,
+        mode = mode
+    )
+
+    @Test
+    fun expiresStandardNotificationsOnlyAndProtectsExpandedCard() {
+        val list = listOf(
+            notif("n1", IslandMode.Notification, 1_000L),
+            notif("n2", IslandMode.Notification, 20_000L),
+            notif("m1", IslandMode.Music, 1_000L),
+            notif("c1", IslandMode.IncomingCall, 1_000L),
+            notif("t1", IslandMode.Timer, 1_000L)
+        )
+
+        assertEquals(emptyList<String>(), NotificationAutoClear.expiredKeys(list, 50_000L, 0))
+        assertEquals(listOf("n1"), NotificationAutoClear.expiredKeys(list, 31_000L, 30))
+        assertEquals(
+            emptyList<String>(),
+            NotificationAutoClear.expiredKeys(list, 31_000L, 30, activeExpandedKey = "n1")
+        )
+        assertEquals(listOf("n1", "n2"), NotificationAutoClear.expiredKeys(list, 50_000L, 30))
+        assertEquals(31_000L, NotificationAutoClear.nextDeadlineMs(list, 30))
+        assertEquals(50_000L, NotificationAutoClear.nextDeadlineMs(list, 30, activeExpandedKey = "n1"))
+    }
+}

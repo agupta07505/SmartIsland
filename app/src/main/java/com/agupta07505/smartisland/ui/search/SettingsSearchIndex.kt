@@ -430,6 +430,13 @@ private fun SearchIndexBuilder.addTimingEntries() {
             listOf("hide", "idle", "inactive", "timeout", "pill", "auto-hide", "never"), "timing.autohide"
     )
     add(
+        "timing.notif_auto_clear", str(R.string.timing_notif_auto_clear_label), timing, timingScreen,
+            Icons.Rounded.Timer,
+        str(R.string.timing_notif_auto_clear_hint),
+        listOf("auto clear", "clear", "remove", "dismiss", "notification", "timeout", "pill", "seconds"),
+        "timing.notif_auto_clear"
+    )
+    add(
         "timing.pulse", str(R.string.timing_pulse_label), timing, timingScreen, Icons.Rounded.Timer,
         str(R.string.timing_pulse_hint), listOf("pulse", "speed", "slower", "faster", "length", "duration", "hold"), "timing.pulse"
     )
@@ -479,6 +486,11 @@ private fun SearchIndexBuilder.addColorEntries() {
     add(
         "color.gradient", str(R.string.toggle_expanded_gradient_title), color, colorScreen, Icons.Rounded.Palette,
         "", listOf("gradient", "colour", "fade")
+    )
+    add(
+        "color.media_sizes", str(R.string.media_sizes_card_title), color, colorScreen, Icons.Rounded.Palette,
+        str(R.string.media_sizes_card_desc),
+        listOf("icon", "size", "thumbnail", "album art", "picture", "scale", "bigger", "smaller")
     )
 }
 

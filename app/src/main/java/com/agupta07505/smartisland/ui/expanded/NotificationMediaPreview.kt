@@ -55,7 +55,8 @@ internal fun ReaderThumbnails(
     stepMediaCount: Int,
     steps: CardSteps,
     cardSteps: CardStepsAccess,
-    frozen: Boolean
+    frozen: Boolean,
+    thumbnailScale: Float = 1f
 ) {
     val thumbScrollState = rememberScrollState()
     if (!frozen) ReportReaderScroll(thumbScrollState)
@@ -68,6 +69,7 @@ internal fun ReaderThumbnails(
         mediaList.forEachIndexed { index, media ->
             MediaThumbnail(
                 media = media,
+                thumbnailScale = thumbnailScale,
                 onExpand = when {
                     frozen -> null
                     // The picture is the tap target: a sticker does nothing, 1 picture opens at half size, several
@@ -94,13 +96,13 @@ internal fun ReaderThumbnails(
 }
 
 @Composable
-internal fun PreviewPicture(last: NotificationMedia) {
+internal fun PreviewPicture(last: NotificationMedia, thumbnailScale: Float = 1f) {
     val ratio = (last.still.width.toFloat() / last.still.height.coerceAtLeast(1)).coerceIn(0.7f, 1.6f)
     NotificationMediaView(
         media = last,
         modifier = Modifier
             .fillMaxHeight()
-            .widthIn(max = PREVIEW_MEDIA_MAX_WIDTH)
+            .widthIn(max = (PREVIEW_MEDIA_MAX_WIDTH.value * thumbnailScale).dp)
             .aspectRatio(ratio, matchHeightConstraintsFirst = true)
             .clip(RoundedCornerShape(14.dp)),
         contentScale = if (last.isSticker) {
@@ -113,10 +115,10 @@ internal fun PreviewPicture(last: NotificationMedia) {
 }
 
 @Composable
-private fun MediaThumbnail(media: NotificationMedia, onExpand: (() -> Unit)?) {
+private fun MediaThumbnail(media: NotificationMedia, thumbnailScale: Float = 1f, onExpand: (() -> Unit)?) {
     Box(
         modifier = Modifier
-            .size(width = 72.dp, height = 52.dp)
+            .size(width = (72f * thumbnailScale).dp, height = (52f * thumbnailScale).dp)
             .clip(RoundedCornerShape(12.dp))
             .background(LocalIslandPalette.current.tint(0.08f))
             .then(if (onExpand != null) Modifier.bounceClick(onExpand) else Modifier)

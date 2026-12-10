@@ -154,6 +154,10 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
             SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
     suspend fun setMediaOpacity(value: Float) = putDimension(SettingsKeys.MediaOpacity, value,
             SmartIslandSettings.Default.mediaOpacity, SmartIslandSettings.MIN_OPACITY, SmartIslandSettings.MAX_OPACITY)
+    suspend fun setIconScalePercent(value: Int) = putMapped(SettingsKeys.IconScalePercent, value) {
+            SmartIslandSettings.normalizeScalePercent(it) }
+    suspend fun setThumbnailScalePercent(value: Int) = putMapped(SettingsKeys.ThumbnailScalePercent, value) {
+            SmartIslandSettings.normalizeScalePercent(it) }
     suspend fun setExpandedBlurRadius(value: Float) = putClamped(SettingsKeys.ExpandedBlurRadius, value,
             SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
     suspend fun setExpandedGradientEnabled(value: Boolean) = put(SettingsKeys.ExpandedGradientEnabled, value)
@@ -277,6 +281,9 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setAutoHidePill(value: Boolean) = put(SettingsKeys.AutoHidePill, value)
     suspend fun setAutoHideTimeoutSeconds(value: Int) = putClamped(SettingsKeys.AutoHideTimeoutSeconds, value,
             SmartIslandSettings.MIN_AUTO_HIDE_SECONDS, SmartIslandSettings.MAX_AUTO_HIDE_SECONDS)
+    suspend fun setNotificationAutoClearSeconds(value: Int) =
+            putMapped(SettingsKeys.NotificationAutoClearSeconds, value) {
+                SmartIslandSettings.normalizeAutoClearSeconds(it) }
     suspend fun setShowInLandscape(value: Boolean) = put(SettingsKeys.ShowInLandscape, value)
     suspend fun setAutoExpandOnNotification(value: Boolean) = put(SettingsKeys.AutoExpandOnNotification, value)
     suspend fun setShowSuggestedReplies(value: Boolean) = put(SettingsKeys.ShowSuggestedReplies, value)
@@ -439,6 +446,7 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
         it[SettingsKeys.IdleTimeoutNever] = d.idleTimeoutNever
         it[SettingsKeys.AutoHidePill] = d.autoHidePill
         it[SettingsKeys.AutoHideTimeoutSeconds] = d.autoHideTimeoutSeconds
+        it[SettingsKeys.NotificationAutoClearSeconds] = d.notificationAutoClearSeconds
         it[SettingsKeys.BatteryWarningMs] = d.batteryWarningMs
         it[SettingsKeys.PulseHoldPercent] = d.pulseHoldPercent
         it[SettingsKeys.SecondaryMergeMs] = d.secondaryMergeMs

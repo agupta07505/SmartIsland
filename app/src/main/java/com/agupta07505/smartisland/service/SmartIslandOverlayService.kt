@@ -611,11 +611,13 @@ class SmartIslandOverlayService : AccessibilityService() {
                         .map { (it.statusBarHidden to it.statusBarPlan()) to (it.statusBarHideDynamic to it.enabled) }
                         .distinctUntilChanged(),
                     viewModel.pillNeedsStatusBarClear,
+                    viewModel.expanded,
                     FaceIdController.state.map { it.active }.distinctUntilChanged()
-                ) { (hideConfig, dynamicConfig), needed, faceIdActive ->
+                ) { (hideConfig, dynamicConfig), needed, expanded, faceIdActive ->
                     val (hidden, plan) = hideConfig
                     val (dynamic, islandEnabled) = dynamicConfig
-                    Triple(hidden, plan, dynamic to (needed || (islandEnabled && faceIdActive)))
+                    val expandedCardOpen = expanded || viewModel.appsLauncherOpen.value || viewModel.widgetIsland.open.value
+                    Triple(hidden, plan, dynamic to (needed || (islandEnabled && faceIdActive && !expandedCardOpen)))
                 }.collect { (hidden, plan, dynamicState) ->
                     if (destroyed) return@collect
                     val (dynamic, needed) = dynamicState

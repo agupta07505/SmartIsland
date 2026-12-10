@@ -40,11 +40,16 @@ import com.agupta07505.smartisland.ui.search.searchAnchor
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** "7.5 s" style text for a value in milliseconds. */
+/** "7.5 s" or "1 min 30 s" style text for a value in milliseconds. */
 internal fun formatSeconds(ms: Float): String {
     val tenths = (ms / 100f).roundToInt()
     val whole = tenths / 10
     val frac = tenths % 10
+    if (frac == 0 && whole >= 60) {
+        val mins = whole / 60
+        val rem = whole % 60
+        return if (rem == 0) "$mins min" else "$mins min $rem s"
+    }
     return if (frac == 0) "$whole s" else "$whole.$frac s"
 }
 
@@ -123,6 +128,27 @@ fun TimingSection(
                     onCommitMs = { value ->
                         scope.launch { repository.setAutoHideTimeoutSeconds(value / 1000) }; showSaved() },
                     onNeverChange = { value -> scope.launch { repository.setAutoHidePill(!value) }; showSaved() }
+                )
+                SettingsDivider(0.2f)
+                val autoClearNever = settings.notificationAutoClearSeconds <= 0
+                val autoClearMs = if (autoClearNever) 30_000 else settings.notificationAutoClearSeconds * 1000
+                TimingControl(
+                    searchKey = "timing.notif_auto_clear",
+                    label = stringResource(R.string.timing_notif_auto_clear_label),
+                    hint = stringResource(R.string.timing_notif_auto_clear_hint),
+                    storedMs = autoClearMs,
+                    never = autoClearNever,
+                    minMs = SmartIslandSettings.MIN_NOTIF_AUTO_CLEAR_SECONDS * 1000,
+                    maxMs = SmartIslandSettings.MAX_NOTIF_AUTO_CLEAR_SECONDS * 1000,
+                    stepMs = 5000,
+                    presetsMs = listOf(10_000, 30_000, 60_000, 300_000),
+                    onCommitMs = { value ->
+                        scope.launch { repository.setNotificationAutoClearSeconds(value / 1000) }; showSaved() },
+                    onNeverChange = { value ->
+                        scope.launch {
+                            repository.setNotificationAutoClearSeconds(if (value) 0 else autoClearMs / 1000)
+                        }; showSaved()
+                    }
                 )
                 SettingsDivider(0.2f)
                 TimingSlider(
@@ -253,11 +279,13 @@ private fun TimingControl(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             presetsMs.forEach { preset ->
+                val sec = preset / 1000
+                val labelText = if (sec >= 60 && sec % 60 == 0) "${sec / 60} min" else "$sec s"
                 FilterChip(
                     selected = !never && storedMs == preset,
                     onClick = { onCommitMs(preset) },
                     enabled = !never,
-                    label = { Text("${preset / 1000} s", fontSize = 12.sp) },
+                    label = { Text(labelText, fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer

@@ -54,8 +54,9 @@ internal fun NotificationGlyph(notification: IslandNotification?,
     val largeIcon = notification?.largeIcon
     val icon = notification?.icon
     val mainIcon = largeIcon ?: icon
+    val sizeDp = if (largeIcon != null) settings.pillThumbDp(22f) else settings.pillGlyphDp(22f)
     if (mainIcon != null) {
-        Box(modifier = Modifier.size(22.dp)) {
+        Box(modifier = Modifier.size(sizeDp.dp)) {
             Image(
                 bitmap = mainIcon.asImageBitmap(),
                 contentDescription = null,
@@ -66,7 +67,7 @@ internal fun NotificationGlyph(notification: IslandNotification?,
             if (largeIcon != null && icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(10.dp)
+                        .size((sizeDp * (10f / 22f)).dp)
                         .align(Alignment.BottomEnd)
                         .background(Color.Black, CircleShape)
                         .padding(1.dp)
@@ -89,7 +90,7 @@ internal fun NotificationGlyph(notification: IslandNotification?,
         }
         Box(
             modifier = Modifier
-                .size(22.dp)
+                .size(settings.pillGlyphDp(22f).dp)
                 .clip(CircleShape)
                 .background(Color(fallbackColor)),
             contentAlignment = Alignment.Center

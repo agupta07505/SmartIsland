@@ -78,8 +78,8 @@ data class StatusBarPlan(
 }
 
 object DynamicStatusBarRules {
-    /** Extra width (dp) above base width that indicates the pill needs status bar room. */
-    const val WIDE_PILL_THRESHOLD_DP = 16f
+    /** Extra width (dp) above base width that indicates the top pill stretches wide into the status bar. */
+    const val WIDE_PILL_THRESHOLD_DP = 20f
 
     /** Wait (ms) after returning to idle before restoring icons so shrink animations finish cleanly. */
     const val RESTORE_SETTLE_MS = 380L
@@ -97,11 +97,8 @@ object DynamicStatusBarRules {
         contentWidthDp: Float,
         baseWidthDp: Float
     ): Boolean {
-        if (!islandEnabled || suppressed) return false
-        return expanded ||
-            appsLauncherOpen ||
-            widgetIslandOpen ||
-            faceIdActive ||
+        if (!islandEnabled || suppressed || expanded || appsLauncherOpen || widgetIslandOpen) return false
+        return faceIdActive ||
             secondaryApart ||
             pulseBusy ||
             tickHold ||

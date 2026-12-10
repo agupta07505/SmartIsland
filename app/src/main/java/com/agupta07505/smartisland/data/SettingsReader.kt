@@ -289,6 +289,12 @@ private fun SmartIslandSettings.readExpandedStyle(prefs: Preferences): SmartIsla
             SmartIslandSettings.MIN_OPACITY,
             SmartIslandSettings.MAX_OPACITY
         ),
+        iconScalePercent = SmartIslandSettings.normalizeScalePercent(
+            prefs[SettingsKeys.IconScalePercent] ?: defaults.iconScalePercent
+        ),
+        thumbnailScalePercent = SmartIslandSettings.normalizeScalePercent(
+            prefs[SettingsKeys.ThumbnailScalePercent] ?: defaults.thumbnailScalePercent
+        ),
         expandedGradientEnabled = prefs[SettingsKeys.ExpandedGradientEnabled] ?: defaults.expandedGradientEnabled,
         expandedGradientColor = validColor(prefs[SettingsKeys.ExpandedGradientColor], defaults.expandedGradientColor),
         expandedGradientStrength = (prefs[SettingsKeys.ExpandedGradientStrength] ?: defaults.expandedGradientStrength)
@@ -459,6 +465,9 @@ private fun SmartIslandSettings.readTimings(prefs: Preferences): SmartIslandSett
         hideWhenIdle = prefs[SettingsKeys.HideWhenIdle] ?: defaults.hideWhenIdle,
         autoHidePill = prefs[SettingsKeys.AutoHidePill] ?: defaults.autoHidePill,
         autoHideTimeoutSeconds = prefs[SettingsKeys.AutoHideTimeoutSeconds] ?: defaults.autoHideTimeoutSeconds,
+        notificationAutoClearSeconds = SmartIslandSettings.normalizeAutoClearSeconds(
+            prefs[SettingsKeys.NotificationAutoClearSeconds] ?: defaults.notificationAutoClearSeconds
+        ),
         idleTimeoutMs = (prefs[SettingsKeys.IdleTimeoutMs] ?: defaults.idleTimeoutMs).let { raw ->
             // stored before the Never chip
             if (prefs[SettingsKeys.IdleTimeoutNever] == null

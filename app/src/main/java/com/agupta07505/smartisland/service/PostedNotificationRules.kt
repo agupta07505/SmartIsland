@@ -18,11 +18,26 @@ internal object PostedNotificationRules {
         isNewNotif: Boolean,
         mode: IslandMode,
         shouldIslandOnly: Boolean,
-        isRecordingEvent: Boolean
+        isRecordingEvent: Boolean,
+        updatedAlert: Boolean = false
     ): Boolean =
-        !isInitialSync && removedFromShade && isNewNotif &&
+        !isInitialSync && removedFromShade && (isNewNotif || updatedAlert) &&
             (mode == IslandMode.Notification || shouldIslandOnly) &&
             mode != IslandMode.DownloadUpload && !isRecordingEvent
+
+    fun isUpdatedAlert(
+        existingTimeMillis: Long?,
+        existingTitle: String?,
+        existingText: String?,
+        newTimeMillis: Long,
+        newTitle: String,
+        newText: String,
+        onlyAlertOnce: Boolean,
+        repostOfShownPost: Boolean
+    ): Boolean = existingTimeMillis != null &&
+        !repostOfShownPost &&
+        !onlyAlertOnce &&
+        (newTimeMillis != existingTimeMillis || newTitle != existingTitle || newText != existingText)
 
     fun isReplacedMusicCard(
         cardMode: IslandMode,

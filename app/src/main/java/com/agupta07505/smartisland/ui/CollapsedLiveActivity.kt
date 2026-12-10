@@ -109,15 +109,16 @@ internal fun LiveActivityCollapsedGlyph(notification: IslandNotification?,
         }
     }
 
+    val ringSizeDp = settings.pillGlyphDp(24f)
     Box(
-        modifier = Modifier.size(24.dp),
+        modifier = Modifier.size(ringSizeDp.dp),
         contentAlignment = Alignment.Center
     ) {
         SmoothCircularRingProgress(
             progress = progress,
             color = brandColor,
             strokeWidthDp = GLYPH_RING_STROKE_DP,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(ringSizeDp.dp)
         )
         val mainIcon = notification?.largeIcon ?: notification?.icon
         if (mainIcon != null) {
@@ -125,7 +126,7 @@ internal fun LiveActivityCollapsedGlyph(notification: IslandNotification?,
                 bitmap = mainIcon.asImageBitmap(),
                 contentDescription = null,
                 modifier = Modifier
-                    .size(13.dp)
+                    .size((ringSizeDp * (13f / 24f)).dp)
                     .clip(CircleShape)
             )
         } else {
@@ -214,13 +215,14 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?,
 
     val arrow = rememberTurnArrowMotion(turnDirection)
 
+    val navIconDp = settings.pillGlyphDp(18f)
     if (turnDirection == TurnDirection.DESTINATION) {
         Icon(
             imageVector = Icons.Rounded.LocationOn,
             contentDescription = "Destination",
             tint = navColor,
             modifier = Modifier
-                .size(18.dp)
+                .size(navIconDp.dp)
                 .graphicsLayer { scaleX = arrow.scale; scaleY = arrow.scale }
         )
     } else {
@@ -229,7 +231,7 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?,
             contentDescription = "Turn direction",
             tint = navColor,
             modifier = Modifier
-                .size(18.dp)
+                .size(navIconDp.dp)
                 .graphicsLayer { scaleX = arrow.scale; scaleY = arrow.scale }
                 .rotate(arrow.angleDeg)
         )

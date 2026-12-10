@@ -90,6 +90,7 @@ data class SmartIslandSettings(
     val hideWhenIdle: Boolean = false,
     val autoHidePill: Boolean = false,
     val autoHideTimeoutSeconds: Int = 5,
+    val notificationAutoClearSeconds: Int = DEFAULT_NOTIF_AUTO_CLEAR_SECONDS,
     val showInLandscape: Boolean = false,
     val autoExpandOnNotification: Boolean = true,
     val autoExpandOnLockScreen: Boolean = true,
@@ -101,6 +102,8 @@ data class SmartIslandSettings(
     val mediaBlurEnabled: Boolean = false,
     val mediaBlurRadius: Float = 24f,
     val mediaOpacity: Float = 1f,
+    val iconScalePercent: Int = DEFAULT_ITEM_SCALE_PERCENT,
+    val thumbnailScalePercent: Int = DEFAULT_ITEM_SCALE_PERCENT,
     val expandedGradientEnabled: Boolean = false,
     val expandedGradientColor: Long = 0xFF2563EBL,
     val expandedGradientStrength: Float = 0.6f,
@@ -335,6 +338,21 @@ data class SmartIslandSettings(
     val timerColor: Long get() = modeColors.timerColor
     val stopwatchColor: Long get() = modeColors.stopwatchColor
 
+    val iconScale: Float
+        get() = normalizeScalePercent(iconScalePercent) / 100f
+
+    val thumbnailScale: Float
+        get() = normalizeScalePercent(thumbnailScalePercent) / 100f
+
+    fun pillGlyphDp(baseDp: Float, scale: Float = iconScale): Float =
+        (baseDp * scale).coerceAtMost((height - 4f).coerceAtLeast(14f))
+
+    fun pillThumbDp(baseDp: Float): Float = pillGlyphDp(baseDp, thumbnailScale)
+
+    fun expandedIconDp(baseDp: Float): Float = baseDp * iconScale
+
+    fun expandedThumbDp(baseDp: Float): Float = baseDp * thumbnailScale
+
     fun animationSpeed(isLandscape: Boolean): AnimationSpeed =
         AnimationSpeed.fromId(if (isLandscape) animSpeedLandscape else animSpeedPortrait)
 
@@ -567,6 +585,18 @@ data class SmartIslandSettings(
         const val LEGACY_IDLE_TIMEOUT_NEVER_MS = 30_500
         const val MIN_AUTO_HIDE_SECONDS = 1
         const val MAX_AUTO_HIDE_SECONDS = 60
+        const val DEFAULT_NOTIF_AUTO_CLEAR_SECONDS = 0
+        const val MIN_NOTIF_AUTO_CLEAR_SECONDS = 5
+        const val MAX_NOTIF_AUTO_CLEAR_SECONDS = 300
+        const val DEFAULT_ITEM_SCALE_PERCENT = 100
+        const val MIN_ITEM_SCALE_PERCENT = 70
+        const val MAX_ITEM_SCALE_PERCENT = 150
+
+        fun normalizeScalePercent(percent: Int): Int =
+            percent.coerceIn(MIN_ITEM_SCALE_PERCENT, MAX_ITEM_SCALE_PERCENT)
+
+        fun normalizeAutoClearSeconds(seconds: Int): Int =
+            if (seconds <= 0) 0 else seconds.coerceIn(MIN_NOTIF_AUTO_CLEAR_SECONDS, MAX_NOTIF_AUTO_CLEAR_SECONDS)
         const val MIN_BATTERY_WARNING_MS = 1_000
         const val MAX_BATTERY_WARNING_MS = 15_000
         const val MIN_PULSE_HOLD_PERCENT = 75

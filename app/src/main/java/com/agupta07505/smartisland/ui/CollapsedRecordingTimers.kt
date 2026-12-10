@@ -79,16 +79,17 @@ internal fun ScreenRecordingCollapsedGlyph(settings: SmartIslandSettings = Smart
 
     val recordingColor = Color(settings.screenRecordingColor)
 
+    val sizeDp = settings.pillGlyphDp(22f)
     Box(
         modifier = Modifier
-            .size(22.dp)
+            .size(sizeDp.dp)
             .clip(CircleShape)
             .background(recordingColor.copy(alpha = 0.25f)),
         contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
-                .size(10.dp)
+                .size((sizeDp * (10f / 22f)).dp)
                 .graphicsLayer { alpha = if (paused) 0.5f else pulseAlpha }
                 .clip(CircleShape)
                 .background(recordingColor)
@@ -110,9 +111,10 @@ internal fun AudioRecordingCollapsedGlyph(settings: SmartIslandSettings = SmartI
         label = "audioPulseAlpha"
     )
     val color = Color(settings.screenRecordingColor)
+    val sizeDp = settings.pillGlyphDp(22f)
     Box(
         modifier = Modifier
-            .size(22.dp)
+            .size(sizeDp.dp)
             .clip(CircleShape)
             .background(color.copy(alpha = 0.25f)),
         contentAlignment = Alignment.Center
@@ -122,7 +124,7 @@ internal fun AudioRecordingCollapsedGlyph(settings: SmartIslandSettings = SmartI
             contentDescription = null,
             tint = color,
             modifier = Modifier
-                .size(13.dp)
+                .size((sizeDp * (13f / 22f)).dp)
                 .graphicsLayer { alpha = if (paused) 0.5f else pulseAlpha }
         )
     }
@@ -158,9 +160,10 @@ internal fun TimerCollapsedGlyph(notification: IslandNotification?,
         label = "timerPulseScale"
     )
 
+    val sizeDp = settings.pillGlyphDp(22f)
     Box(
         modifier = Modifier
-            .size(22.dp)
+            .size(sizeDp.dp)
             .clip(CircleShape)
             .background(timerColor.copy(alpha = 0.2f)),
         contentAlignment = Alignment.Center
@@ -179,7 +182,7 @@ internal fun TimerCollapsedGlyph(notification: IslandNotification?,
             contentDescription = "Timer",
             tint = timerColor,
             modifier = Modifier
-                .size(13.dp)
+                .size((sizeDp * (13f / 22f)).dp)
                 .graphicsLayer {
                     if (!isPaused) {
                         scaleX = pulseScale
@@ -196,9 +199,10 @@ internal fun StopwatchCollapsedGlyph(notification: IslandNotification?,
     val stopwatchColor = Color(settings.stopwatchColor)
     val seconds = rememberStopwatchSeconds(notification)
 
+    val sizeDp = settings.pillGlyphDp(22f)
     Box(
         modifier = Modifier
-            .size(22.dp)
+            .size(sizeDp.dp)
             .clip(CircleShape)
             .background(stopwatchColor.copy(alpha = 0.2f)),
         contentAlignment = Alignment.Center
@@ -214,7 +218,7 @@ internal fun StopwatchCollapsedGlyph(notification: IslandNotification?,
             imageVector = Icons.Rounded.AvTimer,
             contentDescription = "Stopwatch",
             tint = stopwatchColor,
-            modifier = Modifier.size(12.dp)
+            modifier = Modifier.size((sizeDp * (12f / 22f)).dp)
         )
     }
 }

@@ -34,10 +34,16 @@ internal class NotificationAdmission(
     fun isBlockedByDoNotDisturb(
         sbn: StatusBarNotification,
         rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
-    ): Boolean = NotificationDndPolicy.isBlocked(service, settings(), sbn, rankingMap, filterOverride)
+        filterOverride: Int? = null,
+        capturedRanking: CapturedNotificationRanking? = null
+    ): Boolean = NotificationDndPolicy.isBlocked(service, settings(), sbn, rankingMap, filterOverride, capturedRanking)
 
-    fun isSilent(sbn: StatusBarNotification, rankingMap: RankingMap? = null): Boolean {
+    fun isSilent(
+        sbn: StatusBarNotification,
+        rankingMap: RankingMap? = null,
+        capturedRanking: CapturedNotificationRanking? = null
+    ): Boolean {
+        if (capturedRanking != null) return NotificationModeRules.isSilentImportance(capturedRanking.importance)
         val rMap = rankingMap ?: runCatchingLogged(TAG, "Failed to get current ranking") { service.currentRanking }
             ?: return false
         val ranking = Ranking()

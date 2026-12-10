@@ -160,11 +160,12 @@ internal fun MediaAppBadge(
     smallIcon: ImageBitmap?,
     launcherIcon: ImageBitmap?,
     colors: MediaShadeColors,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    iconScale: Float = 1f
 ) {
     val shade = animatedShadeColors(colors)
     Box(
-        modifier = modifier.size(26.dp),
+        modifier = modifier.size((26f * iconScale).dp),
         contentAlignment = Alignment.Center
     ) {
         if (smallIcon != null) {
@@ -172,7 +173,7 @@ internal fun MediaAppBadge(
                 bitmap = smallIcon,
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(shade.container),
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size((22f * iconScale).dp)
             )
         } else if (launcherIcon != null) {
             Image(
@@ -180,7 +181,7 @@ internal fun MediaAppBadge(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(24.dp)
+                    .size((24f * iconScale).dp)
                     .clip(CircleShape)
             )
         } else {
@@ -188,7 +189,7 @@ internal fun MediaAppBadge(
                 imageVector = Icons.Rounded.MusicNote,
                 contentDescription = null,
                 tint = shade.container,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size((20f * iconScale).dp)
             )
         }
     }

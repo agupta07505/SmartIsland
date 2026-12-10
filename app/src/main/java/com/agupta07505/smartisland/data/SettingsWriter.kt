@@ -194,6 +194,8 @@ private fun SmartIslandSettings.writeExpandedStyle(prefs: MutablePreferences) {
         SmartIslandSettings.MIN_OPACITY,
         SmartIslandSettings.MAX_OPACITY
     )
+    prefs[SettingsKeys.IconScalePercent] = SmartIslandSettings.normalizeScalePercent(iconScalePercent)
+    prefs[SettingsKeys.ThumbnailScalePercent] = SmartIslandSettings.normalizeScalePercent(thumbnailScalePercent)
     prefs[SettingsKeys.ExpandedGradientEnabled] = expandedGradientEnabled
     prefs[SettingsKeys.ExpandedGradientColor] = validColor(expandedGradientColor,
         SmartIslandSettings.Default.expandedGradientColor)
@@ -321,6 +323,8 @@ private fun SmartIslandSettings.writeTimings(prefs: MutablePreferences) {
     prefs[SettingsKeys.AutoHidePill] = autoHidePill
     prefs[SettingsKeys.AutoHideTimeoutSeconds] = autoHideTimeoutSeconds
         .coerceIn(SmartIslandSettings.MIN_AUTO_HIDE_SECONDS, SmartIslandSettings.MAX_AUTO_HIDE_SECONDS)
+    prefs[SettingsKeys.NotificationAutoClearSeconds] =
+        SmartIslandSettings.normalizeAutoClearSeconds(notificationAutoClearSeconds)
     prefs[SettingsKeys.IdleTimeoutNever] = idleTimeoutNever
     prefs[SettingsKeys.IdleTimeoutMs] = idleTimeoutMs
         .coerceIn(SmartIslandSettings.MIN_IDLE_TIMEOUT_MS, SmartIslandSettings.MAX_IDLE_TIMEOUT_MS)
