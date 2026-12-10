@@ -1101,8 +1101,10 @@ class StatusBarReapplierTest {
         // Full settle restores icons via dynamic restore
         engine.onSettings(true, StatusBarPlan.Everything, dynamic = true, dynamicActive = false, dynamicRestoreDelayMs = 400L)
         advanceTimeBy(399)
+        runCurrent()
         assertEquals(0, dynamicRestores)
         advanceTimeBy(1)
+        runCurrent()
         assertEquals(1, dynamicRestores)
         assertEquals(0, staticRestores)
         assertEquals(Status.Off, engine.status.value)

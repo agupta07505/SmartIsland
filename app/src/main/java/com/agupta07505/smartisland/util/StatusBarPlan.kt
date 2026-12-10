@@ -90,7 +90,7 @@ object DynamicStatusBarRules {
         expanded: Boolean,
         appsLauncherOpen: Boolean,
         widgetIslandOpen: Boolean,
-        faceIdActive: Boolean,
+        faceIdActive: Boolean = false,
         secondaryApart: Boolean,
         pulseBusy: Boolean,
         tickHold: Boolean,

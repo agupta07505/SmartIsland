@@ -607,11 +607,15 @@ class SmartIslandOverlayService : AccessibilityService() {
         serviceScope.launch {
             runSuspendCatchingLogged(TAG, "Status bar collector failed") {
                 combine(
-                    repository.settings.map { Triple(it.statusBarHidden, it.statusBarPlan(), it.statusBarHideDynamic) }
+                    repository.settings
+                        .map { (it.statusBarHidden to it.statusBarPlan()) to (it.statusBarHideDynamic to it.enabled) }
                         .distinctUntilChanged(),
-                    viewModel.pillNeedsStatusBarClear
-                ) { (hidden, plan, dynamic), needed ->
-                    Triple(hidden, plan, dynamic to needed)
+                    viewModel.pillNeedsStatusBarClear,
+                    FaceIdController.state.map { it.active }.distinctUntilChanged()
+                ) { (hideConfig, dynamicConfig), needed, faceIdActive ->
+                    val (hidden, plan) = hideConfig
+                    val (dynamic, islandEnabled) = dynamicConfig
+                    Triple(hidden, plan, dynamic to (needed || (islandEnabled && faceIdActive)))
                 }.collect { (hidden, plan, dynamicState) ->
                     if (destroyed) return@collect
                     val (dynamic, needed) = dynamicState

@@ -44,7 +44,6 @@ import com.agupta07505.smartisland.model.nextSiblingIndex
 import com.agupta07505.smartisland.util.AppEventRules
 import com.agupta07505.smartisland.util.DynamicStatusBarRules
 import com.agupta07505.smartisland.util.ExpandedSelection
-import com.agupta07505.smartisland.util.FaceIdController
 import com.agupta07505.smartisland.util.GoneCardGuard
 import com.agupta07505.smartisland.util.TorchController
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
@@ -427,8 +426,7 @@ class IslandViewModel(
     private data class PillMotionFlags(
         val pulseBusy: Boolean,
         val secondaryApart: Boolean,
-        val tickHold: Boolean,
-        val faceIdActive: Boolean
+        val tickHold: Boolean
     )
 
     /** True whenever the pill has grown or opened past its idle size and needs status bar room. */
@@ -440,10 +438,9 @@ class IslandViewModel(
         combine(
             collapsedPulse.map { it.busy }.distinctUntilChanged(),
             secondaryApart,
-            tickHold,
-            FaceIdController.state.map { it.active }.distinctUntilChanged()
-        ) { pulseBusy, secondary, tick, faceId ->
-            PillMotionFlags(pulseBusy, secondary, tick, faceId)
+            tickHold
+        ) { pulseBusy, secondary, tick ->
+            PillMotionFlags(pulseBusy, secondary, tick)
         },
         combine(shadeOpen, pillHidden, fullscreenHidden, islandExemption) {
             shade, hidden, fullscreen, exempt ->
@@ -456,7 +453,6 @@ class IslandViewModel(
             expanded = size.expanded,
             appsLauncherOpen = size.appsOpen,
             widgetIslandOpen = size.widgetOpen,
-            faceIdActive = motion.faceIdActive,
             secondaryApart = motion.secondaryApart,
             pulseBusy = motion.pulseBusy,
             tickHold = motion.tickHold,
@@ -465,7 +461,7 @@ class IslandViewModel(
         )
     }.distinctUntilChanged().stateIn(
         scope = viewModelScope,
-        started = SharingStarted.Eagerly,
+        started = SharingStarted.WhileSubscribed(),
         initialValue = false
     )
 
