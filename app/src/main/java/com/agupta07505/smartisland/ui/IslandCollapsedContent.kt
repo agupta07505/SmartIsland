@@ -179,13 +179,11 @@ internal fun CollapsedGlyphContent(
         IslandMode.IncomingCall -> {
             val icon = notification?.largeIcon ?: notification?.icon
             if (icon != null) {
-                val avatarSize = if (notification?.largeIcon != null) settings.pillThumbDp(22f)
-                else settings.pillGlyphDp(22f)
                 Image(
                     bitmap = icon.asImageBitmap(),
                     contentDescription = null,
                     modifier = Modifier
-                        .size(avatarSize.dp)
+                        .size(settings.pillGlyphDp(22f).dp)
                         .clip(CircleShape)
                 )
             } else {
@@ -205,7 +203,7 @@ internal fun CollapsedGlyphContent(
                     contentDescription = null,
                     filterQuality = FilterQuality.High,
                     modifier = Modifier
-                        .size(settings.pillThumbDp(22f).dp)
+                        .size(22.dp)
                         .clip(CircleShape)
                 )
             } else {

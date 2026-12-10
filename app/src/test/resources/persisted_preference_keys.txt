@@ -133,7 +133,6 @@ int notification_history_retention_hours
 int popup_ms
 int pulse_hold_percent
 int secondary_merge_ms
-int thumbnail_scale_percent
 int transfer_expiry_minutes
 int weather_cold_c
 int weather_hot_c

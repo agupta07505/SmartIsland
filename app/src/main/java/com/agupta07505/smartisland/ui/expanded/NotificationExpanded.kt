@@ -215,7 +215,6 @@ fun NotificationExpanded(
             onPick = { index ->
                 if (!frozen) cardSteps.set(notification.key, CardSteps.pickFromSelector(steps, index))
             },
-            thumbnailScale = settings.thumbnailScale,
             modifier = Modifier.fillMaxWidth().height(PICTURE_MID_HEIGHT)
         )
         return
@@ -243,7 +242,7 @@ fun NotificationExpanded(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (previewShown) Modifier.height(PREVIEW_ROW_HEIGHT * settings.thumbnailScale) else Modifier),
+                .then(if (previewShown) Modifier.height(PREVIEW_ROW_HEIGHT) else Modifier),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = if (textExpanded) Alignment.Top else Alignment.CenterVertically
         ) {
@@ -270,12 +269,11 @@ fun NotificationExpanded(
                     stepMediaCount = stepMediaCount,
                     steps = steps,
                     cardSteps = cardSteps,
-                    frozen = frozen,
-                    thumbnailScale = settings.thumbnailScale
+                    frozen = frozen
                 )
             }
 
-            if (previewShown) PreviewPicture(mediaList.last(), thumbnailScale = settings.thumbnailScale)
+            if (previewShown) PreviewPicture(mediaList.last())
 
             Text(
                 text = notification?.let { formatNotificationTime(it.timeMillis) } ?: "",
@@ -345,11 +343,9 @@ private fun NotificationAppIcon(notification: IslandNotification?, settings: Sma
     val largeIcon = notification?.largeIcon
     val icon = notification?.icon
     val mainIcon = largeIcon ?: icon
-    val sizeDp = settings.expandedIconDp(42f)
-    val badgeDp = settings.expandedIconDp(16f)
     if (mainIcon != null) {
-        val clipShape = if (largeIcon != null) CircleShape else RoundedCornerShape((8f * settings.iconScale).dp)
-        Box(modifier = Modifier.size(sizeDp.dp)) {
+        val clipShape = if (largeIcon != null) CircleShape else RoundedCornerShape(8.dp)
+        Box(modifier = Modifier.size(42.dp)) {
             Image(
                 bitmap = mainIcon.asImageBitmap(),
                 contentDescription = null,
@@ -360,10 +356,10 @@ private fun NotificationAppIcon(notification: IslandNotification?, settings: Sma
             if (largeIcon != null && icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(badgeDp.dp)
+                        .size(16.dp)
                         .align(Alignment.BottomEnd)
                         .background(LocalIslandPalette.current.surface, CircleShape)
-                        .padding((1.5f * settings.iconScale).dp)
+                        .padding(1.5.dp)
                 ) {
                     Image(
                         bitmap = icon.asImageBitmap(),
@@ -378,8 +374,8 @@ private fun NotificationAppIcon(notification: IslandNotification?, settings: Sma
     } else {
         Box(
             modifier = Modifier
-                .size(sizeDp.dp)
-                .clip(RoundedCornerShape((8f * settings.iconScale).dp))
+                .size(42.dp)
+                .clip(RoundedCornerShape(8.dp))
                 .background(Color(settings.notificationDotColor)),
             contentAlignment = Alignment.Center
         ) {

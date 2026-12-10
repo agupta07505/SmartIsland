@@ -292,9 +292,6 @@ private fun SmartIslandSettings.readExpandedStyle(prefs: Preferences): SmartIsla
         iconScalePercent = SmartIslandSettings.normalizeScalePercent(
             prefs[SettingsKeys.IconScalePercent] ?: defaults.iconScalePercent
         ),
-        thumbnailScalePercent = SmartIslandSettings.normalizeScalePercent(
-            prefs[SettingsKeys.ThumbnailScalePercent] ?: defaults.thumbnailScalePercent
-        ),
         expandedGradientEnabled = prefs[SettingsKeys.ExpandedGradientEnabled] ?: defaults.expandedGradientEnabled,
         expandedGradientColor = validColor(prefs[SettingsKeys.ExpandedGradientColor], defaults.expandedGradientColor),
         expandedGradientStrength = (prefs[SettingsKeys.ExpandedGradientStrength] ?: defaults.expandedGradientStrength)

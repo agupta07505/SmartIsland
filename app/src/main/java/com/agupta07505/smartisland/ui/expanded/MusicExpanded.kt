@@ -282,12 +282,10 @@ fun MusicExpanded(
                     )
                     .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomPadding)
             ) {
-                MusicHeaderRow(smallIcon, launcherIcon, shadeColors, mediaOutput, notification, outputScope,
-                    iconScale = settings.iconScale)
+                MusicHeaderRow(smallIcon, launcherIcon, shadeColors, mediaOutput, notification, outputScope)
                 Spacer(Modifier.height(16.dp))
                 MusicTitleRow(
                     cover = coverImage,
-                    coverSizeDp = settings.expandedThumbDp(MUSIC_COVER_SIZE.value),
                     notification = notification,
                     controller = controller,
                     controls = controls,
@@ -595,8 +593,7 @@ private fun MusicHeaderRow(
     colors: MediaShadeColors,
     mediaOutput: MediaOutput,
     notification: IslandNotification?,
-    outputScope: CoroutineScope,
-    iconScale: Float = 1f
+    outputScope: CoroutineScope
 ) {
     val context = LocalContext.current
     Row(
@@ -604,7 +601,7 @@ private fun MusicHeaderRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        MediaAppBadge(smallIcon, launcherIcon, colors, iconScale = iconScale)
+        MediaAppBadge(smallIcon, launcherIcon, colors)
         MediaOutputChip(
             label = MediaOutputRules.label(
                 mediaOutput,
@@ -630,7 +627,6 @@ private fun MusicHeaderRow(
 @Composable
 private fun MusicTitleRow(
     cover: ImageBitmap?,
-    coverSizeDp: Float,
     notification: IslandNotification?,
     controller: MediaController?,
     controls: ResolvedMediaControls,
@@ -647,7 +643,7 @@ private fun MusicTitleRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        MusicCover(cover, palette, coverSizeDp)
+        MusicCover(cover, palette)
         Column(Modifier.weight(1f)) {
             Text(
                 notification?.title?.takeIf { it.isNotBlank() } ?: "Song",
@@ -695,12 +691,11 @@ private fun MusicTitleRow(
 
 // keeps its space even with no cover, otherwise the title jumps when the art loads late
 @Composable
-private fun MusicCover(cover: ImageBitmap?, palette: IslandPalette, sizeDp: Float = MUSIC_COVER_SIZE.value) {
-    val coverSize = sizeDp.dp
+private fun MusicCover(cover: ImageBitmap?, palette: IslandPalette) {
     Crossfade(
         targetState = cover,
         animationSpec = tween(MUSIC_COVER_FADE_MS),
-        modifier = Modifier.size(coverSize).clip(MUSIC_COVER_SHAPE),
+        modifier = Modifier.size(MUSIC_COVER_SIZE).clip(MUSIC_COVER_SHAPE),
         label = "musicCover"
     ) { image ->
         if (image != null) {
@@ -709,18 +704,18 @@ private fun MusicCover(cover: ImageBitmap?, palette: IslandPalette, sizeDp: Floa
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 filterQuality = FilterQuality.High,
-                modifier = Modifier.size(coverSize)
+                modifier = Modifier.size(MUSIC_COVER_SIZE)
             )
         } else {
             Box(
-                modifier = Modifier.size(coverSize).background(palette.text.copy(alpha = 0.1f)),
+                modifier = Modifier.size(MUSIC_COVER_SIZE).background(palette.text.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.MusicNote,
                     contentDescription = null,
                     tint = palette.textSecondary,
-                    modifier = Modifier.size(coverSize / 2)
+                    modifier = Modifier.size(MUSIC_COVER_SIZE / 2)
                 )
             }
         }

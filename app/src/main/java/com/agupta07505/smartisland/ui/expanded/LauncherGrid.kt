@@ -121,8 +121,7 @@ internal fun LauncherGrid(
                         ) {
                             rowApps.forEach { appOrNull ->
                                 if (appOrNull == null) {
-                                    AddAppTile(onClick = { UtilityNavigation.openPicker(context, PickerRequest.APPS) },
-                                        iconScale = settings.iconScale)
+                                    AddAppTile(onClick = { UtilityNavigation.openPicker(context, PickerRequest.APPS) })
                                     return@forEach
                                 }
                                 val app: LaunchableApp = appOrNull
@@ -136,8 +135,7 @@ internal fun LauncherGrid(
                                     draggedAppState = draggedAppState,
                                     dragCenterState = dragCenterState,
                                     dropTargetState = dropTargetState,
-                                    dropIntoFolderState = dropIntoFolderState,
-                                    iconScale = settings.iconScale
+                                    dropIntoFolderState = dropIntoFolderState
                                 )
                             }
                             if (!centred) repeat(4 - rowApps.size) { Box(Modifier.size(width = 64.dp, height = 1.dp)) }
@@ -155,15 +153,13 @@ internal fun LauncherGrid(
                         menuAppState = menuAppState,
                         draggedAppState = draggedAppState,
                         dragCenterState = dragCenterState,
-                        folderPanelBoundsState = folderPanelBoundsState,
-                        iconScale = settings.iconScale
+                        folderPanelBoundsState = folderPanelBoundsState
                     )
                 }
                 draggedApp?.let { app ->
                     ShortcutApp(
                         app = app,
                         onClick = null,
-                        iconScale = settings.iconScale,
                         modifier = Modifier
                             .offset {
                                 IntOffset(
@@ -200,8 +196,7 @@ private fun BoxScope.OpenFolderPanel(
     menuAppState: MutableState<LaunchableApp?>,
     draggedAppState: MutableState<LaunchableApp?>,
     dragCenterState: MutableState<Offset>,
-    folderPanelBoundsState: MutableState<Rect>,
-    iconScale: Float = 1f
+    folderPanelBoundsState: MutableState<Rect>
 ) {
     val context = LocalContext.current
     var openFolder by openFolderState
@@ -244,7 +239,6 @@ private fun BoxScope.OpenFolderPanel(
                     onClick = { onLaunchApp(memberPkg) },
                     onLongClick = { menuApp = member },
                     dimmed = draggedApp?.packageName == memberPkg,
-                    iconScale = iconScale,
                     modifier = Modifier.onGloballyPositioned { slotBounds[memberPkg] = it.boundsInRoot() },
                     gestureModifier = Modifier
                         .longPressDrag(

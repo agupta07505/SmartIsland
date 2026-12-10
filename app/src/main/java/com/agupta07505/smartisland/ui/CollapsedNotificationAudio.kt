@@ -54,7 +54,7 @@ internal fun NotificationGlyph(notification: IslandNotification?,
     val largeIcon = notification?.largeIcon
     val icon = notification?.icon
     val mainIcon = largeIcon ?: icon
-    val sizeDp = if (largeIcon != null) settings.pillThumbDp(22f) else settings.pillGlyphDp(22f)
+    val sizeDp = settings.pillGlyphDp(22f)
     if (mainIcon != null) {
         Box(modifier = Modifier.size(sizeDp.dp)) {
             Image(

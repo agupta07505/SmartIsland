@@ -236,9 +236,6 @@ internal fun SmartIslandSettings.readJsonDisplayAndExpandedStyle(r: BackupReader
         iconScalePercent = SmartIslandSettings.normalizeScalePercent(
             obj.optInt("iconScalePercent", defaults.iconScalePercent)
         ),
-        thumbnailScalePercent = SmartIslandSettings.normalizeScalePercent(
-            obj.optInt("thumbnailScalePercent", defaults.thumbnailScalePercent)
-        ),
         expandedGradientEnabled = obj.optBoolean("expandedGradientEnabled", defaults.expandedGradientEnabled),
         expandedGradientColor = safeColor("expandedGradientColor", defaults.expandedGradientColor),
         expandedGradientStrength = safeFloat("expandedGradientStrength", defaults.expandedGradientStrength,

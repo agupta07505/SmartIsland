@@ -195,7 +195,6 @@ private fun SmartIslandSettings.writeExpandedStyle(prefs: MutablePreferences) {
         SmartIslandSettings.MAX_OPACITY
     )
     prefs[SettingsKeys.IconScalePercent] = SmartIslandSettings.normalizeScalePercent(iconScalePercent)
-    prefs[SettingsKeys.ThumbnailScalePercent] = SmartIslandSettings.normalizeScalePercent(thumbnailScalePercent)
     prefs[SettingsKeys.ExpandedGradientEnabled] = expandedGradientEnabled
     prefs[SettingsKeys.ExpandedGradientColor] = validColor(expandedGradientColor,
         SmartIslandSettings.Default.expandedGradientColor)

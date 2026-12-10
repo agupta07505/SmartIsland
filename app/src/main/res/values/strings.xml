@@ -1126,12 +1126,11 @@
     <string name="status_bar_dynamic_desc">Hide icons only while the top pill stretches wide in the status bar, keeping icons visible when cards expand below it.</string>
     <string name="status_bar_dynamic_beta_warning">Beta: Rapidly hiding and restoring icons via SystemUI can cause icons to flicker or feel unstable, and may introduce interface lag on some devices.</string>
 
-    <!-- Notification auto-clear and icon/thumbnail sizing -->
+    <!-- Notification auto-clear and in-pill icon sizing -->
     <string name="timing_notif_auto_clear_label">Auto-clear notifications</string>
     <string name="timing_notif_auto_clear_hint">Clears standard notifications from SmartIsland and the pill after this time. Live calls, music, navigation, and timers are unaffected.</string>
-    <string name="media_sizes_card_title">Icons &amp; Thumbnails</string>
-    <string name="media_sizes_card_desc">Adjust the size of app icons and media thumbnails across both the pill and expanded cards.</string>
-    <string name="slider_icon_size">Icon Size</string>
-    <string name="slider_thumbnail_size">Thumbnail Size</string>
-    <string name="media_sizes_reset">Reset to 100%</string>
+    <string name="pill_icon_size_card_title">Pill Icon Size</string>
+    <string name="pill_icon_size_card_desc">Adjust the size of icons shown inside the collapsed pill.</string>
+    <string name="slider_pill_icon_size">In-Pill Icon Size</string>
+    <string name="pill_icon_size_reset">Reset to 100%</string>
 </resources>

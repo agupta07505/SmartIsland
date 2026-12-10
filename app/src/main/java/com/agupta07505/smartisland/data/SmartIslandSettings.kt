@@ -103,7 +103,6 @@ data class SmartIslandSettings(
     val mediaBlurRadius: Float = 24f,
     val mediaOpacity: Float = 1f,
     val iconScalePercent: Int = DEFAULT_ITEM_SCALE_PERCENT,
-    val thumbnailScalePercent: Int = DEFAULT_ITEM_SCALE_PERCENT,
     val expandedGradientEnabled: Boolean = false,
     val expandedGradientColor: Long = 0xFF2563EBL,
     val expandedGradientStrength: Float = 0.6f,
@@ -341,17 +340,8 @@ data class SmartIslandSettings(
     val iconScale: Float
         get() = normalizeScalePercent(iconScalePercent) / 100f
 
-    val thumbnailScale: Float
-        get() = normalizeScalePercent(thumbnailScalePercent) / 100f
-
     fun pillGlyphDp(baseDp: Float, scale: Float = iconScale): Float =
         (baseDp * scale).coerceAtMost((height - 4f).coerceAtLeast(14f))
-
-    fun pillThumbDp(baseDp: Float): Float = pillGlyphDp(baseDp, thumbnailScale)
-
-    fun expandedIconDp(baseDp: Float): Float = baseDp * iconScale
-
-    fun expandedThumbDp(baseDp: Float): Float = baseDp * thumbnailScale
 
     fun animationSpeed(isLandscape: Boolean): AnimationSpeed =
         AnimationSpeed.fromId(if (isLandscape) animSpeedLandscape else animSpeedPortrait)

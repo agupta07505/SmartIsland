@@ -115,7 +115,7 @@ fun IslandExpandedContent(
     val mediaOpenKey = if (sideBySidePicker) null else mediaExpansion.key
     val cardStepsAccess = LocalCardSteps.current
 
-    ForgetStaleCardHeights(notifications, selectedIndex, cardHeightCache, settings)
+    ForgetStaleCardHeights(notifications, selectedIndex, cardHeightCache)
 
     val pager = rememberExpandedPager(notifications, selectedIndex, siblingPickerOpen, onPageSelected, snapPageSync)
     val pageCards = pager.pageCards
@@ -249,13 +249,9 @@ private fun EmptyAppsIsland(
 private fun ForgetStaleCardHeights(
     notifications: List<IslandNotification>,
     selectedIndex: Int,
-    cache: CardHeightCache,
-    settings: SmartIslandSettings
+    cache: CardHeightCache
 ) {
     var pageHeights by cache.heights
-    LaunchedEffect(settings.iconScalePercent, settings.thumbnailScalePercent) {
-        pageHeights = emptyMap()
-    }
     val activeKeys = remember(notifications) { notifications.map { it.key }.toSet() }
     LaunchedEffect(activeKeys) {
         pageHeights = pageHeights.filterKeys { it in activeKeys }

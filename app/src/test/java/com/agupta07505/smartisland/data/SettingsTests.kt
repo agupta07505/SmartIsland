@@ -683,9 +683,7 @@ class AutoClearAndScaleSettingsTest {
         val d = SmartIslandSettings.Default
         assertEquals(0, d.notificationAutoClearSeconds)
         assertEquals(100, d.iconScalePercent)
-        assertEquals(100, d.thumbnailScalePercent)
         assertEquals(1f, d.iconScale, 0.001f)
-        assertEquals(1f, d.thumbnailScale, 0.001f)
 
         assertEquals(0, SmartIslandSettings.normalizeAutoClearSeconds(0))
         assertEquals(0, SmartIslandSettings.normalizeAutoClearSeconds(-5))
@@ -698,29 +696,26 @@ class AutoClearAndScaleSettingsTest {
         assertEquals(SmartIslandSettings.MAX_ITEM_SCALE_PERCENT, SmartIslandSettings.normalizeScalePercent(300))
 
         // Pill glyph scale caps cleanly to pill height
-        val tallPill = d.copy(height = 36f, iconScalePercent = 130, thumbnailScalePercent = 150)
+        val tallPill = d.copy(height = 36f, iconScalePercent = 130)
         assertEquals(28.6f, tallPill.pillGlyphDp(22f), 0.01f)
-        assertEquals(32f, tallPill.pillThumbDp(22f), 0.01f)
-        assertEquals(72f, tallPill.expandedThumbDp(48f), 0.01f)
+        val maxPill = d.copy(height = 36f, iconScalePercent = 150)
+        assertEquals(32f, maxPill.pillGlyphDp(22f), 0.01f)
     }
 
     @Test
     fun roundTripsAutoClearAndItemScalesThroughBackup() {
         val custom = SmartIslandSettings(
             notificationAutoClearSeconds = 45,
-            iconScalePercent = 120,
-            thumbnailScalePercent = 85
+            iconScalePercent = 120
         )
         val restored = SmartIslandSettings.fromJson(custom.toJson())
         assertEquals(45, restored.notificationAutoClearSeconds)
         assertEquals(120, restored.iconScalePercent)
-        assertEquals(85, restored.thumbnailScalePercent)
 
         val clamped = SmartIslandSettings.fromJson(
-            """{"settings":{"notificationAutoClearSeconds":9999,"iconScalePercent":20,"thumbnailScalePercent":999}}"""
+            """{"settings":{"notificationAutoClearSeconds":9999,"iconScalePercent":20}}"""
         )
         assertEquals(SmartIslandSettings.MAX_NOTIF_AUTO_CLEAR_SECONDS, clamped.notificationAutoClearSeconds)
         assertEquals(SmartIslandSettings.MIN_ITEM_SCALE_PERCENT, clamped.iconScalePercent)
-        assertEquals(SmartIslandSettings.MAX_ITEM_SCALE_PERCENT, clamped.thumbnailScalePercent)
     }
 }

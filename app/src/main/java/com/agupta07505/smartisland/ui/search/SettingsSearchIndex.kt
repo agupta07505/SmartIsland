@@ -488,9 +488,9 @@ private fun SearchIndexBuilder.addColorEntries() {
         "", listOf("gradient", "colour", "fade")
     )
     add(
-        "color.media_sizes", str(R.string.media_sizes_card_title), color, colorScreen, Icons.Rounded.Palette,
-        str(R.string.media_sizes_card_desc),
-        listOf("icon", "size", "thumbnail", "album art", "picture", "scale", "bigger", "smaller")
+        "color.pill_icon_size", str(R.string.pill_icon_size_card_title), color, colorScreen, Icons.Rounded.Palette,
+        str(R.string.pill_icon_size_card_desc),
+        listOf("pill", "icon", "size", "glyph", "scale", "bigger", "smaller")
     )
 }
 

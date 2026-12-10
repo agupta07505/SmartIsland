@@ -94,7 +94,7 @@ fun LiveActivityExpanded(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            LiveActivityIcon(notification, brandColor, iconScale = settings.iconScale)
+            LiveActivityIcon(notification, brandColor)
             LiveActivityStatusText(statusTitle, subStatusText)
             LiveActivityEtaChip(etaText, brandColor)
         }
@@ -106,16 +106,14 @@ fun LiveActivityExpanded(
 }
 
 @Composable
-private fun LiveActivityIcon(notification: IslandNotification?, brandColor: Color, iconScale: Float = 1f) {
+private fun LiveActivityIcon(notification: IslandNotification?, brandColor: Color) {
     val largeIcon = notification?.largeIcon
     val icon = notification?.icon
     val mainIcon = largeIcon ?: icon
-    val sizeDp = (42f * iconScale).dp
-    val badgeDp = (16f * iconScale).dp
 
     if (mainIcon != null) {
-        val clipShape = if (largeIcon != null) CircleShape else RoundedCornerShape((8f * iconScale).dp)
-        Box(modifier = Modifier.size(sizeDp)) {
+        val clipShape = if (largeIcon != null) CircleShape else RoundedCornerShape(8.dp)
+        Box(modifier = Modifier.size(42.dp)) {
             Image(
                 bitmap = mainIcon.asImageBitmap(),
                 contentDescription = null,
@@ -126,10 +124,10 @@ private fun LiveActivityIcon(notification: IslandNotification?, brandColor: Colo
             if (largeIcon != null && icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(badgeDp)
+                        .size(16.dp)
                         .align(Alignment.BottomEnd)
                         .background(LocalIslandPalette.current.surface, CircleShape)
-                        .padding((1.5f * iconScale).dp)
+                        .padding(1.5.dp)
                 ) {
                     Image(
                         bitmap = icon.asImageBitmap(),
@@ -144,8 +142,8 @@ private fun LiveActivityIcon(notification: IslandNotification?, brandColor: Colo
     } else {
         Box(
             modifier = Modifier
-                .size(sizeDp)
-                .clip(RoundedCornerShape((8f * iconScale).dp))
+                .size(42.dp)
+                .clip(RoundedCornerShape(8.dp))
                 .background(brandColor),
             contentAlignment = Alignment.Center
         ) {

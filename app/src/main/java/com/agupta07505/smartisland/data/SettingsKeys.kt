@@ -78,7 +78,6 @@ internal object SettingsKeys {
     val MediaBlurRadius = floatPreferencesKey("media_blur_radius")
     val MediaOpacity = floatPreferencesKey("media_opacity")
     val IconScalePercent = intPreferencesKey("icon_scale_percent")
-    val ThumbnailScalePercent = intPreferencesKey("thumbnail_scale_percent")
     val ExpandedGradientEnabled = booleanPreferencesKey("expanded_gradient_enabled")
     val ExpandedGradientColor = longPreferencesKey("expanded_gradient_color")
     val ExpandedGradientStrength = floatPreferencesKey("expanded_gradient_strength")

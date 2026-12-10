@@ -198,7 +198,6 @@ swipeLeftAction=NextEvent
 swipeRightAction=PreviousEvent
 swipeUpAction=DismissCurrent
 themeMode=system
-thumbnailScalePercent=100
 timerColor=4294286859
 torchStrobeAcknowledged=false
 transferColor=4278630100

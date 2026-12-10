@@ -89,26 +89,21 @@ fun NavigationExpanded(
             .padding(start = 18.dp, top = 20.dp, end = 18.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        NavigationHeaderRow(notification, card, navColor, iconScale = settings.iconScale)
+        NavigationHeaderRow(notification, card, navColor)
         NavigationInstructionRow(card, turnDirection, navColor)
         NavigationActionRow(notification)
     }
 }
 
 @Composable
-private fun NavigationHeaderRow(
-    notification: IslandNotification?,
-    card: NavigationCardText,
-    navColor: Color,
-    iconScale: Float = 1f
-) {
+private fun NavigationHeaderRow(notification: IslandNotification?, card: NavigationCardText, navColor: Color) {
     val distanceText = card.distance
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NavigationAppIcon(notification, navColor, iconScale)
+        NavigationAppIcon(notification, navColor)
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -148,27 +143,26 @@ private fun NavigationHeaderRow(
 }
 
 @Composable
-private fun NavigationAppIcon(notification: IslandNotification?, navColor: Color, iconScale: Float = 1f) {
+private fun NavigationAppIcon(notification: IslandNotification?, navColor: Color) {
     val largeIcon = notification?.largeIcon
     val icon = notification?.icon
     val mainIcon = largeIcon ?: icon
-    val sizeDp = (42f * iconScale).dp
 
     if (mainIcon != null) {
-        Box(modifier = Modifier.size(sizeDp)) {
+        Box(modifier = Modifier.size(42.dp)) {
             Image(
                 bitmap = mainIcon.asImageBitmap(),
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape((10f * iconScale).dp))
+                    .clip(RoundedCornerShape(10.dp))
             )
         }
     } else {
         Box(
             modifier = Modifier
-                .size(sizeDp)
-                .clip(RoundedCornerShape((10f * iconScale).dp))
+                .size(42.dp)
+                .clip(RoundedCornerShape(10.dp))
                 .background(navColor),
             contentAlignment = Alignment.Center
         ) {
@@ -176,7 +170,7 @@ private fun NavigationAppIcon(notification: IslandNotification?, navColor: Color
                 imageVector = Icons.Rounded.Navigation,
                 contentDescription = null,
                 tint = Color.White,
-                modifier = Modifier.size((24f * iconScale).dp)
+                modifier = Modifier.size(24.dp)
             )
         }
     }

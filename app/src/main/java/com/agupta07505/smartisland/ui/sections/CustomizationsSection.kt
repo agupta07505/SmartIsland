@@ -203,7 +203,7 @@ fun CustomizationsSection(
             gradientStrength = localGradientStrength,
             onPickColor = openColorPicker
         )
-        IconAndThumbnailSizeCard(settings = settings, repository = repository, scope = scope)
+        PillIconSizeCard(settings = settings, repository = repository, scope = scope)
         ColorStudioCard(
             featureConfigs = featureConfigs,
             scope = scope,
@@ -326,16 +326,13 @@ private fun PillLookCard(
 }
 
 @Composable
-private fun IconAndThumbnailSizeCard(
+private fun PillIconSizeCard(
     settings: SmartIslandSettings,
     repository: SmartIslandSettingsRepository,
     scope: CoroutineScope
 ) {
     var localIconScale by remember(settings.iconScalePercent) {
         mutableFloatStateOf(settings.iconScalePercent.toFloat())
-    }
-    var localThumbnailScale by remember(settings.thumbnailScalePercent) {
-        mutableFloatStateOf(settings.thumbnailScalePercent.toFloat())
     }
     SettingsCard {
         Column(
@@ -344,11 +341,11 @@ private fun IconAndThumbnailSizeCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            SettingsGroupTitle(text = stringResource(R.string.media_sizes_card_title))
-            HintText(stringResource(R.string.media_sizes_card_desc))
+            SettingsGroupTitle(text = stringResource(R.string.pill_icon_size_card_title))
+            HintText(stringResource(R.string.pill_icon_size_card_desc))
 
             SliderSettingItem(
-                label = stringResource(R.string.slider_icon_size),
+                label = stringResource(R.string.slider_pill_icon_size),
                 value = localIconScale,
                 range = SmartIslandSettings.MIN_ITEM_SCALE_PERCENT.toFloat()..
                     SmartIslandSettings.MAX_ITEM_SCALE_PERCENT.toFloat(),
@@ -358,34 +355,16 @@ private fun IconAndThumbnailSizeCard(
                 onValueChangeFinished = { scope.launch { repository.setIconScalePercent(localIconScale.roundToInt()) } }
             )
 
-            SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 2.dp))
-
-            SliderSettingItem(
-                label = stringResource(R.string.slider_thumbnail_size),
-                value = localThumbnailScale,
-                range = SmartIslandSettings.MIN_ITEM_SCALE_PERCENT.toFloat()..
-                    SmartIslandSettings.MAX_ITEM_SCALE_PERCENT.toFloat(),
-                suffix = "%",
-                step = 5f,
-                onValueChange = { localThumbnailScale = it },
-                onValueChangeFinished = {
-                    scope.launch { repository.setThumbnailScalePercent(localThumbnailScale.roundToInt()) }
-                }
-            )
-
-            if (settings.iconScalePercent != SmartIslandSettings.DEFAULT_ITEM_SCALE_PERCENT ||
-                settings.thumbnailScalePercent != SmartIslandSettings.DEFAULT_ITEM_SCALE_PERCENT
-            ) {
+            if (settings.iconScalePercent != SmartIslandSettings.DEFAULT_ITEM_SCALE_PERCENT) {
                 OutlinedButton(
                     onClick = {
                         scope.launch {
                             repository.setIconScalePercent(SmartIslandSettings.DEFAULT_ITEM_SCALE_PERCENT)
-                            repository.setThumbnailScalePercent(SmartIslandSettings.DEFAULT_ITEM_SCALE_PERCENT)
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(stringResource(R.string.media_sizes_reset))
+                    Text(stringResource(R.string.pill_icon_size_reset))
                 }
             }
         }

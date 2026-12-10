@@ -32,12 +32,11 @@ import com.agupta07505.smartisland.model.NotificationMedia
 internal fun PictureSelector(
     media: List<NotificationMedia>,
     onPick: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    thumbnailScale: Float = 1f
+    modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.padding(10.dp)) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = (110f * thumbnailScale).dp),
+            columns = GridCells.Fixed(2),
             userScrollEnabled = false,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

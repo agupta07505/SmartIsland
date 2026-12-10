@@ -156,8 +156,6 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
             SmartIslandSettings.Default.mediaOpacity, SmartIslandSettings.MIN_OPACITY, SmartIslandSettings.MAX_OPACITY)
     suspend fun setIconScalePercent(value: Int) = putMapped(SettingsKeys.IconScalePercent, value) {
             SmartIslandSettings.normalizeScalePercent(it) }
-    suspend fun setThumbnailScalePercent(value: Int) = putMapped(SettingsKeys.ThumbnailScalePercent, value) {
-            SmartIslandSettings.normalizeScalePercent(it) }
     suspend fun setExpandedBlurRadius(value: Float) = putClamped(SettingsKeys.ExpandedBlurRadius, value,
             SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
     suspend fun setExpandedGradientEnabled(value: Boolean) = put(SettingsKeys.ExpandedGradientEnabled, value)
