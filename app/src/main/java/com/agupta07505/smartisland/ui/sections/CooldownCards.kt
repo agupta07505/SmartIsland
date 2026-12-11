@@ -108,7 +108,7 @@ internal fun CooldownCard(
                     range = 2..10,
                     presets = listOf(2, 3, 4, 5, 8, 10),
                     suffix = stringResource(R.string.cooldown_notifications_suffix),
-                    presetLabel = Int::toString,
+                    presetLabel = { it.toString() },
                     onChange = { scope.launch { repository.setNotificationCooldownThreshold(it) } }
                 )
 
