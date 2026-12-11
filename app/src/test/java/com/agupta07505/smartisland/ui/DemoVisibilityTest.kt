@@ -27,11 +27,11 @@ class DemoVisibilityTest {
         val stringFor = { id: Int -> "string-$id" }
 
         assertFalse(
-            buildSettingsSearchIndex(stringFor, showDemoSection = false)
+            buildSettingsSearchIndex(showDemoSection = false, str = stringFor)
                 .any { it.target == SearchTarget.Tab(StudioTab.Demo) }
         )
         assertTrue(
-            buildSettingsSearchIndex(stringFor, showDemoSection = true)
+            buildSettingsSearchIndex(showDemoSection = true, str = stringFor)
                 .any { it.target == SearchTarget.Tab(StudioTab.Demo) }
         )
     }

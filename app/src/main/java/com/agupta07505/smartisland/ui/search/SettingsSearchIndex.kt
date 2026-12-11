@@ -90,8 +90,8 @@ private class SearchIndexBuilder(val str: (Int) -> String) {
 }
 
 internal fun buildSettingsSearchIndex(
-    str: (Int) -> String,
-    showDemoSection: Boolean = false
+    showDemoSection: Boolean = false,
+    str: (Int) -> String
 ): List<SettingsSearchEntry> {
     val index = SearchIndexBuilder(str)
     index.addEventEntries()
