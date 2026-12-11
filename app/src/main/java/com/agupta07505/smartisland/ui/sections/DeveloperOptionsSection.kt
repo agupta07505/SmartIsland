@@ -149,9 +149,8 @@ fun DeveloperOptionsSection(
         // Try Foldable mode on a phone that does not fold
         val emulateFoldable by FoldDetector.emulationFlow(context).collectAsStateWithLifecycle()
         DevToggleCard(
-            title = "Emulate foldable",
-            description = "Treat this phone as a foldable so the Foldable mode switch and its four fold modes show in the Layout tab. " +
-                "A phone-sized screen counts as folded. The island picks up the change the next time the screen turns.",
+            title = "Preview foldable layout",
+            description = "Show foldable screen tabs in the Layout tab for testing.",
             checked = emulateFoldable,
             onCheckedChange = { FoldDetector.setEmulating(context, it) }
         )

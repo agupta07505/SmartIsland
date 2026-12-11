@@ -39,6 +39,7 @@ import com.agupta07505.smartisland.model.SideCamera
 import com.agupta07505.smartisland.ui.components.CollapsibleCard
 import com.agupta07505.smartisland.ui.rememberCameraCutoutArea
 import com.agupta07505.smartisland.ui.rememberLiveSaver
+import com.agupta07505.smartisland.ui.search.searchAnchor
 import com.agupta07505.smartisland.util.CameraCutoutDetector
 import kotlinx.coroutines.launch
 
@@ -186,10 +187,12 @@ fun PositionsSection(
         }
 
         CollapsibleCard(
-            title = "Exempt apps",
+            title = stringResource(R.string.land_exempt_apps_title),
             stateKey = "pos_exempt_apps",
-            summary = "Apps that switch the island totally off in portrait",
-            initiallyExpanded = false
+            modifier = Modifier.searchAnchor("layout.exclude_portrait"),
+            summary = stringResource(R.string.pos_exclude_apps_summary),
+            initiallyExpanded = false,
+            searchKeyPrefix = "layout.exclude_portrait"
         ) {
             ExemptAppsCard(settings = settings, repository = repository, landscape = false)
         }
@@ -197,7 +200,7 @@ fun PositionsSection(
         CollapsibleCard(
             title = "Size and position",
             stateKey = "pos_tuning_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "Width, height, offsets and corner radius",
+            summary = "Width, height, position, and corner roundness",
             initiallyExpanded = false,
             framed = false
         ) {
@@ -246,7 +249,7 @@ fun PositionsSection(
         CollapsibleCard(
             title = "Shadow",
             stateKey = "pos_look_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "Drop shadow under the island (opacity and colour are in Colors)",
+            summary = "Soft shadow behind the island (colors are in Colors & Opacity)",
             initiallyExpanded = false,
             framed = false
         ) {

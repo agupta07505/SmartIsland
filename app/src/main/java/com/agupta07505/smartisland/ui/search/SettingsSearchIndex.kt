@@ -172,6 +172,18 @@ private fun SearchIndexBuilder.addLayoutEntries() {
         listOf("secondary", "companion", "left", "right", "cutout")
     )
     add(
+        "layout.exclude_portrait", str(R.string.land_exempt_dialog_portrait), SearchTarget.Tab(StudioTab.Position, false),
+        layout, Icons.Rounded.Tune, str(R.string.pos_exclude_apps_summary),
+        listOf("exclude", "exempt", "hide", "disable", "ignore", "app", "block", "inactive", "portrait"),
+        "layout.exclude_portrait"
+    )
+    add(
+        "layout.exclude_landscape", str(R.string.land_exempt_dialog_landscape), SearchTarget.Tab(StudioTab.Position, true),
+        layout, Icons.Rounded.Tune, "",
+        listOf("exclude", "exempt", "hide", "disable", "ignore", "app", "block", "landscape"),
+        "layout.exclude_landscape"
+    )
+    add(
         "layout.size_position", str(R.string.precision_tuning_title), SearchTarget.Tab(StudioTab.Position, false),
         layout, Icons.Rounded.Tune, "",
         listOf("width", "height", "offset", "corner", "radius", "size", "position", "move", "pill", "portrait")
@@ -267,7 +279,7 @@ private fun SearchIndexBuilder.addNotificationRuleEntries() {
     )
     npToggle(
         "network_access", R.string.toggle_network_access_title, R.string.toggle_network_access_desc,
-        listOf("internet", "online", "vpn location", "network checks", "release")
+        listOf("internet", "online", "vpn location", "network checks", "release", "offline", "lyrics", "weather")
     )
     npToggle(
         "transfer_speed", R.string.toggle_transfer_speed_title, R.string.toggle_transfer_speed_desc,
@@ -304,16 +316,16 @@ private fun SearchIndexBuilder.addNotificationRuleEntries() {
     )
     npToggle(
         "enable_cooldown", R.string.toggle_enable_cooldown_title, R.string.toggle_enable_cooldown_desc,
-        listOf("spam", "cooldown", "noisy", "rate limit", "anti-spam", "duplicate")
+        listOf("spam", "cooldown", "noisy", "rate limit", "anti-spam", "duplicate", "pause", "delay", "rapid")
     )
     add(
         "np.cooldown_section", str(R.string.notification_cooldown_title), np, notifScreen,
         Icons.Rounded.Notifications, str(R.string.notification_cooldown_desc),
-        listOf("cooldown", "threshold", "excluded apps", "spam", "system events", "battery", "wifi", "bluetooth")
+        listOf("cooldown", "threshold", "excluded apps", "spam", "system events", "battery", "wifi", "bluetooth", "pause", "delay")
     )
     add(
         "np.oem_rules", str(R.string.oem_rules_title), np, notifScreen, Icons.Rounded.Notifications, "",
-        listOf("xiaomi", "samsung", "oneplus", "huawei", "autostart", "background", "device", "oem", "battery manager")
+        listOf("xiaomi", "samsung", "oneplus", "huawei", "autostart", "background", "device", "oem", "brand", "battery manager")
     )
 }
 
@@ -457,7 +469,7 @@ private fun SearchIndexBuilder.addTimingEntries() {
     )
     add(
         "timing.merge", str(R.string.timing_merge_label), timing, timingScreen, Icons.Rounded.Timer,
-        str(R.string.timing_merge_hint), listOf("merge", "secondary", "round cutout", "delay"), "timing.merge"
+        str(R.string.timing_merge_hint), listOf("merge", "secondary", "second bubble", "round cutout", "delay"), "timing.merge"
     )
 }
 
@@ -529,7 +541,7 @@ private fun SearchIndexBuilder.addGestureEntries() {
     )
     add(
         "gestures.pill_swipe", str(R.string.pill_swipe_customization_title), gestures, gestureScreen,
-        Icons.Rounded.Gesture, "", listOf("collapsed", "swipe left", "swipe right", "swipe up", "swipe down", "pill")
+        Icons.Rounded.Gesture, "", listOf("collapsed", "small pill", "swipe left", "swipe right", "swipe up", "swipe down", "pill")
     )
     add(
         "gestures.expanded_swipe", str(R.string.expanded_swipe_customization_title), gestures, gestureScreen,
@@ -569,7 +581,7 @@ private fun SearchIndexBuilder.addHistoryEntries() {
     )
     add(
         "history.retention", str(R.string.retention_title), history, historyScreen, Icons.Rounded.History,
-        "", listOf("auto clean", "keep", "days", "delete old", "clear")
+        "", listOf("auto clean", "auto delete", "retention", "keep", "days", "delete old", "clear")
     )
 }
 

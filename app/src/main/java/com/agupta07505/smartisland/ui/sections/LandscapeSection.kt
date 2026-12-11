@@ -171,10 +171,12 @@ fun LandscapeSection(
                 CollapsibleCard(
                     title = stringResource(R.string.land_exempt_apps_title),
                     stateKey = "land_exempt_apps",
+                    modifier = Modifier.searchAnchor("layout.exclude_landscape"),
                     summary = if (exemptCount == 0) stringResource(R.string.land_exempt_none)
                     else stringResource(R.string.land_exempt_count, exemptCount),
                     icon = Icons.Rounded.VisibilityOff,
-                    initiallyExpanded = false
+                    initiallyExpanded = false,
+                    searchKeyPrefix = "layout.exclude_landscape"
                 ) {
                     ExemptAppsCard(settings = settings, repository = repository, landscape = true)
                 }

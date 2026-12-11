@@ -114,7 +114,7 @@ internal fun HistoryMasterCard(
                     Column {
                         SettingsGroupTitle(stringResource(R.string.history_title))
                          Text(
-                             text = if (enabled) "Logging active • On-device private" else "Disabled",
+                             text = if (enabled) "Saving history • Private on device" else "Disabled",
                              style = MaterialTheme.typography.bodySmall,
                              color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                          )
@@ -308,7 +308,7 @@ private fun RetentionRow(
             ) {
                 Icon(
                     Icons.Rounded.FilterList,
-                    contentDescription = "Retention filter",
+                    contentDescription = "Auto-delete period",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )
