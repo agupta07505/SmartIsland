@@ -100,18 +100,18 @@ The app is built with **Material 3**, so settings, switches and dialogs match th
 
 - **Cooldown** for apps that send bursts of alerts, and background sync pings are ignored.
 - **Do Not Disturb** and Android modes are respected.
-- **Per-app rules** for showing, sound or hiding, and an **exempt list** that switches the island off in games or video.
+- **Per-app rules** for showing, sound or hiding, and an **Exclude apps** list that switches the island off in games or video.
 - **Lock screen presets**: everything, messages only, calls only or off.
 - **Privacy dots** for camera, mic, location and screen sharing, like Android's own, and a tap shows which app.
 - A **local, searchable history** of past notifications that never leaves the phone.
 
 ### Staying alive
 
-**Shizuku** can set up the awkward permissions in one tap. There are tips for **Xiaomi, Samsung, OnePlus, Oppo, Huawei, Vivo, Asus and Nubia** so the system does not kill the service, and a baseline profile helps keep animations smooth. Tap the version seven times to unlock **developer mode** with diagnostics and log export.
+**Shizuku** can set up the awkward permissions in one tap. There are tips for **Xiaomi, Samsung, OnePlus, Oppo, Huawei, Vivo, Asus and Nubia** so the system does not kill the service, and a baseline profile helps keep animations smooth. Tap the version seven times to unlock **Developer Options**, including diagnostics, log export and an optional Demo section. Demo is hidden by default.
 
 ### Languages
 
-Smart Island is translated into **Spanish, Japanese, Brazilian Portuguese, and Simplified Chinese** in addition to English.
+Smart Island is available in **English, Spanish, Japanese, Brazilian Portuguese, and Simplified Chinese**. Settings descriptions and info dialogs are localized alongside the labels.
 
 Translations live in `app/src/main/res/values-<locale>/`. If you would like to help translate into another language or polish existing phrases, see [CONTRIBUTING.md](CONTRIBUTING.md). An automated helper script is included at [`scripts/translate_strings.py`](scripts/translate_strings.py) powered by LibreTranslate.
 

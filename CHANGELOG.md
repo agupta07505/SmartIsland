@@ -4,6 +4,20 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [7.9.0] - 2026-12-11
+
+### Highlights (v7.9.0)
+
+- **Clearer Settings UI**: Standardized and simplified user-facing terms, with localized setting descriptions and info dialogs across all five supported languages.
+- **Optional Demo Section**: Demo previews are hidden by default and can be enabled in Developer Options; hiding the section also returns navigation to the main Studio tab.
+- **Demo and Settings Polish**: Improved Demo visibility/search behavior and fixed a localized preset label callback.
+
+### Improved & Fixed
+
+- Updated settings search to follow the simplified labels and only expose Demo entries when the Demo section is enabled.
+- Added clearer, localized explanations for settings and controls throughout the app.
+- Incremented the Android version code for the 7.9.0 release.
+
 ## [7.6.0] - 2026-10-19
 
 ### Highlights (v7.6.0)
