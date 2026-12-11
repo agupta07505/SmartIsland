@@ -44,6 +44,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.SliderSettingItem
 import com.agupta07505.smartisland.ui.components.AppSearchField
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.util.NotificationCooldownManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

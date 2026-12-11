@@ -50,6 +50,7 @@ import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.ui.PermissionCard
 import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.components.StatusBadgePill
 import com.agupta07505.smartisland.ui.components.TonalIconBadge
 import com.agupta07505.smartisland.ui.semanticColors
