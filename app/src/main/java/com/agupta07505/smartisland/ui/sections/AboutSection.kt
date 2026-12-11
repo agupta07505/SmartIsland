@@ -251,6 +251,7 @@ private fun AboutLinksCard(
             ClickableRowItem(
                 label = stringResource(R.string.terms_of_use_title),
                 subtitle = stringResource(R.string.license_title),
+                infoDescription = null,
                 icon = Icons.Rounded.Description,
                 onClick = { openLink(context, "https://github.com/agupta07505/SmartIsland/blob/main/TERMS.md", "Failed to open Terms of Use") }
             )
@@ -259,6 +260,7 @@ private fun AboutLinksCard(
             ClickableRowItem(
                 label = stringResource(R.string.repo_insights_title),
                 subtitle = stringResource(R.string.star_on_github),
+                infoDescription = null,
                 icon = Icons.Rounded.Code,
                 onClick = { openLink(context, "https://github.com/agupta07505/SmartIsland", "Failed to open Open Source link") }
             )

@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.R
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.components.StatusBadgePill
 import com.agupta07505.smartisland.ui.components.TonalIconBadge
 
@@ -80,6 +81,7 @@ fun PermissionCard(
                         dotColor = statusTint
                     )
                 }
+                InfoDescriptionButton(title = title, description = description)
 
                 if (granted) {
                     OutlinedButton(
@@ -111,8 +113,6 @@ fun PermissionCard(
                     }
                 }
             }
-
-            SettingsDescription(description)
         }
     }
 }

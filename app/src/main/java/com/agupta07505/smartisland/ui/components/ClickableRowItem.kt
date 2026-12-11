@@ -37,6 +37,7 @@ fun ClickableRowItem(
     label: String,
     icon: ImageVector,
     subtitle: String? = null,
+    infoDescription: String? = subtitle,
     value: String? = null,
     iconTint: Color = MaterialTheme.colorScheme.primary,
     iconBg: Color = iconTint.copy(alpha = 0.14f),
@@ -71,7 +72,7 @@ fun ClickableRowItem(
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            if (!subtitle.isNullOrBlank()) {
+            if (infoDescription.isNullOrBlank() && !subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
@@ -96,6 +97,9 @@ fun ClickableRowItem(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
+        }
+        if (!infoDescription.isNullOrBlank()) {
+            InfoDescriptionButton(title = label, description = infoDescription)
         }
         Icon(
             imageVector = Icons.Rounded.ChevronRight,

@@ -23,7 +23,6 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.model.IdleWidgets
 import com.agupta07505.smartisland.ui.SettingsCard
-import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.search.searchAnchor
@@ -38,7 +37,10 @@ internal fun IdleUnitsCard(settings: SmartIslandSettings, repository: SmartIslan
     val scope = rememberCoroutineScope()
     SettingsCard(modifier = Modifier.searchAnchor("idle.units")) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            SettingsGroupTitle(text = stringResource(R.string.idle_units_title))
+            SettingsGroupTitle(
+                text = stringResource(R.string.idle_units_title),
+                description = stringResource(R.string.idle_units_note)
+            )
             UnitChoices(
                 title = stringResource(R.string.idle_widgets_unit_title),
                 options = listOf(
@@ -61,7 +63,6 @@ internal fun IdleUnitsCard(settings: SmartIslandSettings, repository: SmartIslan
                 selected = settings.idleWidgetWindUnit,
                 onSelect = { id -> scope.launch { repository.setIdleWidgetWindUnit(id) } }
             )
-            SettingsDescription(text = stringResource(R.string.idle_units_note))
         }
     }
 }

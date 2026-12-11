@@ -241,6 +241,7 @@ internal fun AppSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    infoDescription: String? = subtitle,
     icon: ImageVector? = null,
     iconTint: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true,
@@ -273,13 +274,16 @@ internal fun AppSwitchRow(
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            if (!subtitle.isNullOrBlank()) {
+            if (infoDescription.isNullOrBlank() && !subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+        if (!infoDescription.isNullOrBlank()) {
+            InfoDescriptionButton(title = title, description = infoDescription)
         }
         Switch(
             checked = checked,

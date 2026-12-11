@@ -56,6 +56,7 @@ import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.util.GitHubCommit
 import com.agupta07505.smartisland.util.GitHubContributor
 import com.agupta07505.smartisland.util.GitHubReleaseItem
@@ -92,17 +93,20 @@ internal fun ChangelogsHeader(
                     modifier = Modifier.size(18.dp)
                 )
             }
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.changelogs_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                SettingsDescription(stringResource(R.string.changelogs_desc))
             }
         }
 
+        InfoDescriptionButton(
+            title = stringResource(R.string.changelogs_title),
+            description = stringResource(R.string.changelogs_desc)
+        )
         Icon(
             imageVector = if (isChangelogsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
             contentDescription = if (isChangelogsExpanded) "Collapse" else "Expand",
@@ -354,8 +358,10 @@ internal fun RecentCommitsCard(
                     )
                 }
                 Column {
-                    SettingsGroupTitle(stringResource(R.string.recent_commits_title))
-                    SettingsDescription("Latest activity on main branch")
+                    SettingsGroupTitle(
+                        stringResource(R.string.recent_commits_title),
+                        description = stringResource(R.string.recent_commits_description)
+                    )
                 }
             }
 

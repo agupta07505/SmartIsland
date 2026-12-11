@@ -38,19 +38,30 @@ import com.agupta07505.smartisland.ui.SliderSettingItem
 import com.agupta07505.smartisland.ui.glass.Card
 import com.agupta07505.smartisland.ui.search.searchAnchor
 import kotlinx.coroutines.launch
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** "7.5 s" or "1 min 30 s" style text for a value in milliseconds. */
-internal fun formatSeconds(ms: Float): String {
+internal fun formatSeconds(
+    ms: Float,
+    secondsFormat: String = "%1\$s s",
+    minutesFormat: String = "%1\$d min",
+    minutesSecondsFormat: String = "%1\$d min %2\$s s"
+): String {
     val tenths = (ms / 100f).roundToInt()
     val whole = tenths / 10
     val frac = tenths % 10
     if (frac == 0 && whole >= 60) {
         val mins = whole / 60
         val rem = whole % 60
-        return if (rem == 0) "$mins min" else "$mins min $rem s"
+        return if (rem == 0) {
+            String.format(Locale.getDefault(), minutesFormat, mins)
+        } else {
+            String.format(Locale.getDefault(), minutesSecondsFormat, mins, rem.toString())
+        }
     }
-    return if (frac == 0) "$whole s" else "$whole.$frac s"
+    val seconds = if (frac == 0) whole.toString() else String.format(Locale.getDefault(), "%.1f", tenths / 10f)
+    return String.format(Locale.getDefault(), secondsFormat, seconds)
 }
 
 /** "1.25x" style text for a pulse speed in percent (100 is "1x"). */
@@ -65,9 +76,13 @@ internal fun formatSpeed(percent: Float): String {
     }
 }
 
-internal fun formatMinutes(minutes: Float): String {
+internal fun formatMinutes(
+    minutes: Float,
+    neverLabel: String = "Never",
+    minutesFormat: String = "%1\$d min"
+): String {
     val m = minutes.roundToInt()
-    return if (m <= 0) "Never" else "$m min"
+    return if (m <= 0) neverLabel else String.format(Locale.getDefault(), minutesFormat, m)
 }
 
 internal fun snapToStep(value: Float, step: Float, min: Float, max: Float): Float =
@@ -83,6 +98,8 @@ fun TimingSection(
     val context = LocalContext.current
     val savedText = stringResource(R.string.timing_saved)
     val resetText = stringResource(R.string.timing_reset_done)
+    val neverText = stringResource(R.string.timing_never)
+    val minutesFormat = stringResource(R.string.timing_minutes_format)
     val showSaved = { context.showToast(savedText) }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -193,7 +210,7 @@ fun TimingSection(
                     min = 0,
                     max = SmartIslandSettings.MAX_TRANSFER_EXPIRY_MINUTES,
                     step = 5,
-                    valueText = ::formatMinutes,
+                    valueText = { formatMinutes(it, neverText, minutesFormat) },
                     onCommit = { scope.launch { repository.setTransferExpiryMinutes(it) }; showSaved() }
                 )
             }
@@ -221,8 +238,14 @@ private fun TimingSlider(
     max: Int,
     step: Int,
     onCommit: (Int) -> Unit,
-    valueText: (Float) -> String = ::formatSeconds
+    valueText: ((Float) -> String)? = null
 ) {
+    val secondsFormat = stringResource(R.string.timing_seconds_format)
+    val minutesFormat = stringResource(R.string.timing_minutes_format)
+    val minutesSecondsFormat = stringResource(R.string.timing_minutes_seconds_format)
+    val displayValueText = valueText ?: {
+        formatSeconds(it, secondsFormat, minutesFormat, minutesSecondsFormat)
+    }
     // Local draft so dragging is smooth and only the final value is written
     var draft by remember(stored) { mutableFloatStateOf(stored.toFloat()) }
     Column(modifier = Modifier.searchAnchor(searchKey)) {
@@ -231,15 +254,10 @@ private fun TimingSlider(
             value = draft,
             range = min.toFloat()..max.toFloat(),
             step = step.toFloat(),
-            valueText = valueText,
+            valueText = displayValueText,
             onValueChange = { draft = snapToStep(it, step.toFloat(), min.toFloat(), max.toFloat()) },
-            onValueChangeFinished = { onCommit(draft.roundToInt()) }
-        )
-        Text(
-            text = hint,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Normal,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            onValueChangeFinished = { onCommit(draft.roundToInt()) },
+            infoDescription = hint
         )
     }
 }
@@ -261,6 +279,9 @@ private fun TimingControl(
     onNeverChange: (Boolean) -> Unit
 ) {
     val neverText = stringResource(R.string.timing_never)
+    val secondsFormat = stringResource(R.string.timing_seconds_format)
+    val minutesFormat = stringResource(R.string.timing_minutes_format)
+    val minutesSecondsFormat = stringResource(R.string.timing_minutes_seconds_format)
     var draft by remember(storedMs) { mutableFloatStateOf(storedMs.toFloat()) }
     Column(modifier = Modifier.searchAnchor(searchKey)) {
         SliderSettingItem(
@@ -268,19 +289,35 @@ private fun TimingControl(
             value = draft,
             range = minMs.toFloat()..maxMs.toFloat(),
             step = stepMs.toFloat(),
-            valueText = { ms -> if (never) neverText else formatSeconds(ms) },
+            valueText = { ms ->
+                if (never) {
+                    neverText
+                } else {
+                    formatSeconds(
+                        ms,
+                        secondsFormat,
+                        minutesFormat,
+                        minutesSecondsFormat
+                    )
+                }
+            },
             onValueChange = { draft = snapToStep(it, stepMs.toFloat(), minMs.toFloat(), maxMs.toFloat()) },
             onValueChangeFinished = { onCommitMs(draft.roundToInt()) },
             enabled = !never,
-            buttonSize = 36.dp
+            buttonSize = 36.dp,
+            infoDescription = hint
         )
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             presetsMs.forEach { preset ->
-                val sec = preset / 1000
-                val labelText = if (sec >= 60 && sec % 60 == 0) "${sec / 60} min" else "$sec s"
+                val labelText = formatSeconds(
+                    preset.toFloat(),
+                    secondsFormat,
+                    minutesFormat,
+                    minutesSecondsFormat
+                )
                 FilterChip(
                     selected = !never && storedMs == preset,
                     onClick = { onCommitMs(preset) },
@@ -302,12 +339,5 @@ private fun TimingControl(
                 )
             )
         }
-        Text(
-            text = hint,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Normal,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp)
-        )
     }
 }

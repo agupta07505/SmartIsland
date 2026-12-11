@@ -60,8 +60,10 @@ internal fun CooldownCard(
     cooldownFilteredApps: List<LaunchableApp>
 ) {
     SettingsGroupCard(spacing = 12.dp) {
-        SettingsGroupTitle(stringResource(R.string.notification_cooldown_title))
-        SettingsDescription(stringResource(R.string.notification_cooldown_desc))
+        SettingsGroupTitle(
+            stringResource(R.string.notification_cooldown_title),
+            description = stringResource(R.string.notification_cooldown_desc)
+        )
 
         SettingsDivider(0.3f)
 
@@ -91,8 +93,8 @@ internal fun CooldownCard(
                     value = settings.notificationCooldownDurationMinutes,
                     range = 1..30,
                     presets = listOf(1, 2, 3, 5, 10, 15),
-                    suffix = " min",
-                    presetLabel = { "${it}m" },
+                    suffix = stringResource(R.string.cooldown_minutes_suffix),
+                    presetLabel = { stringResource(R.string.utility_timer_minutes_short, it) },
                     onChange = { scope.launch { repository.setNotificationCooldownDurationMinutes(it) } }
                 )
 
@@ -104,7 +106,7 @@ internal fun CooldownCard(
                     value = settings.notificationCooldownThreshold,
                     range = 2..10,
                     presets = listOf(2, 3, 4, 5, 8, 10),
-                    suffix = " alerts",
+                    suffix = stringResource(R.string.cooldown_notifications_suffix),
                     presetLabel = Int::toString,
                     onChange = { scope.launch { repository.setNotificationCooldownThreshold(it) } }
                 )
@@ -137,7 +139,7 @@ private fun CooldownSlider(
     range: IntRange,
     presets: List<Int>,
     suffix: String,
-    presetLabel: (Int) -> String,
+    presetLabel: @Composable (Int) -> String,
     onChange: (Int) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -183,13 +185,20 @@ private fun CooldownSystemEventsBlock(
 ) {
     // System events (battery, Wi-Fi, VPN, Bluetooth, flashlight)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.cooldown_system_events_title),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        SettingsDescription(stringResource(R.string.cooldown_system_events_desc))
+        val title = stringResource(R.string.cooldown_system_events_title)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            InfoDescriptionButton(
+                title = title,
+                description = stringResource(R.string.cooldown_system_events_desc)
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -281,13 +290,20 @@ private fun CooldownExcludedAppsBlock(
     cooldownFilteredApps: List<LaunchableApp>
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.cooldown_excluded_apps_title),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        SettingsDescription(stringResource(R.string.cooldown_excluded_apps_desc))
+        val title = stringResource(R.string.cooldown_excluded_apps_title)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            InfoDescriptionButton(
+                title = title,
+                description = stringResource(R.string.cooldown_excluded_apps_desc)
+            )
+        }
 
         AppSearchField(
             query = cooldownAppQuery,

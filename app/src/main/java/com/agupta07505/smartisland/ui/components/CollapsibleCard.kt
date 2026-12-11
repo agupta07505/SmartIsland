@@ -58,6 +58,7 @@ fun CollapsibleCard(
     stateKey: String,
     modifier: Modifier = Modifier,
     summary: String? = null,
+    infoDescription: String? = null,
     icon: ImageVector? = null,
     initiallyExpanded: Boolean = false,
     framed: Boolean = true,
@@ -123,6 +124,9 @@ fun CollapsibleCard(
                 }
                 if (trailing != null) {
                     trailing()
+                }
+                if (!infoDescription.isNullOrBlank()) {
+                    InfoDescriptionButton(title = title, description = infoDescription)
                 }
                 Box(
                     modifier = Modifier

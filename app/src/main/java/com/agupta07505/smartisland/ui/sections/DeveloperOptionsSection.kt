@@ -460,10 +460,11 @@ private fun SystemSnapshotCard(settings: SmartIslandSettings) {
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
-                SettingsGroupTitle(stringResource(R.string.dev_system_snapshot_title))
+                SettingsGroupTitle(
+                    stringResource(R.string.dev_system_snapshot_title),
+                    description = stringResource(R.string.dev_system_snapshot_desc)
+                )
             }
-
-            SettingsDescription(stringResource(R.string.dev_system_snapshot_desc))
 
             SettingsDivider()
 

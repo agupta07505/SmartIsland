@@ -51,6 +51,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.bounceClick
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.glass.Card
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.ui.search.searchAnchor
@@ -207,6 +208,7 @@ internal fun ToggleRowItem(
     searchKey: String? = null,
     title: String,
     subtitle: String,
+    infoDescription: String? = subtitle,
     icon: ImageVector,
     checked: Boolean,
     iconColor: Color = MaterialTheme.colorScheme.primary,
@@ -251,19 +253,25 @@ internal fun ToggleRowItem(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 14.sp
-                )
+                if (infoDescription.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 14.sp
+                    )
+                }
             }
         }
-        Spacer(Modifier.width(10.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!infoDescription.isNullOrBlank()) {
+                InfoDescriptionButton(title = title, description = infoDescription)
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange
+            )
+        }
     }
 }
 

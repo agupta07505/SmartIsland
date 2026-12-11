@@ -108,8 +108,10 @@ private fun PillSwipeHeader(settings: SmartIslandSettings, onEnabledChange: (Boo
                 )
             }
             Column(modifier = Modifier.padding(end = 8.dp)) {
-                SettingsGroupTitle(stringResource(R.string.enable_pill_swipe_gestures_title))
-                SettingsDescription(stringResource(R.string.enable_pill_swipe_gestures_desc))
+                SettingsGroupTitle(
+                    stringResource(R.string.enable_pill_swipe_gestures_title),
+                    description = stringResource(R.string.enable_pill_swipe_gestures_desc)
+                )
             }
         }
         Switch(
@@ -297,8 +299,10 @@ private fun ExpandedSwipeHeader(settings: SmartIslandSettings, onEnabledChange: 
                 )
             }
             Column(modifier = Modifier.padding(end = 8.dp)) {
-                SettingsGroupTitle(stringResource(R.string.enable_swipe_gestures_title))
-                SettingsDescription(stringResource(R.string.enable_swipe_gestures_desc))
+                SettingsGroupTitle(
+                    stringResource(R.string.enable_swipe_gestures_title),
+                    description = stringResource(R.string.enable_swipe_gestures_desc)
+                )
             }
         }
         Switch(

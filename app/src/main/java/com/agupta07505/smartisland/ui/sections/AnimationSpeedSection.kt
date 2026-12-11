@@ -21,7 +21,6 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.model.MergeStyle
 import com.agupta07505.smartisland.ui.SettingsCard
-import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.search.searchAnchor
@@ -58,9 +57,9 @@ fun AnimationSpeedSection(
                 SettingsGroupTitle(
                     text = stringResource(
                         if (landscape) R.string.anim_speed_title_landscape else R.string.anim_speed_title_portrait
-                    )
+                    ),
+                    description = stringResource(R.string.anim_speed_desc)
                 )
-                SettingsDescription(text = stringResource(R.string.anim_speed_desc))
             }
 
             SegmentedOptionBar(
@@ -106,9 +105,9 @@ fun MergeStyleSection(
                 SettingsGroupTitle(
                     text = stringResource(
                         if (landscape) R.string.merge_style_title_landscape else R.string.merge_style_title_portrait
-                    )
+                    ),
+                    description = stringResource(R.string.merge_style_desc)
                 )
-                SettingsDescription(text = stringResource(R.string.merge_style_desc))
             }
 
             SegmentedOptionBar(

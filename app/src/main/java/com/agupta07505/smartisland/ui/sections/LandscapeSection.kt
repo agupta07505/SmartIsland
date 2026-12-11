@@ -218,7 +218,10 @@ private fun LayoutStyleCard(
     scope: CoroutineScope
 ) {
     LandscapeCard {
-        SettingsGroupTitle(stringResource(R.string.landscape_layout_style_title))
+        SettingsGroupTitle(
+            stringResource(R.string.landscape_layout_style_title),
+            description = stringResource(R.string.landscape_layout_style_desc)
+        )
         SegmentedOptionBar(
             options = listOf(
                 LandscapeLayoutStyle.CLASSIC to stringResource(R.string.landscape_layout_style_classic),
@@ -227,7 +230,6 @@ private fun LayoutStyleCard(
             selected = settings.landscapeLayoutStyle,
             onSelect = { scope.launch { repository.setLandscapeLayoutStyle(it) } }
         )
-        SettingsDescription(stringResource(R.string.landscape_layout_style_desc))
     }
 }
 
@@ -257,13 +259,12 @@ private fun EdgeFallbackCard(
         title = stringResource(R.string.land_idle_fallback_title),
         stateKey = "land_fallback_bar",
         summary = stringResource(R.string.land_idle_summary, circleSize.toInt(), circleInset.toInt()),
+        infoDescription = stringResource(R.string.land_idle_fallback_desc),
         icon = Icons.Rounded.Tune,
         searchKeyPrefix = "layout.edge_inset",
         initiallyExpanded = false
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SettingsDescription(stringResource(R.string.land_idle_fallback_desc))
-
             EdgeInsetSliderBlock(
                 circleInsetState = circleInsetState,
                 repository = repository,
@@ -276,6 +277,7 @@ private fun EdgeFallbackCard(
             CollapsibleCard(
                 title = stringResource(R.string.land_idle_cutout_title),
                 stateKey = "land_fallback_idle_circle",
+                infoDescription = stringResource(R.string.land_idle_cutout_desc),
                 initiallyExpanded = false,
                 framed = false
             ) {
@@ -341,9 +343,9 @@ private fun EdgeInsetSliderBlock(
             value = circleInset,
             range = SmartIslandSettings.MIN_CIRCLE_EDGE_INSET..SmartIslandSettings.MAX_CIRCLE_EDGE_INSET,
             onValueChange = { circleInset = it },
-            onValueChangeFinished = { scope.launch { repository.setLandscapeCircleEdgeInset(circleInset) } }
+            onValueChangeFinished = { scope.launch { repository.setLandscapeCircleEdgeInset(circleInset) } },
+            infoDescription = stringResource(R.string.landscape_edge_inset_desc)
         )
-        SettingsDescription(stringResource(R.string.landscape_edge_inset_desc))
     }
 }
 
@@ -365,6 +367,7 @@ private fun IdleCutoutCard(
         title = stringResource(R.string.land_idle_cutout_title),
         stateKey = "land_idle",
         summary = stringResource(R.string.land_idle_summary, circleSize.toInt(), circleInset.toInt()),
+        infoDescription = stringResource(R.string.land_idle_cutout_desc),
         icon = Icons.Rounded.CenterFocusStrong,
         searchKeyPrefix = "layout.edge_inset",
         initiallyExpanded = false
@@ -407,8 +410,6 @@ private fun IdleCutoutBody(
     var circleXAdjust by circleXAdjustState
     var circleYAdjust by circleYAdjustState
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SettingsDescription(stringResource(R.string.land_idle_cutout_desc))
-
         GroupLabel(stringResource(R.string.land_size_look_title))
         SliderSettingItem(
             label = stringResource(R.string.land_size_label),
@@ -520,7 +521,15 @@ private fun ContentPillBody(
     var pillOpacity by pillOpacityState
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        GroupLabel(stringResource(R.string.land_position_label))
+        val positionTitle = stringResource(R.string.land_position_label)
+        if (edgeLayout) {
+            GroupLabel(positionTitle)
+        } else {
+            SettingsGroupTitle(
+                text = positionTitle,
+                description = stringResource(R.string.land_position_note)
+            )
+        }
         ChoiceRow(
             options = listOf(
                 SmartIslandSettings.LANDSCAPE_POSITION_LEFT to stringResource(R.string.cutout_style_left),
@@ -533,9 +542,6 @@ private fun ContentPillBody(
             } ?: SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE,
             onSelect = { scope.launch { repository.setLandscapePillPosition(it) } }
         )
-        if (!edgeLayout) {
-            SettingsDescription(stringResource(R.string.land_position_note))
-        }
 
         GroupDivider()
         GroupLabel(stringResource(R.string.land_size_label))

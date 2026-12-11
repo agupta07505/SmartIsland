@@ -62,6 +62,7 @@ import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SliderSettingItem
 import com.agupta07505.smartisland.ui.bounceClick
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.ui.search.searchAnchor
@@ -127,16 +128,25 @@ internal fun RedetectCutoutRow(
     onRedetect: () -> Unit
 ) {
     val isPortraitNow = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-    FilledTonalButton(
-        onClick = onRedetect,
-        enabled = isPortraitNow,
-        modifier = Modifier.fillMaxWidth()
+    val title = stringResource(R.string.redetect_cutout)
+    val description = stringResource(
+        if (isPortraitNow) R.string.redetect_cutout_desc else R.string.redetect_cutout_rotate
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(imageVector = Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(text = stringResource(R.string.redetect_cutout))
+        FilledTonalButton(
+            onClick = onRedetect,
+            enabled = isPortraitNow,
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(imageVector = Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(text = title)
+        }
+        InfoDescriptionButton(title = title, description = description)
     }
-    SettingsDescription(stringResource(if (isPortraitNow) R.string.redetect_cutout_desc else R.string.redetect_cutout_rotate))
 }
 
 private const val STYLES_PER_ROW = 3

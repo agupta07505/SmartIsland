@@ -74,6 +74,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.ui.pickers.AppPickerDialog
@@ -234,10 +235,13 @@ private fun ShortcutsToggleCard(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        SettingsDescription(stringResource(R.string.toggle_enable_shortcuts_desc))
                     }
                 }
                 Spacer(Modifier.width(12.dp))
+                InfoDescriptionButton(
+                    title = stringResource(R.string.toggle_enable_shortcuts_title),
+                    description = stringResource(R.string.toggle_enable_shortcuts_desc)
+                )
                 Switch(
                     checked = settings.enableAppShortcuts,
                     onCheckedChange = { enabled ->
@@ -248,8 +252,6 @@ private fun ShortcutsToggleCard(
 
             if (settings.enableAppShortcuts) {
                 SettingsDivider(0.3f)
-
-                SettingsDescription(stringResource(R.string.shortcuts_desc))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -331,8 +333,10 @@ private fun PinnedAppsHeader(count: Int) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            SettingsGroupTitle(stringResource(R.string.pinned_apps_title))
-            SettingsDescription("Up to 8 slots on your island pill. Drag one app onto another in the island to make a folder of up to 4.")
+            SettingsGroupTitle(
+                stringResource(R.string.pinned_apps_title),
+                description = stringResource(R.string.pinned_apps_description)
+            )
         }
         Spacer(Modifier.width(8.dp))
         Surface(
@@ -381,12 +385,12 @@ private fun NoPinnedAppsPrompt(onClick: () -> Unit) {
                 )
             }
             Text(
-                text = "No Apps Pinned Yet",
+                text = stringResource(R.string.pinned_apps_empty_title),
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            SettingsDescription("Tap here to select apps to pin to your island launcher.")
+            SettingsDescription(stringResource(R.string.pinned_apps_empty_desc))
         }
     }
 }

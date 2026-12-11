@@ -50,6 +50,7 @@ import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.components.AppSwitchRow
 import com.agupta07505.smartisland.ui.components.CollapsibleCard
 import com.agupta07505.smartisland.ui.components.TonalIconBadge
@@ -166,8 +167,8 @@ private fun PulseScenarioCard(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        SettingsDescription(scenario.hint)
                     }
+                    InfoDescriptionButton(title = scenario.title, description = scenario.hint)
                     FilledTonalButton(
                         onClick = { notificationRepository?.let { PulseDemo.play(context, it, scenario) } },
                         enabled = enabled && notificationRepository != null

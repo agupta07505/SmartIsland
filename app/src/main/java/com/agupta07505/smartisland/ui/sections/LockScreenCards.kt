@@ -55,6 +55,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.model.IslandEvent
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.ui.search.searchAnchor
 import kotlinx.coroutines.CoroutineScope
@@ -70,8 +71,10 @@ internal fun LockScreenCard(
     scope: CoroutineScope
 ) {
     SettingsGroupCard(spacing = 12.dp) {
-        SettingsGroupTitle(stringResource(R.string.lock_screen_title))
-        SettingsDescription(stringResource(R.string.lock_screen_desc))
+        SettingsGroupTitle(
+            stringResource(R.string.lock_screen_title),
+            description = stringResource(R.string.lock_screen_desc)
+        )
 
         SettingsDivider(0.3f)
 
@@ -169,12 +172,20 @@ private fun LockScreenPresetBlock(
         modifier = Modifier.fillMaxWidth().searchAnchor("np.lock_screen_preset"),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = stringResource(R.string.lock_screen_preset_title),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        val title = stringResource(R.string.lock_screen_preset_title)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            InfoDescriptionButton(
+                title = title,
+                description = stringResource(R.string.lock_screen_preset_desc)
+            )
+        }
         val currentPreset: LockScreenPreset? = LockScreenPreset.from(settings)
         val presetOptions: List<Pair<LockScreenPreset?, String>> = listOf(
             LockScreenPreset.ShowAll to stringResource(R.string.lock_screen_preset_show_all),
@@ -188,7 +199,6 @@ private fun LockScreenPresetBlock(
             maxLines = 2,
             onSelect = { preset -> preset?.let { scope.launch { repository.applyLockScreenPreset(it) } } }
         )
-        SettingsDescription(stringResource(R.string.lock_screen_preset_desc))
     }
 }
 
@@ -228,8 +238,10 @@ internal fun DisplayRulesCard(
     scope: CoroutineScope
 ) {
     SettingsGroupCard(spacing = 12.dp) {
-        SettingsGroupTitle(stringResource(R.string.display_rules_title))
-        SettingsDescription(stringResource(R.string.display_rules_desc))
+        SettingsGroupTitle(
+            stringResource(R.string.display_rules_title),
+            description = stringResource(R.string.display_rules_desc)
+        )
 
         SettingsDivider(0.3f)
 
@@ -365,8 +377,11 @@ private fun ForegroundEventList(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                SettingsDescription(stringResource(R.string.toggle_live_events_foreground_desc))
             }
+            InfoDescriptionButton(
+                title = stringResource(R.string.toggle_live_events_foreground_title),
+                description = stringResource(R.string.toggle_live_events_foreground_desc)
+            )
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
@@ -444,8 +459,11 @@ private fun LockScreenEventList(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                SettingsDescription(stringResource(R.string.lock_screen_per_event_desc))
             }
+            InfoDescriptionButton(
+                title = stringResource(R.string.lock_screen_per_event_title),
+                description = stringResource(R.string.lock_screen_per_event_desc)
+            )
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)

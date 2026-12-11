@@ -58,6 +58,7 @@ import com.agupta07505.smartisland.model.IdleWidgetOff
 import com.agupta07505.smartisland.model.IdleWidgets
 import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.ui.search.searchAnchor
 import com.agupta07505.smartisland.util.DndModeReader
@@ -274,8 +275,11 @@ private fun IdleSelectHeader(selected: List<IdleWidgetKind>) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            SettingsDescription(stringResource(R.string.idle_select_desc))
         }
+        InfoDescriptionButton(
+            title = stringResource(R.string.idle_select_title),
+            description = stringResource(R.string.idle_select_desc)
+        )
         CountBadge("${selected.size} / ${IdleWidgetKind.values().size}")
     }
 }
@@ -437,6 +441,7 @@ private fun SwitchRow(
     subtitle: String,
     checked: Boolean,
     modifier: Modifier = Modifier,
+    infoDescription: String? = subtitle,
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
@@ -450,9 +455,14 @@ private fun SwitchRow(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            SettingsDescription(subtitle)
+            if (infoDescription.isNullOrBlank()) SettingsDescription(subtitle)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!infoDescription.isNullOrBlank()) {
+                InfoDescriptionButton(title = title, description = infoDescription)
+            }
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
+        }
     }
 }
 
@@ -478,8 +488,10 @@ private fun TimerSlider(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
+            InfoDescriptionButton(title = title, description = hint)
             Text(
                 text = label(value),
                 style = MaterialTheme.typography.labelLarge,
@@ -494,6 +506,5 @@ private fun TimerSlider(
             valueRange = range,
             steps = steps
         )
-        SettingsDescription(hint)
     }
 }

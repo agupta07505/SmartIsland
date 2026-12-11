@@ -56,6 +56,7 @@ import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.components.AppSwitchRow
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.components.MultiSelectChipGrid
 import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.util.IdleWeather
@@ -90,12 +91,19 @@ internal fun WeatherSettingsCard(
 
     SettingsCard(modifier = modifier) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            SettingsGroupTitle(text = stringResource(R.string.weather_cfg_title))
-            Note(stringResource(R.string.weather_cfg_intro))
+            SettingsGroupTitle(
+                text = stringResource(R.string.weather_cfg_title),
+                description = stringResource(R.string.weather_cfg_intro)
+            )
             if (!settings.allowNetworkChecks) Note(stringResource(R.string.idle_widgets_weather_needs_network))
 
             Choices(
                 title = stringResource(R.string.weather_cfg_source_title),
+                infoDescription = when (prefs.source) {
+                    WeatherConfig.SOURCE_LAST_KNOWN -> stringResource(R.string.weather_cfg_source_last_desc)
+                    WeatherConfig.SOURCE_AUTO -> stringResource(R.string.weather_cfg_source_auto_desc)
+                    else -> null
+                },
                 options = listOf(
                     WeatherConfig.SOURCE_AUTO to stringResource(R.string.weather_cfg_source_auto),
                     WeatherConfig.SOURCE_MANUAL to stringResource(R.string.weather_cfg_source_manual),
@@ -107,7 +115,6 @@ internal fun WeatherSettingsCard(
             when (prefs.source) {
                 WeatherConfig.SOURCE_MANUAL -> ManualCity(prefs.manualCity, repository)
                 WeatherConfig.SOURCE_LAST_KNOWN -> {
-                    Note(stringResource(R.string.weather_cfg_source_last_desc))
                     if (!locationGranted) {
                         Note(stringResource(R.string.weather_cfg_last_needs_permission))
                         PermissionButton { permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
@@ -116,13 +123,13 @@ internal fun WeatherSettingsCard(
                     }
                 }
                 else -> {
-                    Note(stringResource(R.string.weather_cfg_source_auto_desc))
                     if (!locationGranted) PermissionButton { permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
                 }
             }
 
             Choices(
                 title = stringResource(R.string.weather_cfg_pill_title),
+                infoDescription = stringResource(R.string.weather_cfg_pill_desc),
                 options = listOf(
                     WeatherPill.TEMP_ICON to stringResource(R.string.weather_cfg_pill_temp_icon),
                     WeatherPill.TEMP_ONLY to stringResource(R.string.weather_cfg_pill_temp_only),
@@ -132,10 +139,10 @@ internal fun WeatherSettingsCard(
                 selected = WeatherPill.normalize(settings.weatherPillMode),
                 onSelect = { scope.launch { repository.setWeatherPillMode(it) } }
             )
-            Note(stringResource(R.string.weather_cfg_pill_desc))
 
             MultiChoices(
                 title = stringResource(R.string.weather_cfg_readouts_title),
+                infoDescription = stringResource(R.string.weather_cfg_readouts_desc),
                 options = listOf(
                     WeatherReadouts.HIGH_LOW to stringResource(R.string.weather_cfg_readout_high_low),
                     WeatherReadouts.RAIN to stringResource(R.string.weather_cfg_readout_rain),
@@ -148,7 +155,6 @@ internal fun WeatherSettingsCard(
                 selected = WeatherReadouts.parse(settings.weatherIslandReadouts).toSet(),
                 onToggle = { scope.launch { repository.setWeatherIslandReadouts(WeatherReadouts.toggle(settings.weatherIslandReadouts, it)) } }
             )
-            Note(stringResource(R.string.weather_cfg_readouts_desc))
             if (prefs.provider == WeatherConfig.PROVIDER_CUSTOM
                 && WeatherReadouts.AQI in WeatherReadouts.parse(settings.weatherIslandReadouts)) {
                 Note(stringResource(R.string.weather_cfg_readout_aqi_custom))
@@ -157,6 +163,7 @@ internal fun WeatherSettingsCard(
             SwitchRow(
                 title = stringResource(R.string.weather_cfg_icon_animated),
                 checked = settings.weatherIconAnimated,
+                infoDescription = stringResource(R.string.weather_cfg_icon_desc),
                 onCheckedChange = { scope.launch { repository.setWeatherIconAnimated(it) } }
             )
             if (settings.weatherIconAnimated) {
@@ -166,26 +173,32 @@ internal fun WeatherSettingsCard(
                     onCheckedChange = { scope.launch { repository.setWeatherIconPauseOnSaver(it) } }
                 )
             }
-            Note(stringResource(R.string.weather_cfg_icon_desc))
-
             SmartDisplayRules(settings, repository)
 
             Choices(
                 title = stringResource(R.string.weather_cfg_refresh_title),
+                infoDescription = stringResource(
+                    if (prefs.refreshMinutes == WeatherConfig.REFRESH_MANUAL) {
+                        R.string.weather_cfg_refresh_manual_desc
+                    } else {
+                        R.string.weather_cfg_refresh_desc
+                    }
+                ),
                 options = WeatherConfig.REFRESH_CHOICES.map { it to refreshLabel(it) },
                 selected = prefs.refreshMinutes,
                 onSelect = { scope.launch { repository.setWeatherRefreshMinutes(it) } }
-            )
-            Note(
-                stringResource(
-                    if (prefs.refreshMinutes == WeatherConfig.REFRESH_MANUAL) R.string.weather_cfg_refresh_manual_desc
-                    else R.string.weather_cfg_refresh_desc
-                )
             )
             RefreshNow(enabled = settings.allowNetworkChecks, prefs = prefs)
 
             Choices(
                 title = stringResource(R.string.weather_cfg_provider_title),
+                infoDescription = stringResource(
+                    if (prefs.provider == WeatherConfig.PROVIDER_CUSTOM) {
+                        R.string.weather_cfg_custom_desc
+                    } else {
+                        R.string.weather_cfg_provider_open_meteo_desc
+                    }
+                ),
                 options = listOf(
                     WeatherConfig.PROVIDER_OPEN_METEO to stringResource(R.string.weather_cfg_provider_open_meteo),
                     WeatherConfig.PROVIDER_CUSTOM to stringResource(R.string.weather_cfg_provider_custom)
@@ -195,8 +208,6 @@ internal fun WeatherSettingsCard(
             )
             if (prefs.provider == WeatherConfig.PROVIDER_CUSTOM) {
                 CustomProvider(savedUrl = prefs.customUrl, savedKey = prefs.customKey, repository = repository)
-            } else {
-                Note(stringResource(R.string.weather_cfg_provider_open_meteo_desc))
             }
         }
     }
@@ -211,6 +222,7 @@ private fun SmartDisplayRules(settings: SmartIslandSettings, repository: SmartIs
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Choices(
             title = stringResource(R.string.weather_cfg_rule_title),
+            infoDescription = stringResource(R.string.weather_cfg_rules_desc),
             options = listOf(
                 WeatherRules.MODE_ALWAYS to stringResource(R.string.weather_cfg_rule_always),
                 WeatherRules.MODE_NOTABLE to stringResource(R.string.weather_cfg_rule_notable)
@@ -221,6 +233,7 @@ private fun SmartDisplayRules(settings: SmartIslandSettings, repository: SmartIs
         if (rules.mode == WeatherRules.MODE_NOTABLE) {
             MultiChoices(
                 title = stringResource(R.string.weather_cfg_trigger_title),
+                infoDescription = stringResource(R.string.weather_cfg_trigger_desc),
                 options = listOf(
                     WeatherRules.TRIGGER_RAIN to stringResource(R.string.weather_cfg_trigger_rain),
                     WeatherRules.TRIGGER_HOT to stringResource(R.string.weather_cfg_trigger_hot),
@@ -248,7 +261,6 @@ private fun SmartDisplayRules(settings: SmartIslandSettings, repository: SmartIs
                     onChange = { scope.launch { repository.setWeatherColdC(rules.coldC + it) } }
                 )
             }
-            Note(stringResource(R.string.weather_cfg_trigger_desc))
         }
         SwitchRow(
             title = stringResource(R.string.weather_cfg_night_title),
@@ -271,7 +283,6 @@ private fun SmartDisplayRules(settings: SmartIslandSettings, repository: SmartIs
                     24)) } }
             )
         }
-        if (rules.active) Note(stringResource(R.string.weather_cfg_rules_desc))
     }
 }
 
@@ -444,7 +455,6 @@ private fun CustomProvider(savedUrl: String, savedKey: String, repository: Smart
                 }
             }
         ) { Text(stringResource(R.string.weather_cfg_custom_save)) }
-        Note(stringResource(R.string.weather_cfg_custom_desc))
     }
 }
 
@@ -454,11 +464,18 @@ private fun Note(text: String) {
 }
 
 @Composable
-private fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun SwitchRow(
+    title: String,
+    checked: Boolean,
+    infoDescription: String? = null,
+    onCheckedChange: (Boolean) -> Unit
+) {
     AppSwitchRow(
         title = title,
         checked = checked,
         onCheckedChange = onCheckedChange,
+        subtitle = infoDescription,
+        infoDescription = infoDescription,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 2.dp)
     )
 }
@@ -468,15 +485,11 @@ private fun MultiChoices(
     title: String,
     options: List<Pair<String, String>>,
     selected: Set<String>,
-    onToggle: (String) -> Unit
+    onToggle: (String) -> Unit,
+    infoDescription: String? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        ChoiceTitle(title, infoDescription)
         MultiSelectChipGrid(
             options = options,
             selected = selected,
@@ -487,19 +500,39 @@ private fun MultiChoices(
 }
 
 @Composable
-private fun <T> Choices(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+private fun <T> Choices(
+    title: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    infoDescription: String? = null
+) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        ChoiceTitle(title, infoDescription)
         SegmentedOptionBar(
             options = options,
             selected = selected,
             onSelect = onSelect,
             maxLines = 2
         )
+    }
+}
+
+@Composable
+private fun ChoiceTitle(title: String, infoDescription: String?) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        if (!infoDescription.isNullOrBlank()) {
+            InfoDescriptionButton(title = title, description = infoDescription)
+        }
     }
 }

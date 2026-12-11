@@ -41,6 +41,7 @@ import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.SliderSettingItem
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.util.CameraCutoutDetector
@@ -253,12 +254,17 @@ private fun ContentPillWidthRows(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            SettingsDescription(stringResource(R.string.content_pill_same_desc))
         }
-        Switch(
-            checked = settings.contentPillSameAsIdle,
-            onCheckedChange = { scope.launch { repository.setContentPillSameAsIdle(false, it) } }
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            InfoDescriptionButton(
+                title = stringResource(R.string.content_pill_same_title),
+                description = stringResource(R.string.content_pill_same_desc)
+            )
+            Switch(
+                checked = settings.contentPillSameAsIdle,
+                onCheckedChange = { scope.launch { repository.setContentPillSameAsIdle(false, it) } }
+            )
+        }
     }
     if (!settings.contentPillSameAsIdle) {
         SliderSettingItem(

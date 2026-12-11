@@ -57,8 +57,10 @@ internal fun CalendarSettingsCard(
     val semantic = MaterialTheme.semanticColors
     SettingsCard(modifier = modifier) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SettingsGroupTitle(text = stringResource(R.string.cal_cfg_title))
-            SettingsDescription(text = stringResource(R.string.cal_cfg_intro))
+            SettingsGroupTitle(
+                text = stringResource(R.string.cal_cfg_title),
+                description = stringResource(R.string.cal_cfg_intro)
+            )
             if (granted) {
                 StatusBadgePill(
                     text = stringResource(R.string.cal_cfg_allowed),

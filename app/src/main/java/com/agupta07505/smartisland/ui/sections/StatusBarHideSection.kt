@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
-import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.components.CollapsibleCard
 import com.agupta07505.smartisland.ui.components.StatusBadgePill
 import com.agupta07505.smartisland.ui.glass.Card
@@ -198,7 +198,10 @@ private fun StatusBarHeaderBlock(stateLabel: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SettingsGroupTitle(text = stringResource(R.string.status_bar_hide_title))
+        SettingsGroupTitle(
+            text = stringResource(R.string.status_bar_hide_title),
+            description = stringResource(R.string.status_bar_hide_desc)
+        )
         StatusBadgePill(
             text = stateLabel,
             containerColor = bg,
@@ -206,7 +209,6 @@ private fun StatusBarHeaderBlock(stateLabel: String) {
             dotColor = dot
         )
     }
-    SettingsDescription(text = stringResource(R.string.status_bar_hide_desc))
 }
 
 @Composable
@@ -306,12 +308,11 @@ private fun DynamicHideBlock(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                         )
                     }
+                    InfoDescriptionButton(
+                        title = stringResource(R.string.status_bar_dynamic_title),
+                        description = stringResource(R.string.status_bar_dynamic_desc)
+                    )
                 }
-                Text(
-                    text = stringResource(R.string.status_bar_dynamic_desc),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
             Switch(
                 checked = settings.statusBarHideDynamic,
@@ -350,6 +351,7 @@ private fun WhatToHideBlock(
     StatusBarSwitchRow(
         label = "System icons",
         checked = settings.statusBarHideAllSystemIcons,
+        infoDescription = stringResource(R.string.status_bar_all_system_icons_note),
         onChange = { value ->
             scope.launch {
                 // Turning "all" off starts from every icon hidden
@@ -360,9 +362,7 @@ private fun WhatToHideBlock(
             }
         }
     )
-    if (settings.statusBarHideAllSystemIcons) {
-        SettingsDescription(text = stringResource(R.string.status_bar_all_system_icons_note))
-    } else {
+    if (!settings.statusBarHideAllSystemIcons) {
         val selectedCount = StatusBarSystemIcon.entries.count { it.key in settings.statusBarHiddenSystemIcons }
         CollapsibleCard(
             title = stringResource(R.string.status_bar_choose_icons_title),
@@ -397,28 +397,27 @@ private fun KeepAfterRebootBlock(
     repository: SmartIslandSettingsRepository,
     scope: CoroutineScope
 ) {
+    val title = stringResource(R.string.status_bar_keep_after_reboot_title)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Keep hidden after reboot",
+            text = title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f)
+        )
+        InfoDescriptionButton(
+            title = title,
+            description = stringResource(R.string.status_bar_keep_after_reboot_desc)
         )
         Switch(
             checked = settings.statusBarHidePersistent,
             onCheckedChange = { value -> scope.launch { repository.setStatusBarHidePersistent(value) } }
         )
     }
-    Text(
-        text = "On: the hide is applied again when the phone boots or the app is updated. " +
-            "Off: the status bar is put back to normal at boot.",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 @Composable
@@ -430,39 +429,41 @@ private fun RestoreBlock(
     restoringState: MutableState<Boolean>
 ) {
     var restoring by restoringState
-    OutlinedButton(
-        onClick = {
-            if (needsShizuku) {
-                // Switch the setting off anyway
-                scope.launch { repository.setStatusBarHidden(false) }
-                context.showToast(
-                    "Turned off. The status bar is restored as soon as Shizuku is available.",
-                    long = true
-                )
-            } else {
-                restoring = true
-                scope.launch {
-                    repository.setStatusBarHidden(false)
-                    val result = StatusBarHider.restore(context)
-                    restoring = false
+    val restoreTitle = stringResource(R.string.status_bar_restore_title)
+    val title = if (restoring) stringResource(R.string.status_bar_restore_progress) else restoreTitle
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(
+            onClick = {
+                if (needsShizuku) {
+                    // Switch the setting off anyway
+                    scope.launch { repository.setStatusBarHidden(false) }
                     context.showToast(
-                        if (result.isSuccess) "Status bar restored to the system default." else "Restore failed. Try again.",
+                        "Turned off. The status bar is restored as soon as Shizuku is available.",
                         long = true
                     )
+                } else {
+                    restoring = true
+                    scope.launch {
+                        repository.setStatusBarHidden(false)
+                        val result = StatusBarHider.restore(context)
+                        restoring = false
+                        context.showToast(
+                            if (result.isSuccess) "Status bar restored to the system default." else "Restore failed. Try again.",
+                            long = true
+                        )
+                    }
                 }
-            }
-        },
-        enabled = !restoring,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(if (restoring) "Restoring…" else "Restore all to system default")
+            },
+            enabled = !restoring,
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(title)
+        }
+        InfoDescriptionButton(
+            title = restoreTitle,
+            description = stringResource(R.string.status_bar_restore_desc)
+        )
     }
-    Text(
-        text = "Clears every flag and setting this feature wrote (hide flags, immersive policy and the icon list), " +
-            "including leftovers from an earlier hide.",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 @Composable
@@ -470,7 +471,8 @@ private fun StatusBarSwitchRow(
     label: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
-    compact: Boolean = false
+    compact: Boolean = false,
+    infoDescription: String? = null
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -483,6 +485,9 @@ private fun StatusBarSwitchRow(
             fontWeight = if (compact) FontWeight.Normal else FontWeight.SemiBold,
             modifier = Modifier.weight(1f)
         )
+        if (!infoDescription.isNullOrBlank()) {
+            InfoDescriptionButton(title = label, description = infoDescription)
+        }
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }

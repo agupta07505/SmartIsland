@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.R
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import kotlin.math.roundToInt
 
 /**
@@ -54,6 +55,7 @@ fun SliderSettingItem(
     suffix: String = "dp",
     step: Float = 1f,
     valueText: ((Float) -> String)? = null,
+    infoDescription: String? = null,
     enabled: Boolean = true,
     buttonSize: Dp = 28.dp
 ) {
@@ -83,6 +85,9 @@ fun SliderSettingItem(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
+            if (!infoDescription.isNullOrBlank()) {
+                InfoDescriptionButton(title = label, description = infoDescription)
+            }
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f),

@@ -266,6 +266,10 @@ private fun OverlayWarningCard(
                             )
                         }
                     }
+                    InfoDescriptionButton(
+                        title = stringResource(R.string.perm_oem_autostart_title),
+                        description = stringResource(R.string.perm_oem_autostart_desc)
+                    )
                 }
                 Spacer(Modifier.width(10.dp))
                 OutlinedButton(
@@ -374,7 +378,6 @@ private fun OemAutostartCard(
                     }
                 }
             }
-            SettingsDescription(stringResource(R.string.perm_oem_autostart_desc))
         }
     }
 }
@@ -396,12 +399,15 @@ internal fun SetupOption(
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        SettingsDescription(description)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            InfoDescriptionButton(title = title, description = description)
+        }
         if (filled) {
             Button(
                 onClick = onClick,

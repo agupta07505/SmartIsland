@@ -9,6 +9,7 @@ package com.agupta07505.smartisland.ui
 
 import com.agupta07505.smartisland.ui.sections.WIDE_GRID_MIN_WIDTH_DP
 import com.agupta07505.smartisland.ui.sections.eventGridColumns
+import com.agupta07505.smartisland.ui.sections.formatMinutes
 import com.agupta07505.smartisland.ui.sections.formatSeconds
 import com.agupta07505.smartisland.ui.sections.formatSpeed
 import com.agupta07505.smartisland.ui.sections.gridRows
@@ -16,6 +17,7 @@ import com.agupta07505.smartisland.ui.sections.snapToStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class EventGridTest {
     @Test
@@ -44,9 +46,18 @@ class TimingSectionTest {
     @Test
     fun secondsDropTheDecimalWhenWhole() {
         assertEquals("5 s", formatSeconds(5_000f))
-        assertEquals("1.8 s", formatSeconds(1_800f))
-        assertEquals("0.5 s", formatSeconds(500f))
+        assertEquals(
+            String.format(Locale.getDefault(), "%.1f s", 1.8f),
+            formatSeconds(1_800f)
+        )
+        assertEquals(
+            String.format(Locale.getDefault(), "%.1f s", 0.5f),
+            formatSeconds(500f)
+        )
         assertEquals("30 s", formatSeconds(30_000f))
+        assertEquals("1 min 30 s", formatSeconds(90_000f))
+        assertEquals("1分30秒", formatSeconds(90_000f, "%1\$s秒", "%1\$d分", "%1\$d分%2\$s秒"))
+        assertEquals("永遠", formatMinutes(0f, "永遠", "%1\$d分"))
     }
 
     @Test

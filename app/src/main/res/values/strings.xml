@@ -7,8 +7,12 @@
 -->
 <resources>
     <string name="app_name">Smart Island</string>
-    <string name="app_subtitle">Dynamic Cutout Companion</string>
+    <string name="app_subtitle">A floating island for notifications and live updates.</string>
     <string name="app_description">A floating overlay that shows notifications with interactive controls and animations.</string>
+    <string name="info_button_content_description">More information about %1$s</string>
+    <string name="info_dialog_close">Close</string>
+    <string name="app_colors_info">Use phone colors or customize Smart Island colors and the glass effect.</string>
+    <string name="island_font_info">Choose the font for Smart Island. You can use different fonts for different types of text.</string>
     <string name="accessibility_service_label">Smart Island Service</string>
     <string name="accessibility_service_description">Lets the island sit above the status bar so you can tap the pill around your camera cutout.</string>
     <string name="tab_studio">Home</string>
@@ -29,7 +33,7 @@
     <string name="card_notifications_privacy_title">Notifications &amp; Privacy</string>
     <string name="card_notifications_privacy_status_lock">Lock Screen</string>
     <string name="card_app_shortcuts_title">App Shortcuts</string>
-    <string name="card_app_shortcuts_desc">Long-press the collapsed pill to quick-launch pinned apps</string>
+    <string name="card_app_shortcuts_desc">Long-press the collapsed Smart Island to open pinned apps.</string>
     <string name="card_app_shortcuts_status">%1$d/8 pinned</string>
     <string name="card_notification_history_title">Notification History</string>
     <string name="card_notification_history_desc">Search saved alerts with grouping &amp; auto-clean</string>
@@ -56,8 +60,8 @@
     <string name="current_version_title">Current Version</string>
     <string name="btn_check_for_updates">Check for updates</string>
     <string name="btn_checking_for_updates">Checking for updates…</string>
-    <string name="changelogs_title">Changelogs</string>
-    <string name="changelogs_desc">Release notes and update history</string>
+    <string name="changelogs_title">Release notes</string>
+    <string name="changelogs_desc">See new features and changes in each version.</string>
     <string name="status_up_to_date">Smart Island is up to date</string>
     <string name="btn_download_apk">Download APK</string>
     <string name="detail_title_permissions_center">Permissions &amp; Setup</string>
@@ -224,21 +228,23 @@
     <string name="toggle_show_in_landscape_desc">Keep the island visible in landscape</string>
     <string name="toggle_bluetooth_battery_title">Bluetooth Battery &amp; Earbuds Animation</string>
     <string name="toggle_bluetooth_battery_desc">Show device battery level, alternating with the earbuds icon</string>
-    <string name="notification_cooldown_title">Notification Cooldown &amp; Anti-Spam</string>
-    <string name="notification_cooldown_desc">Quiets apps that send many alerts, then shows the latest after a pause</string>
-    <string name="toggle_enable_cooldown_title">Enable Anti-Spam Cooldown</string>
-    <string name="toggle_enable_cooldown_desc">Holds rapid alerts from one app and shows the latest after cooldown</string>
-    <string name="cooldown_duration_title">Cooldown Duration: %1$d min</string>
-    <string name="cooldown_duration_slider">Quiet Period Duration</string>
-    <string name="cooldown_threshold_title">Spam Trigger: %1$d alerts in 30s</string>
-    <string name="cooldown_threshold_slider">Trigger Alert Count</string>
-    <string name="cooldown_excluded_apps_title">Excluded Apps (Never Cooldown)</string>
-    <string name="cooldown_excluded_apps_desc">Selected apps will always alert immediately without being throttled</string>
-    <string name="cooldown_excluded_count">%1$d apps excluded (always alert)</string>
+    <string name="notification_cooldown_title">Repeated notification delay</string>
+    <string name="notification_cooldown_desc">If one app sends many notifications quickly, Smart Island waits, then shows the latest one.</string>
+    <string name="toggle_enable_cooldown_title">Delay repeated notifications</string>
+    <string name="toggle_enable_cooldown_desc">Turn this on to delay repeated notifications from the same app.</string>
+    <string name="cooldown_duration_title">Delay duration: %1$d min</string>
+    <string name="cooldown_duration_slider">Delay duration</string>
+    <string name="cooldown_minutes_suffix"> min</string>
+    <string name="cooldown_notifications_suffix"> notifications</string>
+    <string name="cooldown_threshold_title">Delay after %1$d notifications in 30 sec</string>
+    <string name="cooldown_threshold_slider">Notifications before delay starts</string>
+    <string name="cooldown_excluded_apps_title">Apps with no delay</string>
+    <string name="cooldown_excluded_apps_desc">Notifications from these apps appear right away, even when they repeat.</string>
+    <string name="cooldown_excluded_count">%1$d apps with no delay</string>
     <string name="btn_exclude_all">Exclude All</string>
     <string name="btn_clear_exclusions">Clear All</string>
     <string name="chip_excluded">Always Alert</string>
-    <string name="chip_cooldown_active">Cooldown Active</string>
+    <string name="chip_cooldown_active">Notification delay active</string>
     <string name="search_installed_apps">Search installed applications…</string>
     <string name="no_installed_apps_found">No installed apps found</string>
     <string name="no_apps_matching_query">No apps matching \"%1$s\"</string>
@@ -246,8 +252,8 @@
     <string name="option_island_notifications_desc">Show this app\'s notifications in the island</string>
     <string name="option_island_sound">Island Notification Sound</string>
     <string name="option_island_sound_desc">Play sound effect when this app alerts in Smart Island</string>
-    <string name="option_cooldown_bypass">Bypass Anti-Spam Cooldown</string>
-    <string name="option_cooldown_bypass_desc">Always alert immediately, even during rapid message bursts</string>
+    <string name="option_cooldown_bypass">Show notifications right away</string>
+    <string name="option_cooldown_bypass_desc">Always show notifications from this app right away, even when many arrive at once.</string>
     <string name="tag_excluded_from_island">Excluded from Island</string>
     <string name="tag_sound_muted">Sound Muted</string>
     <string name="history_title">Notification History Log</string>
@@ -280,6 +286,9 @@
     <string name="toggle_recent_apps_desc_granted">Adds a Recents page to quick-launch. Swipe sideways to switch pages.</string>
     <string name="toggle_recent_apps_desc_needed">Usage stats permission required for recent apps</string>
     <string name="pinned_apps_title">Pinned Applications</string>
+    <string name="pinned_apps_description">To open pinned apps, long-press the collapsed Smart Island. If the camera cutout is in the middle, long-press an icon instead. You can pin up to 8 apps and drag one app onto another to make a folder of up to 4 apps.</string>
+    <string name="pinned_apps_empty_title">No apps pinned yet</string>
+    <string name="pinned_apps_empty_desc">Tap to choose apps for Smart Island.</string>
     <string name="support_title">Support &amp; Community</string>
     <string name="star_on_github">Star on GitHub</string>
     <string name="star_on_github_desc">Support open-source development</string>
@@ -294,7 +303,8 @@
     <string name="about_title">About Smart Island</string>
     <string name="repo_insights_title">Repository Insights</string>
     <string name="contributors_title">Top Contributors</string>
-    <string name="recent_commits_title">Recent Commits</string>
+    <string name="recent_commits_title">Recent changes</string>
+    <string name="recent_commits_description">See the latest changes in the project.</string>
     <string name="welcome_title">Welcome to Smart Island Studio</string>
     <string name="welcome_desc">A private, customizable floating overlay. No ads, no tracking, open source.</string>
     <string name="btn_get_started">Get Started</string>
@@ -499,8 +509,8 @@
     <string name="toggle_auto_expand_lock_screen_title">Auto-Expand on Lock Screen</string>
     <string name="toggle_auto_expand_lock_screen_desc">Off: while locked, only calls open the island by themselves</string>
     <string name="cooldown_system_events_title">System Events</string>
-    <string name="cooldown_system_events_desc">Choose which system events (charger, Wi-Fi) cooldown may quiet when repeated. The card still shows; only the pop-up is held.</string>
-    <string name="cooldown_system_events_count">%1$d system events in cooldown</string>
+    <string name="cooldown_system_events_desc">Choose which repeated events, like charging or Wi-Fi reconnecting, should wait before showing. Events still appear; only the pop-up is delayed.</string>
+    <string name="cooldown_system_events_count">%1$d system events delayed</string>
     <string name="btn_select_all_events">Select all</string>
     <string name="btn_clear_events">Clear</string>
     <string name="chip_always_alert">Always alert</string>
@@ -524,25 +534,28 @@
     <string name="about_fonts_title">Fonts</string>
     <string name="about_fonts_body">Lora, Inter Display, and Poppins are bundled under the SIL Open Font License 1.1. Imported fonts stay on your device under their own licenses.</string>
     <string name="card_timing_title">Timing</string>
-    <string name="card_timing_subtitle">How long cards stay and when the island idles</string>
+    <string name="card_timing_subtitle">Set how long notifications stay visible and what Smart Island shows when idle.</string>
     <string name="detail_title_timing">Timing</string>
-    <string name="timing_intro">How long things stay on the island. Applies instantly.</string>
-    <string name="timing_idle_label">Idle timeout</string>
+    <string name="timing_intro">Choose how long alerts stay visible. Changes apply right away.</string>
+    <string name="timing_idle_label">Time before idle</string>
     <string name="timing_never">Never</string>
-    <string name="timing_idle_hint">How long cards stay before returning to the idle cutout.</string>
-    <string name="timing_battery_label">Battery warning length</string>
-    <string name="timing_battery_hint">How long Low battery, Battery saver and Fully charged cards stay.</string>
-    <string name="timing_merge_label">Secondary cutout merge delay</string>
-    <string name="timing_merge_hint">How long the small round cutout stays untouched before merging into the main one.</string>
-    <string name="timing_transfer_label">Stuck download expiry</string>
-    <string name="timing_transfer_hint">Removes a download or upload card not updated for this long. 0 keeps it until the app removes it.</string>
-    <string name="timing_pulse_label">Pulse length</string>
-    <string name="timing_pulse_hint">Adjusts how long collapsed pill alerts pulse before settling. 1x is default; ringing calls are unaffected.</string>
-    <string name="timing_reset">Reset timings</string>
-    <string name="timing_autohide_label">Auto-hide pill</string>
-    <string name="timing_autohide_hint">Hide the idle pill after a delay.</string>
+    <string name="timing_idle_hint">How long a card stays open before Smart Island returns to its idle view.</string>
+    <string name="timing_seconds_format">%1$s s</string>
+    <string name="timing_minutes_format">%1$d min</string>
+    <string name="timing_minutes_seconds_format">%1$d min %2$s s</string>
+    <string name="timing_battery_label">Battery alert duration</string>
+    <string name="timing_battery_hint">How long low-battery, battery-saver, and fully charged alerts stay visible.</string>
+    <string name="timing_merge_label">Small cutout merge delay</string>
+    <string name="timing_merge_hint">How long the small cutout waits before it joins the main Smart Island.</string>
+    <string name="timing_transfer_label">Remove stalled transfers after</string>
+    <string name="timing_transfer_hint">Remove a download or upload card if it has not updated for this long. Set to 0 to keep it until the app removes it.</string>
+    <string name="timing_pulse_label">Alert pulse duration</string>
+    <string name="timing_pulse_hint">How long alerts pulse while Smart Island is collapsed. 1x is the default. Ringing calls are not affected.</string>
+    <string name="timing_reset">Reset durations</string>
+    <string name="timing_autohide_label">Auto-hide Smart Island</string>
+    <string name="timing_autohide_hint">Hide Smart Island after it has been idle for this long.</string>
     <string name="timing_saved">Saved</string>
-    <string name="timing_reset_done">Timings reset</string>
+    <string name="timing_reset_done">Durations reset</string>
     <string name="anim_speed_title_portrait">Animation speed (portrait)</string>
     <string name="anim_speed_title_landscape">Animation speed (landscape)</string>
     <string name="anim_speed_desc">Speed of opening, closing and moving. Normal is the default.</string>
@@ -704,7 +717,7 @@
     <string name="idle_widgets_weather_last_known_note">Uses only the last stored place. No new location or internet lookup.</string>
     <string name="idle_widgets_allow_location">Allow approximate location</string>
     <string name="idle_widgets_landscape_note">In landscape the idle circle is small and shows only the value. Enlarge it in landscape position settings.</string>
-    <string name="card_idle_widgets_subtitle">Switches per orientation, which widgets, tick timers</string>
+    <string name="card_idle_widgets_subtitle">Choose the widgets and timers shown when no notification is active.</string>
     <string name="idle_widgets_open_settings">Open idle widget settings</string>
     <string name="idle_off_after_tap_title">Off after tap to close</string>
     <string name="idle_off_after_tap_desc">After closing the island with a tap on the cutout, no widget shows until you open it again.</string>
@@ -904,7 +917,7 @@
     <string name="status_bar_tile_shizuku_required">Shizuku is not ready. Open Smart Island to set it up.</string>
     <string name="detail_title_apps">Apps</string>
     <string name="card_apps_title">Apps</string>
-    <string name="card_apps_subtitle">Per-app notifications, sound &amp; expansion rules</string>
+    <string name="card_apps_subtitle">Set notifications, sounds, and display options for each app.</string>
     <string name="apps_search_hint">Search %1$d apps</string>
     <string name="apps_select">Select</string>
     <string name="apps_cancel_select">Cancel</string>
@@ -920,7 +933,7 @@
     <string name="apps_tag_always_expands">Always expands</string>
     <string name="apps_tag_no_auto_expand">No auto-expand</string>
     <string name="apps_tag_hidden_on_lock">Hidden on lock</string>
-    <string name="apps_tag_no_cooldown">No cooldown</string>
+    <string name="apps_tag_no_cooldown">No delay</string>
     <string name="apps_n_selected">%1$d selected</string>
     <string name="apps_action_mute">Mute</string>
     <string name="apps_action_exclude">Exclude</string>
@@ -970,7 +983,7 @@
     <!-- Main Shell, Categories & Detail Titles -->
     <string name="welcome_take_tour">Take a quick gesture tour</string>
     <string name="category_notifications_apps">Notifications &amp; Apps</string>
-    <string name="category_behavior_island">Behavior &amp; Island</string>
+    <string name="category_behavior_island">Behavior</string>
     <string name="status_recommended">Recommended</string>
     <string name="setup_chip_accessibility">Accessibility</string>
     <string name="setup_chip_notifications">Notifications</string>
@@ -981,10 +994,10 @@
     <string name="settings_search_empty_hint">Try a keyword like battery, clock, lock screen, or notch</string>
 
     <!-- Settings Hub & App Theme -->
-    <string name="card_notifications_privacy_desc">Lock screen visibility, privacy mode, and rules</string>
+    <string name="card_notifications_privacy_desc">Choose what appears on the lock screen and set privacy rules.</string>
     <string name="card_island_font_summary">Custom typeface and weight mapping</string>
     <string name="card_status_bar_title">Status Bar</string>
-    <string name="card_status_bar_subtitle">Hide status bar icons individually (requires Shizuku)</string>
+    <string name="card_status_bar_subtitle">Choose which status bar icons to hide (requires Shizuku).</string>
     <string name="theme_mode_system">System</string>
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
@@ -1040,7 +1053,7 @@
     <string name="perm_overlay_warning_title">Hide System Overlay Banner</string>
     <string name="perm_overlay_warning_desc">Opens Android channel settings so you can hide the \"displaying over other apps\" notification.</string>
     <string name="perm_oem_autostart_title">OEM Autostart &amp; Background Protection</string>
-    <string name="perm_oem_autostart_desc">On Xiaomi/HyperOS, Samsung, OPPO, and Vivo devices, allow Autostart to keep background tasks alive.</string>
+    <string name="perm_oem_autostart_desc">On Xiaomi/HyperOS, Samsung, OPPO, and Vivo phones, turn on Autostart so Smart Island can keep running in the background.</string>
     <string name="perm_status_configured">Configured</string>
     <string name="perm_btn_hide_alert">Hide Alert</string>
     <string name="perm_btn_shizuku">Shizuku</string>
@@ -1053,15 +1066,15 @@
     <string name="shizuku_status_perm_needed">Permission Required</string>
     <string name="shizuku_status_ready">Ready</string>
     <string name="status_bar_hide_title">Hide Status Bar Icons</string>
-    <string name="status_bar_hide_desc">Cleanly hide selected status bar icons via Shizuku so the island sits unobstructed at the top.</string>
-    <string name="status_bar_all_system_icons_note">All system icons are hidden. Turn this off to pick icons individually.</string>
+    <string name="status_bar_hide_desc">Hide selected status bar icons with Shizuku to make room for Smart Island at the top.</string>
+    <string name="status_bar_all_system_icons_note">All system icons are hidden. Turn this off to choose icons one by one.</string>
     <string name="status_bar_choose_icons_title">Individual System Icons</string>
     <string name="status_bar_choose_icons_summary">%1$d of %2$d hidden</string>
     <string name="dev_fullscreen_probe_title">Fullscreen Detection Probe</string>
-    <string name="dev_fullscreen_probe_desc">Displays a compact diagnostic overlay showing fullscreen detection state across windows. Clears on restart.</string>
+    <string name="dev_fullscreen_probe_desc">Shows whether each window is full screen. This small diagnostic panel closes when you restart.</string>
 
     <!-- Landscape layout redesign -->
-    <string name="landscape_off_hint">Landscape layout, animations, and idle widgets appear when enabled.</string>
+    <string name="landscape_off_hint">Turn this on to use landscape layout, animations, and idle widgets.</string>
     <string name="land_edge_pill_title">Edge pill</string>
     <string name="land_edge_pill_summary">%1$d × %2$d dp · %3$s</string>
     <string name="land_edge_flat_short">Flat edge</string>
@@ -1074,13 +1087,13 @@
     <string name="land_size_label">Size</string>
     <string name="land_opacity_label">Opacity</string>
     <string name="land_edge_flat_edge_title">Flat edge (notch look)</string>
-    <string name="land_edge_flat_edge_desc">Flush with the screen edge instead of floating inside. Keeps its own size and offset.</string>
+    <string name="land_edge_flat_edge_desc">Place the pill against the screen edge instead of floating inside. Its size and position stay independent.</string>
     <string name="land_edge_y_center">Vertical offset (from screen center)</string>
     <string name="land_edge_y_camera">Vertical offset (from camera)</string>
     <string name="land_edge_bubble_pos_title">Second bubble position</string>
     <string name="land_bubble_top">Top</string>
     <string name="land_bubble_bottom">Bottom</string>
-    <string name="land_edge_bubble_pos_desc">Auto uses whichever side of the edge pill has more room.</string>
+    <string name="land_edge_bubble_pos_desc">Auto places the bubble on the side with more room.</string>
     <string name="land_edge_bubble_gap">Gap between pill and bubble</string>
     <string name="land_edge_card_gap">Gap between pill and open card</string>
     <string name="land_camera_auto">Auto (detected)</string>
@@ -1090,22 +1103,22 @@
     <string name="land_camera_bottom">Bottom corner</string>
     <string name="land_edge_camera_y">Camera offset from top edge</string>
     <string name="land_edge_camera_len">Camera cutout size along edge</string>
-    <string name="land_edge_camera_mirror_note">Measured with the camera on the left edge and mirrored on the right.</string>
-    <string name="land_edge_camera_fit_note">Fits the edge pill to the reported camera cutout in landscape.</string>
+    <string name="land_edge_camera_mirror_note">The camera position is measured on the left edge and mirrored for the right edge.</string>
+    <string name="land_edge_camera_fit_note">Adjusts the edge pill to match the detected camera cutout in landscape.</string>
     <string name="land_idle_fallback_title">Idle dot &amp; fallback bar</string>
     <string name="land_idle_summary">%1$d dp circle · %2$d dp margin</string>
-    <string name="land_idle_fallback_desc">Shown when idle or when displaying a widget without an expanded card.</string>
+    <string name="land_idle_fallback_desc">Shown when no notification is active or when a widget has no expanded card.</string>
     <string name="land_idle_cutout_title">Idle circle</string>
-    <string name="land_idle_cutout_desc">Small circle aligned to the camera cutout (or screen edge when undetected).</string>
+    <string name="land_idle_cutout_desc">Shows a small circle at the camera cutout, or at the screen edge if the cutout is not detected.</string>
     <string name="land_edge_inset_edge_title">Idle circle and bar margin</string>
     <string name="land_fine_tuning_title">Fine tuning</string>
     <string name="land_circle_y_label">Vertical offset (from camera or middle)</string>
-    <string name="land_pos_top_middle">Top middle</string>
+    <string name="land_pos_top_middle">Top center</string>
     <string name="land_content_pill_title">Content bar</string>
     <string name="land_content_summary">%1$d × %2$d dp · %3$s</string>
     <string name="land_position_label">Position</string>
-    <string name="land_position_note">Corner mode shifts opened cards near the edge; Middle opens directly below the bar.</string>
-    <string name="land_card_size_note">Expanded bar can widen slightly while cards are shown, then shrink back.</string>
+    <string name="land_position_note">In Corner mode, cards open near the screen edge. In Center mode, they open below the bar.</string>
+    <string name="land_card_size_note">The bar widens slightly while a card is open, then returns to its normal size.</string>
     <string name="land_center_side_edge">Center on side edge</string>
     <string name="land_look_title">Appearance</string>
     <string name="land_exempt_apps_title">Exempt apps</string>
@@ -1117,20 +1130,25 @@
 
     <!-- Synced song lyrics -->
     <string name="toggle_music_lyrics_title">Synced Song Lyrics</string>
-    <string name="toggle_music_lyrics_desc">Show live lyrics below the artist in the expanded music card.</string>
-    <string name="toggle_music_lyrics_needs_network">Turn on Network Access above to fetch synced lyrics.</string>
+    <string name="toggle_music_lyrics_desc">Show lyrics below the artist in the expanded music card.</string>
+    <string name="toggle_music_lyrics_needs_network">Turn on Network Access above to load synced lyrics.</string>
 
     <!-- Dynamic status bar hiding (Beta) -->
     <string name="status_bar_dynamic_title">Dynamic icon hiding</string>
     <string name="status_bar_dynamic_beta_badge">BETA</string>
-    <string name="status_bar_dynamic_desc">Hide icons only while the top pill stretches wide in the status bar, keeping icons visible when cards expand below it.</string>
+    <string name="status_bar_dynamic_desc">Hide icons only while Smart Island is wide. Icons stay visible when cards open below it.</string>
     <string name="status_bar_dynamic_beta_warning">Beta: Rapidly hiding and restoring icons via SystemUI can cause icons to flicker or feel unstable, and may introduce interface lag on some devices.</string>
 
     <!-- Notification auto-clear and in-pill icon sizing -->
-    <string name="timing_notif_auto_clear_label">Auto-clear notifications</string>
-    <string name="timing_notif_auto_clear_hint">Clears standard notifications from SmartIsland and the pill after this time. Live calls, music, navigation, and timers are unaffected.</string>
+    <string name="timing_notif_auto_clear_label">Clear notifications after</string>
+    <string name="timing_notif_auto_clear_hint">Standard notifications disappear from Smart Island after this time. Calls, music, navigation, and timers are not affected.</string>
     <string name="pill_icon_size_card_title">Pill Icon Size</string>
     <string name="pill_icon_size_card_desc">Adjust the size of icons shown inside the collapsed pill.</string>
     <string name="slider_pill_icon_size">In-Pill Icon Size</string>
     <string name="pill_icon_size_reset">Reset to 100%</string>
+    <string name="status_bar_keep_after_reboot_title">Keep the status bar hidden after reboot</string>
+    <string name="status_bar_keep_after_reboot_desc">On: Keep the status bar hidden after a phone restart or app update. Off: Restore it after a restart.</string>
+    <string name="status_bar_restore_title">Restore system defaults</string>
+    <string name="status_bar_restore_progress">Restoring…</string>
+    <string name="status_bar_restore_desc">Restore the status bar to its default state. This clears the hide settings and system icon choices changed by Smart Island.</string>
 </resources>
