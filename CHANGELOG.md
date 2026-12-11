@@ -8,14 +8,20 @@ The format is inspired by Keep a Changelog, and this project uses the GNU Genera
 
 ### Highlights (v7.9.0)
 
-- **Clearer Settings UI**: Standardized and simplified user-facing terms, with localized setting descriptions and info dialogs across all five supported languages.
-- **Optional Demo Section**: Demo previews are hidden by default and can be enabled in Developer Options; hiding the section also returns navigation to the main Studio tab.
-- **Demo and Settings Polish**: Improved Demo visibility/search behavior and fixed a localized preset label callback.
+- **Dynamic Island and Layouts**: Reworked the collapsed pill, edge pulse, companion bubble, and camera-cutout positioning, with configurable gestures, orientation-specific layouts, landscape support, and floating-window actions.
+- **Live Cards and System Events**: Expanded notification cards with grouping, inline replies, image and selectable-text handling; added or improved media, calls/VoIP, timers and stopwatches, navigation, transfers, and device-event controls.
+- **Idle Widgets and Quick Launch**: Added rotating clock, date, weather, wind, battery, alarm, network-speed, usage, notification-count, and Do Not Disturb widgets, alongside pinned/recent apps, utilities, and resizable app widgets.
+- **Settings, Privacy, and Personalization**: Added broad per-event and per-app controls, landscape profiles, settings search, local notification history, lock-screen presets, backup/restore, Material You and glass styling, and custom fonts.
+- **Localization and Developer Tools**: Added Spanish, Japanese, Brazilian Portuguese, and Simplified Chinese resources and translation tooling; standardized user-facing terms and localized setting descriptions and info dialogs across all five languages. Developer Options include diagnostics, and the optional Demo section is hidden by default.
 
 ### Improved & Fixed
 
-- Updated settings search to follow the simplified labels and only expose Demo entries when the Demo section is enabled.
-- Added clearer, localized explanations for settings and controls throughout the app.
+- Improved notification filtering, card lifecycle and event routing to reduce stale or misclassified activity, and refined handling for calls, transfers, and background synchronization notifications.
+- Fixed timer and stopwatch parsing edge cases, including snoozed alarms, paused stopwatches, and more reliable countdown deadlines; refined navigation classification and event cooldown behavior.
+- Improved overlay state and cleanup through rotation, lock-screen and notification-shade transitions; corrected cutout/layout behavior and fixed a face-unlock collector leak.
+- Fixed media and status-bar behavior, including icon/artwork sizing, status-bar hide/restore, custom app sounds, auto-clear timing, and synced-lyrics presentation.
+- Updated settings search and navigation to respect Demo visibility, fixed the localized preset-label callback, and added clearer, localized setting explanations.
+- Expanded automated coverage for settings persistence, parsers, gestures, UI state, and overlay behavior; added a baseline profile and stabilized offline Robolectric test dependencies.
 - Incremented the Android version code for the 7.9.0 release.
 
 ## [7.6.0] - 2026-10-19
