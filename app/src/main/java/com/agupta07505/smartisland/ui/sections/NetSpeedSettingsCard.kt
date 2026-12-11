@@ -7,25 +7,16 @@
 
 package com.agupta07505.smartisland.ui.sections
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,13 +24,13 @@ import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.model.NetSpeedRules
-import com.agupta07505.smartisland.ui.glass.Card
+import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
+import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import kotlinx.coroutines.launch
 
-/**
- * Settings > Idle widgets > Network speed: the speed the busier direction must reach before the widget takes a turn
- * on the pill (Off, 50 KB/s, 200 KB/s, 1 MB/s).
- */
+/** Speed the busier direction must reach before the widget takes a turn (Off, 50 KB/s, 200 KB/s, 1 MB/s). */
 @Composable
 internal fun NetSpeedSettingsCard(
     settings: SmartIslandSettings,
@@ -60,108 +51,57 @@ internal fun NetSpeedSettingsCard(
         NetSpeedRules.CONN_WIFI to stringResource(R.string.net_cfg_conn_wifi),
         NetSpeedRules.CONN_MOBILE to stringResource(R.string.net_cfg_conn_mobile)
     )
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
+    SettingsCard(modifier = modifier) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(
+            SettingsGroupTitle(
                 text = stringResource(R.string.net_cfg_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                description = stringResource(R.string.net_cfg_intro)
             )
-            Text(
-                text = stringResource(R.string.net_cfg_intro),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = stringResource(R.string.net_cfg_threshold_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                val thresholdTitle = stringResource(R.string.net_cfg_threshold_title)
+                val thresholdNote = stringResource(
+                    if (selected == NetSpeedRules.OFF) R.string.net_cfg_note_off else R.string.net_cfg_note_on
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                        .padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    options.forEach { (kbps, label) ->
-                        val on = selected == kbps
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
-                                .clickable { scope.launch { repository.setNetSpeedThresholdKbps(kbps) } }
-                                .padding(vertical = 8.dp, horizontal = 2.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                                color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2
-                            )
-                        }
-                    }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = thresholdTitle,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    InfoDescriptionButton(title = thresholdTitle, description = thresholdNote)
                 }
-                Text(
-                    text = stringResource(if (selected == NetSpeedRules.OFF) R.string.net_cfg_note_off else R.string.net_cfg_note_on),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                SegmentedOptionBar(
+                    options = options,
+                    selected = selected,
+                    maxLines = 2,
+                    onSelect = { kbps -> scope.launch { repository.setNetSpeedThresholdKbps(kbps) } }
                 )
             }
-            // Which connection the widget shows on: any, Wi-Fi only, or mobile data only (a data-saver view).
+
+            // Any, Wi-Fi only or mobile data only (data-saver view)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = stringResource(R.string.net_cfg_conn_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                        .padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    connectionOptions.forEach { (mode, label) ->
-                        val on = connection == mode
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
-                                .clickable { scope.launch { repository.setNetSpeedConnection(mode) } }
-                                .padding(vertical = 8.dp, horizontal = 2.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                                color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2
-                            )
-                        }
-                    }
+                val connectionTitle = stringResource(R.string.net_cfg_conn_title)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = connectionTitle,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    InfoDescriptionButton(
+                        title = connectionTitle,
+                        description = stringResource(R.string.net_cfg_conn_note)
+                    )
                 }
-                Text(
-                    text = stringResource(R.string.net_cfg_conn_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                SegmentedOptionBar(
+                    options = connectionOptions,
+                    selected = connection,
+                    maxLines = 2,
+                    onSelect = { mode -> scope.launch { repository.setNetSpeedConnection(mode) } }
                 )
             }
         }

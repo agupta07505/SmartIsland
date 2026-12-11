@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -42,12 +42,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
-import com.agupta07505.smartisland.ui.glass.Switch
+import com.agupta07505.smartisland.ui.components.AppSwitchRow
 
-// Settings > Appearance: the liquid glass switch, Material You, and the Material colour picker for the app's accent.
+// Liquid glass switch, Material You and the Material color picker
 
 private val MaterialAccentSwatches = listOf(
     0xFFF44336L to "Red",
@@ -67,7 +69,7 @@ private val MaterialAccentSwatches = listOf(
     0xFFFF5722L to "Deep orange",
     0xFF795548L to "Brown",
     0xFF607D8BL to "Blue grey",
-    0xFF4A8CFFL to "Azure (default)"
+    0xFF4A8CFFL to "Azure"
 )
 
 private const val SWATCHES_PER_ROW = 6
@@ -82,7 +84,7 @@ private fun hueOf(argb: Long): Float {
     return hsv[0]
 }
 
-/** The rows that go inside the Appearance group of the Settings tab, below the Light / Dark / System selector. */
+/** Inside the Appearance card, below ThemeModeSelector. */
 @Composable
 fun AppThemeOptions(
     settings: SmartIslandSettings,
@@ -92,46 +94,57 @@ fun AppThemeOptions(
 ) {
     val dynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val usingDynamic = settings.materialYou && dynamicAvailable
-    Column {
-        ThemeToggleRow(
-            title = "Vibrant colors",
-            subtitle = "Translucent glass panels with a lit rim over a soft colour backdrop. Off gives the flat Material look.",
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AppSwitchRow(
+            title = stringResource(R.string.theme_liquid_glass_title),
+            subtitle = stringResource(R.string.theme_liquid_glass_desc),
             checked = settings.liquidGlassTheme,
-            onChange = onLiquidGlassChange
+            onCheckedChange = onLiquidGlassChange,
+            contentPadding = PaddingValues(vertical = 4.dp)
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
         if (dynamicAvailable) {
-            ThemeToggleRow(
-                title = "Material You colours",
-                subtitle = "Take the colours from your wallpaper instead of the accent colour below.",
+            SettingsDivider(0.3f)
+            AppSwitchRow(
+                title = stringResource(R.string.theme_material_you_title),
+                subtitle = stringResource(R.string.theme_material_you_desc),
                 checked = settings.materialYou,
-                onChange = onMaterialYouChange
+                onCheckedChange = onMaterialYouChange,
+                contentPadding = PaddingValues(vertical = 4.dp)
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         }
+
+        SettingsDivider(0.3f)
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-                .alpha(if (usingDynamic) 0.40f else 1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(top = 4.dp)
+                .alpha(if (usingDynamic) 0.45f else 1f),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Accent colour",
+                    text = stringResource(R.string.theme_accent_color_title),
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = if (usingDynamic) "Not used while Material You is on." else "Pick a Material colour. The whole app palette is built from it.",
+                    text = if (usingDynamic) stringResource(R.string.theme_accent_color_desc_disabled)
+                    else stringResource(R.string.theme_accent_color_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
             val selected = settings.accentColor
             MaterialAccentSwatches.chunked(SWATCHES_PER_ROW).forEach { row ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     row.forEach { (argb, name) ->
                         AccentSwatch(
                             color = argb.toComposeColor(),
@@ -143,45 +156,39 @@ fun AppThemeOptions(
                     }
                 }
             }
+
             CustomHueSlider(accent = selected, enabled = !usingDynamic, onAccentChange = onAccentChange)
         }
     }
 }
 
 @Composable
-private fun ThemeToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-@Composable
-private fun AccentSwatch(color: Color, name: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val ring = MaterialTheme.colorScheme.onSurface
+private fun AccentSwatch(
+    color: Color,
+    name: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val ring = MaterialTheme.colorScheme.primary
     Box(
         modifier = Modifier
-            .size(42.dp)
+            .size(38.dp)
             .clip(CircleShape)
-            .then(if (selected) Modifier.border(BorderStroke(2.5.dp, ring), CircleShape) else Modifier)
-            .padding(4.dp)
+            .then(if (selected) Modifier.border(BorderStroke(2.dp, ring), CircleShape) else Modifier)
+            .padding(3.5.dp)
             .clip(CircleShape)
             .background(color)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         if (selected) {
-            Icon(Icons.Rounded.Check, contentDescription = "$name, selected", tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = stringResource(R.string.cd_accent_selected, name),
+                tint = Color.White,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }
@@ -191,13 +198,22 @@ private fun CustomHueSlider(accent: Long, enabled: Boolean, onAccentChange: (Lon
     var hue by remember(accent) { mutableFloatStateOf(hueOf(accent)) }
     val rainbow = remember { (0..12).map { Color.hsv(it * 30f, 0.80f, 0.95f) } }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("Custom hue", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Box(modifier = Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text = stringResource(R.string.theme_custom_hue_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(34.dp),
+            contentAlignment = Alignment.Center
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(12.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(5.dp))
                     .background(Brush.horizontalGradient(rainbow))
             )
             Slider(
@@ -213,8 +229,8 @@ private fun CustomHueSlider(accent: Long, enabled: Boolean, onAccentChange: (Lon
                     disabledInactiveTrackColor = Color.Transparent,
                     activeTickColor = Color.Transparent,
                     inactiveTickColor = Color.Transparent,
-                    thumbColor = Color.White,
-                    disabledThumbColor = Color.White
+                    thumbColor = MaterialTheme.colorScheme.surface,
+                    disabledThumbColor = MaterialTheme.colorScheme.surfaceVariant
                 )
             )
         }

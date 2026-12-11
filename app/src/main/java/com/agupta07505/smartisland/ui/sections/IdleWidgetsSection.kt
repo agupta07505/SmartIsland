@@ -7,36 +7,31 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Button
-import com.agupta07505.smartisland.ui.glass.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -56,33 +51,38 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.model.IdleSlots
 import com.agupta07505.smartisland.model.IdleWidgetKind
 import com.agupta07505.smartisland.model.IdleWidgets
+import com.agupta07505.smartisland.model.WeatherConfig
 import com.agupta07505.smartisland.model.WidgetIslandContent
 import com.agupta07505.smartisland.model.WidgetIslandTimer
+import com.agupta07505.smartisland.ui.AppDesignTokens
+import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.glass.LocalLiquidGlass
 import com.agupta07505.smartisland.ui.search.searchAnchor
 import com.agupta07505.smartisland.util.IdleWeather
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.Role
 
-/**
- * Layout tab: live readouts (time, weather, ...) that the collapsed cutout shows while no event is on the island. One
- * setting for both orientations; the landscape idle circle shows just the value.
- */
+/** Live readouts the collapsed cutout shows while no event is on the island. */
 @Composable
 fun IdleWidgetsSection(
     settings: SmartIslandSettings,
     repository: SmartIslandSettingsRepository,
-    /** Opens Settings > Idle widgets, where the switches, the widget selection and the timers are. */
+    /** Opens Settings > Idle widgets. */
     onOpenSettings: () -> Unit = {}
 ) {
-    // The switches are per orientation (Settings > Idle widgets); the display options below show while either one is on.
+    // Switches are per orientation, the display options show while either is on
     val anyEnabled = settings.idleWidgetsEnabled || settings.idleWidgetsEnabledLandscape
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -92,16 +92,15 @@ fun IdleWidgetsSection(
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         locationGranted = granted
     }
-    // The app is in front here, so this is the moment the last known place can be read and kept for the weather widget.
+    // App is in front, so the last known place can be read and kept for the weather widget
     LaunchedEffect(weatherOn, locationGranted) {
         if (weatherOn && locationGranted) withContext(Dispatchers.IO) { IdleWeather.captureLocation(context) }
     }
 
-    Card(
+    SettingsCard(
         modifier = Modifier
             .fillMaxWidth()
-            .searchAnchor("layout.idle_widgets"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+            .searchAnchor("layout.idle_widgets")
     ) {
         Column(
             modifier = Modifier
@@ -114,13 +113,7 @@ fun IdleWidgetsSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.idle_widgets_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
+                SettingsGroupTitle(text = stringResource(R.string.idle_widgets_title))
             }
             Text(
                 text = stringResource(R.string.idle_widgets_desc),
@@ -133,7 +126,7 @@ fun IdleWidgetsSection(
             }
 
             if (anyEnabled) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                SettingsDivider(0.2f)
 
                 ChoiceBlock(title = stringResource(R.string.idle_widgets_island_close_title)) {
                     ISLAND_CLOSE_CHOICES.forEach { seconds ->
@@ -202,16 +195,17 @@ fun IdleWidgetsSection(
                         }
                     }
                     when {
-                        !settings.allowNetworkChecks -> NoteText(stringResource(R.string.idle_widgets_weather_needs_network))
-                        settings.weatherLocationSource == com.agupta07505.smartisland.model.WeatherConfig.SOURCE_MANUAL ->
+                        !settings.allowNetworkChecks ->
+                            NoteText(stringResource(R.string.idle_widgets_weather_needs_network))
+                        settings.weatherLocationSource == WeatherConfig.SOURCE_MANUAL ->
                             NoteText(stringResource(R.string.idle_widgets_weather_manual_note))
-                        settings.weatherLocationSource == com.agupta07505.smartisland.model.WeatherConfig.SOURCE_LAST_KNOWN ->
+                        settings.weatherLocationSource == WeatherConfig.SOURCE_LAST_KNOWN ->
                             NoteText(stringResource(R.string.idle_widgets_weather_last_known_note))
                         locationGranted -> NoteText(stringResource(R.string.idle_widgets_weather_location_ok))
                         else -> {
                             NoteText(stringResource(R.string.idle_widgets_weather_no_location))
                             Button(
-                                onClick = { permissionLauncher.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) }
+                                onClick = { permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
                             ) {
                                 Text(stringResource(R.string.idle_widgets_allow_location))
                             }
@@ -284,7 +278,8 @@ internal fun kindDesc(kind: IdleWidgetKind): Int = when (kind) {
 }
 
 @Composable
-private fun ChoiceBlock(title: String, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+private fun ChoiceBlock(title: String, content: @Composable RowScope.() -> Unit) {
+    val isGlass = LocalLiquidGlass.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = title,
@@ -292,34 +287,45 @@ private fun ChoiceBlock(title: String, content: @Composable androidx.compose.fou
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                .padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            content = content
-        )
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(AppDesignTokens.PillCornerRadius),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (isGlass) 0.48f else 0.72f),
+            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                content = content
+            )
+        }
     }
 }
 
 @Composable
 private fun ChoiceChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Box(
+    val shape = RoundedCornerShape(11.dp)
+    Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        contentAlignment = Alignment.Center
+            .clip(shape)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
+        shape = shape,
+        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onSurfaceVariant
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Box(
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            )
+        }
     }
 }
 

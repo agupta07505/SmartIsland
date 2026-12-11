@@ -21,7 +21,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,21 +34,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.AppShortcutProvider
 import com.agupta07505.smartisland.data.LaunchableApp
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.ui.components.AppSearchField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Exempt apps: while one of the chosen apps is in the foreground the island is totally off (no pill, no widgets, no
- * cards).
- */
+/** Island is totally off while a chosen app is in front (no pill, widgets or cards). */
 @Composable
 fun ExemptAppsCard(
     settings: SmartIslandSettings,
@@ -69,15 +68,15 @@ fun ExemptAppsCard(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = if (landscape) {
-                "The island is totally off in landscape while any of these apps is open."
+                "Smart Island stays hidden in landscape while any selected app is open."
             } else {
-                "While any of these apps is open the island is either off (hidden, no popups, no gestures) or static (the collapsed island stays in place, but does nothing)."
+                "While any selected app is open, Smart Island either hides completely (no pop-ups or swipes) or stays visible as an inactive pill."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (exempt.isEmpty()) {
-            Text("No app selected.", style = MaterialTheme.typography.bodyMedium)
+            Text("No apps excluded.", style = MaterialTheme.typography.bodyMedium)
         } else {
             exempt.sortedBy { (labels[it] ?: it).lowercase() }.forEach { pkg ->
                 Row(
@@ -86,15 +85,18 @@ fun ExemptAppsCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(labels[pkg] ?: pkg, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(labels[pkg] ?: pkg, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
                         if (labels[pkg] != null) {
                             Text(
                                 pkg, style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
-                    TextButton(onClick = { scope.launch { repository.setIslandExemptApp(landscape, pkg, false) } }) { Text("Remove") }
+                    TextButton(onClick = { scope.launch { repository.setIslandExemptApp(landscape, pkg,
+                        false) } }) { Text("Remove") }
                 }
                 if (!landscape) {
                     val isStatic = pkg in staticApps
@@ -102,37 +104,45 @@ fun ExemptAppsCard(
                         FilterChip(
                             selected = !isStatic,
                             onClick = { scope.launch { repository.setIslandExemptStatic(pkg, false) } },
-                            label = { Text("Island off") }
+                            label = { Text("Hide completely") }
                         )
                         FilterChip(
                             selected = isStatic,
                             onClick = { scope.launch { repository.setIslandExemptStatic(pkg, true) } },
-                            label = { Text("Static island") }
+                            label = { Text("Keep pill inactive") }
                         )
                     }
                 }
             }
         }
-        OutlinedButton(onClick = { picking = true }) { Text("Select apps") }
+        OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.land_exempt_select_apps))
+        }
     }
 
     if (picking) {
         var query by rememberSaveable { mutableStateOf("") }
         val shown = remember(installed, query) {
             if (query.isBlank()) installed
-            else installed.filter { it.label.contains(query, ignoreCase = true) || it.packageName.contains(query, ignoreCase = true) }
+            else installed.filter { it.label.contains(query, ignoreCase = true)
+                || it.packageName.contains(query, ignoreCase = true) }
         }
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text(if (landscape) "Exempt apps (landscape)" else "Exempt apps (portrait)") },
+            title = {
+                Text(
+                    stringResource(
+                        if (landscape) R.string.land_exempt_dialog_landscape else R.string.land_exempt_dialog_portrait
+                    )
+                )
+            },
             text = {
                 Column {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        singleLine = true,
-                        placeholder = { Text("Search apps") },
-                        modifier = Modifier.fillMaxWidth()
+                    AppSearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = stringResource(R.string.search_installed_apps),
+                        clearContentDescription = stringResource(R.string.cd_search_clear)
                     )
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
                         items(shown, key = { it.packageName }) { app ->
@@ -140,13 +150,15 @@ fun ExemptAppsCard(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { scope.launch { repository.setIslandExemptApp(landscape, app.packageName, !checked) } }
+                                    .clickable { scope.launch { repository.setIslandExemptApp(landscape,
+                                        app.packageName, !checked) } }
                                     .padding(vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Checkbox(
                                     checked = checked,
-                                    onCheckedChange = { scope.launch { repository.setIslandExemptApp(landscape, app.packageName, it) } }
+                                    onCheckedChange = { scope.launch { repository.setIslandExemptApp(landscape,
+                                        app.packageName, it) } }
                                 )
                                 Text(app.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
