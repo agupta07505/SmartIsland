@@ -31,15 +31,16 @@ import com.agupta07505.smartisland.ui.glass.LocalLiquidGlass
 @Composable
 internal fun StudioBottomNavigationBar(
     selectedTab: StudioTab,
+    showDemoSection: Boolean,
     onTabSelected: (StudioTab) -> Unit
 ) {
     val isGlass = LocalLiquidGlass.current
-    val navItems = listOf(
-        Triple(StudioTab.Studio, Icons.Rounded.FlashOn, R.string.tab_studio),
-        Triple(StudioTab.Position, Icons.Rounded.Tune, R.string.tab_position),
-        Triple(StudioTab.Demo, Icons.Rounded.Science, R.string.tab_demo),
-        Triple(StudioTab.Settings, Icons.Rounded.Settings, R.string.tab_settings)
-    )
+    val navItems = buildList {
+        add(Triple(StudioTab.Studio, Icons.Rounded.FlashOn, R.string.tab_studio))
+        add(Triple(StudioTab.Position, Icons.Rounded.Tune, R.string.tab_position))
+        if (showDemoSection) add(Triple(StudioTab.Demo, Icons.Rounded.Science, R.string.tab_demo))
+        add(Triple(StudioTab.Settings, Icons.Rounded.Settings, R.string.tab_settings))
+    }
 
     Column {
         HorizontalDivider(

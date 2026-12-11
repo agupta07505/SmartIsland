@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationRepository
@@ -48,7 +49,6 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandEvent
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.ui.SettingsCard
-import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.components.AppSwitchRow
@@ -88,7 +88,7 @@ fun DemoSection(
         PulseScenarioCard(notificationRepository, settings.enabled, context)
 
         val faceIdState by FaceIdController.state.collectAsState()
-        DemoEvents.available.groupBy { it.group }.entries.forEachIndexed { index, (group, events) ->
+        DemoEvents.available.groupBy { it.group }.forEach { (group, events) ->
             DemoGroupCard(
                 group = group,
                 events = events,
@@ -165,7 +165,9 @@ private fun PulseScenarioCard(
                             text = scenario.title,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     InfoDescriptionButton(title = scenario.title, description = scenario.hint)
@@ -340,10 +342,18 @@ private fun DemoRow(
                     text = title,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (subtitle != null) {
-                    SettingsDescription(subtitle)
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }

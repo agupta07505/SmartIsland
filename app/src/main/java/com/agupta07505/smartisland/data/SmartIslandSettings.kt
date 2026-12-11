@@ -123,6 +123,7 @@ data class SmartIslandSettings(
     val notificationCooldownExcludedPackages: Set<String> = emptySet(),
     val notificationCooldownSystemEvents: Set<String> = emptySet(),
     val developerModeEnabled: Boolean = true,
+    val showDemoSection: Boolean = false,
     val recordLogs: Boolean = false,
     val faceUnlockMode: String = "face_only",
     val faceIdStyle: String = "square_tick",

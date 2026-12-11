@@ -137,6 +137,15 @@ fun DeveloperOptionsSection(
 
         FaceUnlockSection(settings = settings, repository = repository)
 
+        DevToggleCard(
+            title = stringResource(R.string.dev_show_demo_title),
+            description = stringResource(R.string.dev_show_demo_desc),
+            checked = settings.showDemoSection,
+            onCheckedChange = { enabled ->
+                scope.launch { repository.setShowDemoSection(enabled) }
+            }
+        )
+
         // Try Foldable mode on a phone that does not fold
         val emulateFoldable by FoldDetector.emulationFlow(context).collectAsStateWithLifecycle()
         DevToggleCard(

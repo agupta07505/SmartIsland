@@ -58,6 +58,7 @@ boolean navigation_enabled
 boolean no_cutout_prompt_done
 boolean notifications_enabled
 boolean oled_black
+boolean show_demo_section
 boolean record_logs
 boolean show_bluetooth_battery
 boolean show_copy_code_chip

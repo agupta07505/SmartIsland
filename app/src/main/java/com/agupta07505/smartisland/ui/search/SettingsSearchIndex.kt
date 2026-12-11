@@ -89,7 +89,10 @@ private class SearchIndexBuilder(val str: (Int) -> String) {
     fun detail(section: FeatureDetailSection) = SearchTarget.Detail(section)
 }
 
-internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearchEntry> {
+internal fun buildSettingsSearchIndex(
+    str: (Int) -> String,
+    showDemoSection: Boolean = false
+): List<SettingsSearchEntry> {
     val index = SearchIndexBuilder(str)
     index.addEventEntries()
     index.addLayoutEntries()
@@ -105,6 +108,7 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     index.addBackupEntries()
     index.addPermissionEntries()
     index.addScreenEntries()
+    if (showDemoSection) index.addDemoEntry()
     return index.out
 }
 
@@ -188,7 +192,9 @@ private fun SearchIndexBuilder.addLayoutEntries() {
         layout, Icons.Rounded.Tune, "",
         listOf("landscape", "camera", "circle", "corner bar", "inset", "rotate", "rotation", "horizontal", "width", "height", "size", "cutout with content")
     )
+}
 
+private fun SearchIndexBuilder.addDemoEntry() {
     add(
         "demo", str(R.string.tab_demo), SearchTarget.Tab(StudioTab.Demo), str(R.string.tab_demo),
         Icons.Rounded.FlashOn, "", listOf("sample", "test", "preview", "show card", "try")

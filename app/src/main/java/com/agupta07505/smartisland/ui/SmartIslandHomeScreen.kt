@@ -107,6 +107,9 @@ internal enum class StudioTab {
     Settings
 }
 
+internal fun StudioTab.visibleTab(showDemoSection: Boolean): StudioTab =
+    if (this == StudioTab.Demo && !showDemoSection) StudioTab.Studio else this
+
 internal enum class FeatureDetailSection {
     NotificationRules,
     AppShortcuts,
@@ -200,6 +203,12 @@ fun SmartIslandHomeScreen(
     val bluetoothGranted by permissions.bluetooth
 
     var selectedTab by rememberSaveable { mutableStateOf(StudioTab.Studio) }
+    val visibleSelectedTab = selectedTab.visibleTab(settings.showDemoSection)
+    LaunchedEffect(settings.showDemoSection) {
+        if (!settings.showDemoSection && selectedTab == StudioTab.Demo) {
+            selectedTab = StudioTab.Studio
+        }
+    }
     var layoutMode by rememberSaveable { mutableStateOf(LayoutMode.Portrait) }
     val editing = rememberEditingProfile(resolvedRepository, settings, layoutMode)
     var activeDetailSection by rememberSaveable { mutableStateOf<FeatureDetailSection?>(null) }
@@ -209,8 +218,11 @@ fun SmartIslandHomeScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchFocus = remember { SearchFocusState() }
     val configuration = LocalConfiguration.current
-    val searchIndex = remember(context, configuration) {
-        buildSettingsSearchIndex { id -> context.getString(id) }
+    val searchIndex = remember(context, configuration, settings.showDemoSection) {
+        buildSettingsSearchIndex(
+            str = { id -> context.getString(id) },
+            showDemoSection = settings.showDemoSection
+        )
     }
     val searchResults = remember(searchIndex, searchQuery) {
         val byId = searchIndex.associateBy { it.item.id }
@@ -226,13 +238,15 @@ fun SmartIslandHomeScreen(
     val onSearchPick: (SettingsSearchEntry) -> Unit = { entry ->
         when (val target = entry.target) {
             is SearchTarget.Tab -> {
-                transitionDirection = if (target.tab.ordinal > selectedTab.ordinal) 1 else -1
-                selectedTab = target.tab
-                target.landscape?.let {
-                    layoutMode = if (it) LayoutMode.Landscape else LayoutMode.Portrait
+                if (target.tab != StudioTab.Demo || settings.showDemoSection) {
+                    transitionDirection = if (target.tab.ordinal > visibleSelectedTab.ordinal) 1 else -1
+                    selectedTab = target.tab
+                    target.landscape?.let {
+                        layoutMode = if (it) LayoutMode.Landscape else LayoutMode.Portrait
+                    }
+                    // Already on the Settings tab: show the normal overview, where the item is
+                    if (target.tab == StudioTab.Settings) searchQuery = ""
                 }
-                // Already on the Settings tab: show the normal overview, where the item is
-                if (target.tab == StudioTab.Settings) searchQuery = ""
             }
             is SearchTarget.Detail -> {
                 transitionDirection = 1
@@ -298,9 +312,10 @@ fun SmartIslandHomeScreen(
         bottomBar = {
             if (activeDetailSection == null) {
                 StudioBottomNavigationBar(
-                    selectedTab = selectedTab,
+                    selectedTab = visibleSelectedTab,
+                    showDemoSection = settings.showDemoSection,
                     onTabSelected = { tab ->
-                        transitionDirection = if (tab.ordinal > selectedTab.ordinal) 1 else -1
+                        transitionDirection = if (tab.ordinal > visibleSelectedTab.ordinal) 1 else -1
                         selectedTab = tab
                     }
                 )
@@ -325,7 +340,7 @@ fun SmartIslandHomeScreen(
             ThemedBackdrop()
             if (detailSection == null) {
                 StudioPage(
-                    selectedTab = selectedTab,
+                    selectedTab = visibleSelectedTab,
                     settings = settings,
                     editing = editing,
                     canEnable = canEnable,
@@ -423,10 +438,12 @@ private fun StudioPage(
             )
 
             StudioTab.Demo -> {
-                DemoSection(
-                    settings = settings,
-                    notificationRepository = resolvedNotificationRepository
-                )
+                if (settings.showDemoSection) {
+                    DemoSection(
+                        settings = settings,
+                        notificationRepository = resolvedNotificationRepository
+                    )
+                }
             }
 
             StudioTab.Settings -> SettingsTab(

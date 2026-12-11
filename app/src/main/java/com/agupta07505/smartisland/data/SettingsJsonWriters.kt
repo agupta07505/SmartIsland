@@ -124,6 +124,7 @@ notificationCooldownSystemEvents.forEach { cooldownSystemEventsArray.put(it) }
 settingsObj.put("notificationCooldownSystemEvents", cooldownSystemEventsArray)
 
 settingsObj.put("developerModeEnabled", developerModeEnabled)
+settingsObj.put("showDemoSection", showDemoSection)
 settingsObj.put("recordLogs", recordLogs)
 settingsObj.put("faceUnlockMode", faceUnlockMode)
 settingsObj.put("faceIdStyle", faceIdStyle)

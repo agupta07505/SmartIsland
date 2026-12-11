@@ -362,6 +362,8 @@
     <string name="card_developer_options_title">Developer Options</string>
     <string name="card_developer_options_desc">Diagnostics, system info &amp; log export</string>
     <string name="detail_title_developer_options">Developer Options</string>
+    <string name="dev_show_demo_title">Show Demo section</string>
+    <string name="dev_show_demo_desc">Add the Demo tab for previewing sample cards. Hidden by default.</string>
     <string name="dev_record_logs_title">Record Application Logs</string>
     <string name="dev_record_logs_desc">Record notifications, overlay lifecycle and exceptions for debugging</string>
     <string name="status_recording_active">RECORDING ACTIVE</string>

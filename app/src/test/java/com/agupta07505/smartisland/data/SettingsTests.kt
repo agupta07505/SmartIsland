@@ -62,6 +62,7 @@ class SmartIslandSettingsTest {
         assertEquals(false, settings.enableNotificationHistory)
         assertEquals(72, settings.notificationHistoryRetentionHours)
         assertEquals(true, settings.developerModeEnabled)
+        assertEquals(false, settings.showDemoSection)
         assertEquals(false, settings.recordLogs)
         assertEquals(false, settings.statusBarHideDynamic)
         assertEquals(false, settings.enableNotchMode)
@@ -96,6 +97,7 @@ class SmartIslandSettingsTest {
     fun toJsonAndFromJsonRoundTrip() {
         val original = SmartIslandSettings(
             enabled = true,
+            showDemoSection = true,
             width = 135f,
             height = 38f,
             xOffset = -15f,

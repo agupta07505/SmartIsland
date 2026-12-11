@@ -322,6 +322,7 @@ private fun SmartIslandSettings.readAppBehaviour(prefs: Preferences): SmartIslan
         showMusicLyrics = prefs[SettingsKeys.ShowMusicLyrics] ?: defaults.showMusicLyrics,
         enableBatteryMode = prefs[SettingsKeys.EnableBatteryMode] ?: defaults.enableBatteryMode,
         developerModeEnabled = prefs[SettingsKeys.DeveloperModeEnabled] ?: defaults.developerModeEnabled,
+        showDemoSection = prefs[SettingsKeys.ShowDemoSection] ?: defaults.showDemoSection,
         recordLogs = prefs[SettingsKeys.RecordLogs] ?: defaults.recordLogs,
         autoExpandDuringDnd = prefs[SettingsKeys.AutoExpandDuringDnd] ?: defaults.autoExpandDuringDnd
     )

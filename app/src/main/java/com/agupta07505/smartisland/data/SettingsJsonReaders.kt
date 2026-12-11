@@ -270,6 +270,7 @@ internal fun SmartIslandSettings.readJsonAppBehaviour(r: BackupReader): SmartIsl
         notificationCooldownSystemEvents = safeStringSet("notificationCooldownSystemEvents",
             defaults.notificationCooldownSystemEvents),
         developerModeEnabled = obj.optBoolean("developerModeEnabled", defaults.developerModeEnabled),
+        showDemoSection = obj.optBoolean("showDemoSection", defaults.showDemoSection),
         recordLogs = obj.optBoolean("recordLogs", defaults.recordLogs),
         faceUnlockMode = obj.optString("faceUnlockMode", defaults.faceUnlockMode)
             .takeIf { it in setOf("face_only", "any") } ?: defaults.faceUnlockMode,
