@@ -183,6 +183,7 @@ object CollapsedPulse {
      * not a repost: a running pulse takes the new state ([refresh]), a settled card pulses again.
      */
     fun flipsInPlace(card: IslandNotification): Boolean {
+        if (card.mode == IslandMode.Volume) return true
         if (card.mode != IslandMode.Bluetooth) return false
         val event = IslandEvent.forNotification(card)
         return event == IslandEvent.AIRPLANE_MODE || event == IslandEvent.DND || event == IslandEvent.MODE
@@ -417,6 +418,7 @@ object CollapsedPulse {
             IslandEvent.VPN_DISCONNECTED,
             IslandEvent.USB_DISCONNECTED,
             IslandEvent.HEADPHONES_DISCONNECTED -> IslandTimings.DISCONNECT_CARD_MS
+            IslandEvent.VOLUME -> IslandTimings.VOLUME_CARD_MS
             else -> IslandTimings.CONNECTIVITY_CARD_MS
         }
     }

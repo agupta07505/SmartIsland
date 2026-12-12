@@ -134,6 +134,7 @@
     <string name="color_screen_recording">Screen Recording</string>
     <string name="color_timer_countdown">Timer &amp; Countdown</string>
     <string name="color_stopwatch_laps">Stopwatch &amp; Laps</string>
+    <string name="color_volume">Volume Progress</string>
     <string name="color_pill_background">Pill Background Color</string>
     <string name="color_pill_background_desc">Main background color of the small pill</string>
     <string name="color_hex_input">Hex Color Code</string>

@@ -23,5 +23,6 @@ enum class IslandMode {
     AudioRecording,
     Timer,
     Stopwatch,
-    CallEnded
+    CallEnded,
+    Volume
 }

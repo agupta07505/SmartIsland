@@ -20,6 +20,7 @@ import com.agupta07505.smartisland.ui.expanded.BATTERY_EXPANDED_HEIGHT
 import com.agupta07505.smartisland.ui.expanded.NAVIGATION_EXPANDED_HEIGHT
 import com.agupta07505.smartisland.ui.expanded.RING_GLANCE_HEIGHT
 import com.agupta07505.smartisland.ui.expanded.SPLIT_ISLAND_GAP
+import com.agupta07505.smartisland.ui.expanded.VOLUME_EXPANDED_HEIGHT
 import com.agupta07505.smartisland.util.AnimationSpeed
 import com.agupta07505.smartisland.util.IdleCloseSequence
 import com.agupta07505.smartisland.util.SECONDARY_RETURN_BASE_MS
@@ -193,6 +194,7 @@ internal fun defaultEstimatedHeightForMode(mode: IslandMode?): Dp {
         // the ring glance cards (timer, stopwatch, Bluetooth) are 94 dp
         IslandMode.Bluetooth, IslandMode.Timer, IslandMode.Stopwatch -> RING_GLANCE_HEIGHT
         IslandMode.Flashlight -> TorchCardSize.ESTIMATE_HEIGHT_DP.dp
+        IslandMode.Volume -> VOLUME_EXPANDED_HEIGHT
         IslandMode.ScreenRecording, IslandMode.AudioRecording -> 115.dp
         IslandMode.Empty, null -> 135.dp
     }

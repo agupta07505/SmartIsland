@@ -10,6 +10,7 @@ package com.agupta07505.smartisland.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,9 +36,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -66,7 +67,9 @@ import com.agupta07505.smartisland.ui.components.batteryVisualColor
 import com.agupta07505.smartisland.ui.components.resolveBatteryVisual
 import com.agupta07505.smartisland.ui.expanded.cardAccentColor
 import com.agupta07505.smartisland.util.AnimationSpeed
+import com.agupta07505.smartisland.util.SystemAnimScale
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import com.agupta07505.smartisland.ui.IslandText as Text
 
 /**
@@ -268,6 +271,7 @@ internal fun PulsePeakLayer(
                     settings.height, settings.cornerRadius, notch, PROGRESS_BOTTOM_DP, PROGRESS_INSET_MIN_DP
                 ),
                 animSpeed = animSpeed,
+                resetKey = card.key,
                 modifier = Modifier.align(Alignment.BottomStart)
             )
         }
@@ -284,9 +288,10 @@ private fun PulseProgressLine(
     color: Color,
     insetDp: Float,
     animSpeed: AnimationSpeed,
+    resetKey: Any? = null,
     modifier: Modifier = Modifier
 ) {
-    val shown = rememberPulseProgress(target, animSpeed)
+    val shown = rememberPulseProgress(target, animSpeed, resetKey)
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -306,16 +311,35 @@ private fun PulseProgressLine(
 
 /** The line's fill: it starts shortly after the pulse does, then follows [target]. */
 @Composable
-internal fun rememberPulseProgress(target: Float, animSpeed: AnimationSpeed): State<Float> {
-    val shown = remember { Animatable(0f) }
-    var started by remember { mutableStateOf(false) }
-    LaunchedEffect(target) {
-        if (!started) {
+internal fun rememberPulseProgress(
+    target: Float,
+    animSpeed: AnimationSpeed,
+    resetKey: Any? = null
+): State<Float> {
+    val shown = remember(resetKey) { Animatable(0f) }
+    val latestTarget by rememberUpdatedState(target)
+    LaunchedEffect(resetKey, animSpeed) {
+        if (!SystemAnimScale.animationsOff()) {
             delay(animSpeed.durationMs(PROGRESS_FILL_DELAY_MS).toLong())
-            started = true
-            shown.animateTo(target, tween(animSpeed.durationMs(PROGRESS_FILL_MS), easing = PROGRESS_FILL_EASING))
-        } else {
-            shown.animateTo(target, tween(animSpeed.durationMs(PROGRESS_FOLLOW_MS), easing = LinearEasing))
+        }
+        var first = true
+        snapshotFlow { latestTarget }.collectLatest { value ->
+            if (first) {
+                first = false
+                val spec = if (SystemAnimScale.animationsOff()) {
+                    snap<Float>()
+                } else {
+                    tween<Float>(animSpeed.durationMs(PROGRESS_FILL_MS), easing = PROGRESS_FILL_EASING)
+                }
+                shown.animateTo(value, spec)
+            } else {
+                val spec = if (SystemAnimScale.animationsOff()) {
+                    snap<Float>()
+                } else {
+                    tween<Float>(animSpeed.durationMs(PROGRESS_FOLLOW_MS), easing = LinearEasing)
+                }
+                shown.animateTo(value, spec)
+            }
         }
     }
     return shown.asState()

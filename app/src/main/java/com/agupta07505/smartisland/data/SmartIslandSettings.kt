@@ -51,7 +51,8 @@ data class ModeColors(
     val flashlightColor: Long = 0xFFF59E0BL,
     val screenRecordingColor: Long = 0xFFEF4444L,
     val timerColor: Long = 0xFFF59E0BL,
-    val stopwatchColor: Long = 0xFF06B6D4L
+    val stopwatchColor: Long = 0xFF06B6D4L,
+    val volumeColor: Long = 0xFF38BDF8L
 )
 
 data class SmartIslandSettings(
@@ -337,6 +338,7 @@ data class SmartIslandSettings(
     val screenRecordingColor: Long get() = modeColors.screenRecordingColor
     val timerColor: Long get() = modeColors.timerColor
     val stopwatchColor: Long get() = modeColors.stopwatchColor
+    val volumeColor: Long get() = modeColors.volumeColor
 
     val iconScale: Float
         get() = normalizeScalePercent(iconScalePercent) / 100f
@@ -412,6 +414,7 @@ data class SmartIslandSettings(
             IslandMode.Timer -> modeColors.copy(timerColor = color)
             IslandMode.Stopwatch -> modeColors.copy(stopwatchColor = color)
             IslandMode.Notification -> modeColors.copy(notificationDotColor = color)
+            IslandMode.Volume -> modeColors.copy(volumeColor = color)
             IslandMode.Empty -> modeColors
         }
         return copy(modeColors = colors, cardEventColor = color)

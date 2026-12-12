@@ -395,7 +395,16 @@ class SmartIslandOverlayService : AccessibilityService() {
      * ([OverlayComposeView])
      */
     override fun onKeyEvent(event: KeyEvent?): Boolean {
-        if (event?.keyCode != KeyEvent.KEYCODE_BACK || destroyed || !viewModelHolder.ready) return false
+        if (destroyed || !viewModelHolder.ready || event == null) return false
+        if (event.action == KeyEvent.ACTION_DOWN &&
+            (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+                event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+                event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE)
+        ) {
+            eventMonitors?.onVolumeKeyPressed(event.keyCode)
+            return false
+        }
+        if (event.keyCode != KeyEvent.KEYCODE_BACK) return false
         when (event.action) {
             KeyEvent.ACTION_DOWN -> {
                 if (event.repeatCount > 0) return backKeyTaken
@@ -571,7 +580,11 @@ class SmartIslandOverlayService : AccessibilityService() {
             scope = serviceScope,
             repository = notificationRepository,
             settings = { viewModel.displaySettings.value },
-            shadeOpen = viewModel.shadeOpen
+            shadeOpen = viewModel.shadeOpen,
+            isVolumeCardExpanded = {
+                viewModel.expanded.value &&
+                    viewModel.currentShownNotification()?.mode == IslandMode.Volume
+            }
         ).also { it.start() }
     }
 

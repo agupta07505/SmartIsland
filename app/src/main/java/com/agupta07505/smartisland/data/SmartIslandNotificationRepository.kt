@@ -177,8 +177,9 @@ class SmartIslandNotificationRepository(
                     notif.mode != IslandMode.Music &&
                     notif.mode != IslandMode.Timer &&
                     notif.mode != IslandMode.Stopwatch &&
-                    // The torch card belongs to the system UI package, opening one of its notifications must not end it
-                    notif.mode != IslandMode.Flashlight
+                    // The torch card and volume progress belong to systemui, removing a systemui notification must not end them
+                    notif.mode != IslandMode.Flashlight &&
+                    notif.mode != IslandMode.Volume
             }
         } else {
             _notifications.value.filter { it.packageName == packageName && it.mode == IslandMode.Notification }

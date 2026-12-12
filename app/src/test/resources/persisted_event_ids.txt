@@ -34,6 +34,7 @@ upload
 usb_connected
 usb_disconnected
 vibrate_mode
+volume
 vpn
 vpn_disconnected
 wifi

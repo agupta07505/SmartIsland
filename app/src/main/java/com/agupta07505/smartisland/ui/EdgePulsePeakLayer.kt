@@ -320,7 +320,8 @@ internal fun EdgePulsePeakLayer(
                 cornerDp = cornerDp,
                 onInnerRight = cameraOnLeft,
                 pillWidthDp = fullWidthDp,
-                animSpeed = animSpeed
+                animSpeed = animSpeed,
+                resetKey = card.key
             )
         }
     }
@@ -335,9 +336,10 @@ private fun androidx.compose.foundation.layout.BoxScope.EdgePulseProgressLine(
     cornerDp: Float,
     onInnerRight: Boolean,
     pillWidthDp: Float,
-    animSpeed: AnimationSpeed
+    animSpeed: AnimationSpeed,
+    resetKey: Any? = null
 ) {
-    val shown = rememberPulseProgress(target, animSpeed)
+    val shown = rememberPulseProgress(target, animSpeed, resetKey)
     val inset = EdgePulseLength.lineInsetDp(lengthDp, pillWidthDp, cornerDp, PROGRESS_BOTTOM_DP)
     val x = if (onInnerRight) pillWidthDp - PROGRESS_BOTTOM_DP - PROGRESS_HEIGHT_DP else PROGRESS_BOTTOM_DP
     val trackDp = (lengthDp - 2f * inset).coerceAtLeast(0f)

@@ -34,6 +34,7 @@ settingsObj.put("flashlightColor", flashlightColor)
 settingsObj.put("screenRecordingColor", screenRecordingColor)
 settingsObj.put("timerColor", timerColor)
 settingsObj.put("stopwatchColor", stopwatchColor)
+settingsObj.put("volumeColor", volumeColor)
 val eventColorsObj = JSONObject()
 EventColors.clean(eventColors).forEach { (id, color) -> eventColorsObj.put(id, color) }
 settingsObj.put("eventColors", eventColorsObj)
