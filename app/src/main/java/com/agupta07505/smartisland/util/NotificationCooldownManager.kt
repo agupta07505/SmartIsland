@@ -46,7 +46,8 @@ object NotificationCooldownManager {
         IslandEvent.USB_DISCONNECTED,
         IslandEvent.HEADPHONES_CONNECTED,
         IslandEvent.HEADPHONES_DISCONNECTED,
-        IslandEvent.FLASHLIGHT
+        IslandEvent.FLASHLIGHT,
+        IslandEvent.VOLUME
     )
 
     private const val SYSTEM_KEY_PREFIX = "system:"
@@ -143,7 +144,8 @@ object NotificationCooldownManager {
             mode == IslandMode.Battery ||
             mode == IslandMode.Flashlight ||
             mode == IslandMode.ScreenRecording ||
-            mode == IslandMode.AudioRecording
+            mode == IslandMode.AudioRecording ||
+            mode == IslandMode.Volume
     }
 
     /** Returns and clears the buffered notification once the cooldown has ended. */

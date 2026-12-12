@@ -24,6 +24,7 @@ object IslandPriority {
         IslandMode.Battery,
         IslandMode.Bluetooth,
         IslandMode.CallEnded,
+        IslandMode.Volume,
         IslandMode.Empty -> 50
     }
 
@@ -42,7 +43,7 @@ object IslandPriority {
         IslandEvent.PLUGGED_IN, IslandEvent.PLUGGED_OUT, IslandEvent.FULLY_CHARGED,
         IslandEvent.USB_CONNECTED, IslandEvent.USB_DISCONNECTED,
         IslandEvent.HEADPHONES_CONNECTED, IslandEvent.HEADPHONES_DISCONNECTED,
-        IslandEvent.CALL_ENDED
+        IslandEvent.CALL_ENDED, IslandEvent.VOLUME
     )
 
     fun pulseRank(n: IslandNotification): Int {
@@ -51,6 +52,7 @@ object IslandPriority {
             n.mode == IslandMode.IncomingCall -> 0
             n.mode == IslandMode.Navigation -> 10
             event != null && event in URGENT_PULSE_EVENTS -> 15
+            n.mode == IslandMode.Volume -> 25
             n.mode == IslandMode.Music -> 30 + if (n.mediaIsPlaying) 0 else 1
             n.mode == IslandMode.DownloadUpload -> 40
             isLive(n.mode) -> 20

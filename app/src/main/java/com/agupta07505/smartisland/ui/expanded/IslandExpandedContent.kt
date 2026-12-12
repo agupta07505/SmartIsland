@@ -387,6 +387,7 @@ internal fun clampCardHeightForMode(mode: IslandMode?, height: Dp): Dp = when (m
     IslandMode.AudioRecording -> height.coerceIn(72.dp, 130.dp)
     IslandMode.Timer -> height.coerceIn(72.dp, 130.dp)
     IslandMode.Stopwatch -> height.coerceIn(72.dp, 130.dp)
+    IslandMode.Volume -> height.coerceIn(72.dp, 148.dp)
     else -> height.coerceIn(80.dp, 160.dp)
 }
 
@@ -403,6 +404,7 @@ internal fun cardAccentColor(notification: IslandNotification, settings: SmartIs
         IslandMode.ScreenRecording, IslandMode.AudioRecording -> Color(settings.screenRecordingColor)
         IslandMode.Timer -> Color(settings.timerColor)
         IslandMode.Stopwatch -> Color(settings.stopwatchColor)
+        IslandMode.Volume -> Color(settings.volumeColor)
         else -> Color(settings.notificationDotColor)
     }
 
@@ -575,6 +577,11 @@ internal fun BoxScope.ModeCardContent(
             bottomPadding = bottomPadding,
             settings = settings
         )
+        IslandMode.Volume -> VolumeExpanded(
+            notification = notification,
+            bottomPadding = bottomPadding,
+            settings = settings
+        )
         IslandMode.ScreenRecording -> ScreenRecordingExpanded(
             notification = notification,
             bottomPadding = bottomPadding,
@@ -626,6 +633,6 @@ internal fun notificationHeightSignature(n: IslandNotification): Int =
 
 internal fun liveCardTextDoesNotChangeHeight(mode: IslandMode?): Boolean = when (mode) {
     IslandMode.Timer, IslandMode.Stopwatch, IslandMode.ScreenRecording, IslandMode.AudioRecording,
-    IslandMode.IncomingCall, IslandMode.Navigation, IslandMode.DownloadUpload -> true
+    IslandMode.IncomingCall, IslandMode.Navigation, IslandMode.DownloadUpload, IslandMode.Volume -> true
     else -> false
 }

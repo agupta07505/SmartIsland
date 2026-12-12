@@ -99,6 +99,7 @@ internal fun eventDefaultColor(event: IslandEvent, settings: SmartIslandSettings
         IslandEvent.SCREEN_RECORDING, IslandEvent.AUDIO_RECORDING -> Color(settings.screenRecordingColor)
         IslandEvent.TIMER, IslandEvent.TIMER_FINISHED -> Color(settings.timerColor)
         IslandEvent.STOPWATCH -> Color(settings.stopwatchColor)
+        IslandEvent.VOLUME -> Color(settings.volumeColor)
         IslandEvent.FACE_UNLOCK -> FACE_ID_NAVY
     }
     return color.toArgb().toLong() and 0xFFFFFFFFL

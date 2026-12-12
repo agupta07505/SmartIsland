@@ -79,6 +79,12 @@ internal class OverlayAppLauncher(
                         }
                         startActivity(intent)
                     }
+                    IslandMode.Volume -> {
+                        val intent = Intent(Settings.ACTION_SOUND_SETTINGS).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(intent)
+                    }
                     IslandMode.Battery -> {
                         val intent = Intent(Intent.ACTION_POWER_USAGE_SUMMARY).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
