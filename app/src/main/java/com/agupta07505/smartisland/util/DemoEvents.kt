@@ -21,6 +21,9 @@ import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
 import com.agupta07505.smartisland.model.IslandTimings
 import com.agupta07505.smartisland.model.ModeKind
+import com.agupta07505.smartisland.model.VolumeDirection
+import com.agupta07505.smartisland.model.VolumeStates
+import com.agupta07505.smartisland.model.VolumeStream
 import com.agupta07505.smartisland.model.ModeStatus
 import com.agupta07505.smartisland.model.TransferKind
 import kotlinx.coroutines.CoroutineScope
@@ -97,6 +100,7 @@ object DemoEvents {
             IslandTimings.CONNECTIVITY_CARD_MS
         IslandEvent.WIFI_DISCONNECTED, IslandEvent.VPN_DISCONNECTED,
         IslandEvent.USB_DISCONNECTED, IslandEvent.HEADPHONES_DISCONNECTED -> IslandTimings.DISCONNECT_CARD_MS
+        IslandEvent.VOLUME -> IslandTimings.VOLUME_CARD_MS
         else -> 0L
     }
 
@@ -186,6 +190,23 @@ private class DemoCards(private val key: String, private val now: Long, private 
             title = "Hotspot on", text = "2 devices connected",
             actionIntents = listOf(button("Turn off")),
             mode = IslandMode.Hotspot, timeMillis = now
+        )
+        IslandEvent.VOLUME -> IslandNotification(
+            key = key,
+            packageName = "com.android.systemui",
+            appName = "System",
+            title = VolumeStream.Music.pulseTitle,
+            text = "67%",
+            category = VolumeStates.encodeCategory(
+                stream = VolumeStream.Music,
+                direction = VolumeDirection.Up,
+                previousPercent = 53,
+                muted = false
+            ),
+            progress = 10,
+            progressMax = 15,
+            mode = IslandMode.Volume,
+            timeMillis = now
         )
         else -> null
     }

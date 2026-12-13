@@ -153,7 +153,8 @@ internal fun SmartIslandSettings.readJsonPillLookAndColors(r: BackupReader): Sma
             flashlightColor = safeColor("flashlightColor", defaults.flashlightColor),
             screenRecordingColor = safeColor("screenRecordingColor", defaults.screenRecordingColor),
             timerColor = safeColor("timerColor", defaults.timerColor),
-            stopwatchColor = safeColor("stopwatchColor", defaults.stopwatchColor)
+            stopwatchColor = safeColor("stopwatchColor", defaults.stopwatchColor),
+            volumeColor = safeColor("volumeColor", defaults.volumeColor)
         ),
         eventColors = readEventColorsObject()
     )

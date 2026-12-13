@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BluetoothConnected
@@ -145,7 +146,9 @@ fun CustomizationsSection(
             FeatureColorConfig("timer", R.string.color_timer_countdown, Icons.Rounded.HourglassBottom,
                 settings.timerColor) { repository.setTimerColor(it) },
             FeatureColorConfig("stopwatch", R.string.color_stopwatch_laps, Icons.Rounded.AvTimer,
-                settings.stopwatchColor) { repository.setStopwatchColor(it) }
+                settings.stopwatchColor) { repository.setStopwatchColor(it) },
+            FeatureColorConfig("volume", R.string.color_volume, Icons.AutoMirrored.Rounded.VolumeUp,
+                settings.volumeColor) { repository.setVolumeColor(it) }
         )
     }
 

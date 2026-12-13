@@ -31,6 +31,7 @@ enum class IslandEvent(val id: String, val label: String, val shortLabel: String
     SILENT("silent_mode", "Silent mode", "Silent", "Modes"),
     DND("dnd", "Do Not Disturb on or off", "DND", "Modes"),
     MODE("mode", "Modes such as Driving or Bedtime (Android 15 and up)", "Mode", "Modes"),
+    VOLUME("volume", "Volume up and down levels", "Volume", "Modes"),
 
     CALL("call", "Incoming and ongoing calls", "Calls", "Activities"),
     CALL_ENDED("call_ended", "Call ended or hung up (with the call length)", "Call end", "Activities"),
@@ -146,6 +147,7 @@ enum class IslandEvent(val id: String, val label: String, val shortLabel: String
             IslandMode.AudioRecording -> AUDIO_RECORDING
             IslandMode.Timer -> if (n.timerFinished) TIMER_FINISHED else TIMER
             IslandMode.Stopwatch -> STOPWATCH
+            IslandMode.Volume -> VOLUME
         }
     }
 }

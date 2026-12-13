@@ -38,6 +38,7 @@ internal object SettingsKeys {
     val ScreenRecordingColor = longPreferencesKey("screen_recording_color")
     val TimerColor = longPreferencesKey("timer_color")
     val StopwatchColor = longPreferencesKey("stopwatch_color")
+    val VolumeColor = longPreferencesKey("volume_color")
     val EnableAppShortcuts = booleanPreferencesKey("enable_app_shortcuts")
     /** Legacy unordered set */
     val ShortcutPackages = stringSetPreferencesKey("shortcut_packages")

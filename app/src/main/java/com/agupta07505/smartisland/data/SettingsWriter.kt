@@ -122,6 +122,7 @@ private fun SmartIslandSettings.writeEventColors(prefs: MutablePreferences) {
         SmartIslandSettings.Default.screenRecordingColor)
     prefs[SettingsKeys.TimerColor] = validColor(timerColor, SmartIslandSettings.Default.timerColor)
     prefs[SettingsKeys.StopwatchColor] = validColor(stopwatchColor, SmartIslandSettings.Default.stopwatchColor)
+    prefs[SettingsKeys.VolumeColor] = validColor(volumeColor, SmartIslandSettings.Default.volumeColor)
     prefs[SettingsKeys.EventColors] = EventColors.encode(eventColors)
 }
 

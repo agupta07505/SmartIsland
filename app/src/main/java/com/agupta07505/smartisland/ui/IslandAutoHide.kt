@@ -64,7 +64,11 @@ internal fun AutoHideEffects(
 }
 
 internal fun autoHideResetKeys(notifications: List<IslandNotification>): List<String> = notifications.map { n ->
-    if (n.mode == IslandMode.Music) "${n.key}|${n.title}|${n.text}" else n.key
+    when (n.mode) {
+        IslandMode.Music -> "${n.key}|${n.title}|${n.text}"
+        IslandMode.Volume -> "${n.key}|${n.progress}|${n.progressMax}|${n.category}"
+        else -> n.key
+    }
 }
 
 internal fun keepsPillVisible(notifications: List<IslandNotification>): Boolean = notifications.any { n ->

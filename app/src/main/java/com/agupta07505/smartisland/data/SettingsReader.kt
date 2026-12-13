@@ -171,7 +171,8 @@ private fun SmartIslandSettings.readEventColors(prefs: Preferences): SmartIsland
             flashlightColor = validColor(prefs[SettingsKeys.FlashlightColor], defaults.flashlightColor),
             screenRecordingColor = validColor(prefs[SettingsKeys.ScreenRecordingColor], defaults.screenRecordingColor),
             timerColor = validColor(prefs[SettingsKeys.TimerColor], defaults.timerColor),
-            stopwatchColor = validColor(prefs[SettingsKeys.StopwatchColor], defaults.stopwatchColor)
+            stopwatchColor = validColor(prefs[SettingsKeys.StopwatchColor], defaults.stopwatchColor),
+            volumeColor = validColor(prefs[SettingsKeys.VolumeColor], defaults.volumeColor)
         ),
         eventColors = EventColors.decode(prefs[SettingsKeys.EventColors])
     )

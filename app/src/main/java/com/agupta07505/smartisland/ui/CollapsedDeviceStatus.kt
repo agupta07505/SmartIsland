@@ -23,6 +23,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeDown
+import androidx.compose.material.icons.automirrored.rounded.VolumeMute
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Battery5Bar
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.BatteryChargingFull
@@ -54,6 +58,7 @@ import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PulseValueText
 import com.agupta07505.smartisland.model.StateWords
+import com.agupta07505.smartisland.model.VolumeStates
 import com.agupta07505.smartisland.ui.components.BatteryVisual
 import com.agupta07505.smartisland.ui.components.batteryVisualColor
 import com.agupta07505.smartisland.ui.components.resolveBatteryVisual
@@ -311,4 +316,71 @@ internal fun isPlainBluetooth(notification: IslandNotification?): Boolean {
 internal fun bluetoothBatteryLevel(notification: IslandNotification?): Int? = notification?.let { notif ->
     if (notif.progress in 1..100 && notif.progressMax == 100) notif.progress
     else Regex("(\\d{1,3})%").find(notif.text)?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(0, 100)
+}
+
+internal fun volumeAccent(notification: IslandNotification?, settings: SmartIslandSettings): Color =
+    Color(settings.cardEventColor ?: settings.volumeColor)
+
+internal fun volumeIconFor(percent: Int, muted: Boolean) = when (VolumeStates.glyphTier(percent, muted)) {
+    0 -> Icons.AutoMirrored.Rounded.VolumeOff
+    1 -> Icons.AutoMirrored.Rounded.VolumeMute
+    2 -> Icons.AutoMirrored.Rounded.VolumeDown
+    else -> Icons.AutoMirrored.Rounded.VolumeUp
+}
+
+@Composable
+internal fun VolumeCollapsedGlyph(notification: IslandNotification?, settings: SmartIslandSettings) {
+    val percent = notification?.let { VolumeStates.percentOf(it) } ?: 0
+    val muted = notification?.let { VolumeStates.isMuted(it) } ?: false
+    val fraction = notification?.let { VolumeStates.fractionOf(it) } ?: 0f
+    val animatedFraction by animateFloatAsState(
+        targetValue = fraction,
+        animationSpec = pulseMorphSpec(),
+        label = "VolumeGlyphRing"
+    )
+    val accent = morphColor(volumeAccent(notification, settings))
+    val icon = volumeIconFor(percent, muted)
+    val direction = rememberMorphDirection(notification?.category)
+    val sizeDp = settings.pillGlyphDp(22f)
+    Box(
+        modifier = Modifier
+            .size(sizeDp.dp)
+            .clip(CircleShape)
+            .background(accent.copy(alpha = 0.2f)),
+        contentAlignment = Alignment.Center
+    ) {
+        SmoothCircularRingProgress(
+            progress = animatedFraction,
+            color = accent,
+            trackColor = accent.copy(alpha = 0.25f),
+            modifier = Modifier.matchParentSize()
+        )
+        MorphSwap(icon, direction = direction) { shown ->
+            Icon(
+                imageVector = shown,
+                contentDescription = "Volume",
+                tint = accent,
+                modifier = Modifier.size((sizeDp * (14f / 22f)).dp)
+            )
+        }
+    }
+}
+
+@Composable
+internal fun VolumeCollapsedRight(notification: IslandNotification?, settings: SmartIslandSettings) {
+    val percent = notification?.let { VolumeStates.percentOf(it) } ?: 0
+    val accent = morphColor(volumeAccent(notification, settings))
+    val direction = rememberMorphDirection(notification?.category)
+    MorphSwap(
+        target = "$percent%",
+        enabled = notification?.canMorph() == true,
+        direction = direction
+    ) { shown ->
+        FitSlotText(
+            text = shown,
+            color = accent,
+            fontWeight = FontWeight.Bold,
+            compact = shown.removeSuffix("%")
+        )
+    }
 }

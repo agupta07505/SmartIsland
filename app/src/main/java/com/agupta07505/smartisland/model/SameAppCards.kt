@@ -12,7 +12,8 @@ private fun IslandNotification.canGroupByApp(): Boolean = when (mode) {
     IslandMode.Battery,
     IslandMode.Bluetooth,
     IslandMode.Hotspot,
-    IslandMode.Flashlight -> false
+    IslandMode.Flashlight,
+    IslandMode.Volume -> false
     else -> true
 }
 
