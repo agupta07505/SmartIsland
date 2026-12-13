@@ -10,6 +10,7 @@ on:
     paths:
       - "app/build.gradle.kts"
       - ".github/workflows/release.yml"
+      - ".github/workflows/generate_release_notes.py"
       - "settings.gradle.kts"
   workflow_dispatch:
 
@@ -151,6 +152,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: read
 
     steps:
       - name: Check out repository
@@ -163,80 +165,27 @@ jobs:
         with:
           name: SmartIsland-release
 
-      - name: Resolve changelog range
-        id: changelog_range
-        run: |
-          LAST_TAG="$(git describe --tags --abbrev=0 --match "v*" 2>/dev/null || true)"
-          if [ -n "$LAST_TAG" ]; then
-            FROM_REF="$LAST_TAG"
-          else
-            FROM_REF="$(git rev-list --max-parents=0 HEAD | tail -n 1)"
-          fi
-
-          echo "from_ref=$FROM_REF" >> "$GITHUB_OUTPUT"
-          echo "to_ref=${{ github.sha }}" >> "$GITHUB_OUTPUT"
-
-      - name: Build changelog
-        id: build_changelog
-        uses: mikepenz/release-changelog-builder-action@v6
-        with:
-          mode: "COMMIT"
-          fromTag: ${{ steps.changelog_range.outputs.from_ref }}
-          toTag: ${{ steps.changelog_range.outputs.to_ref }}
-          configurationJson: |
-            {
-              "template": "# Changelog\n\n#{{CHANGELOG}}\n\n<details>\n<summary>Other changes</summary>\n\n#{{UNCATEGORIZED}}\n</details>\n",
-              "pr_template": "- #{{TITLE}} — by @#{{AUTHOR}}",
-              "categories": [
-                { "title": "## Features", "labels": ["feat", "feature"] },
-                { "title": "## Fixes", "labels": ["fix", "bug"] },
-                { "title": "## Performance", "labels": ["perf"] },
-                { "title": "## Refactors", "labels": ["refactor"] },
-                { "title": "## Documentation", "labels": ["docs"] },
-                { "title": "## Build / CI", "labels": ["build", "ci"] }
-              ],
-              "label_extractor": [
-                {
-                  "pattern": "^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test){1}(\\([\\w\\-\\.]+\\))?(!)?: .*$",
-                  "on_property": "title",
-                  "target": "$1"
-                }
-              ]
-            }
+      - name: Generate release notes
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/workflows/generate_release_notes.py \
+            --repo "${{ github.repository }}" \
+            --version "${{ needs.check-version.outputs.new_version }}" \
+            --apk-name "${{ needs.build-release.outputs.apk_name }}" \
+            --to-ref "${{ github.sha }}" \
+            --output release_notes.md
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          APK_NAME: ${{ needs.build-release.outputs.apk_name }}
-          VERSION_TAG: ${{ needs.build-release.outputs.version_tag }}
         run: |
-          ASSET="$APK_NAME"
-
-          cat > release_notes.md <<EOF
-          > **Smart Island $VERSION_TAG** brings a lightweight, privacy-conscious Dynamic Island experience to Android with glanceable notifications, calls, media controls, battery status, and quick app shortcuts.
-
-          ${{ steps.build_changelog.outputs.changelog }}
-
-          ## Download and install
-
-          Download the signed Android APK: **[$APK_NAME](https://github.com/$GH_REPO/releases/download/$VERSION_TAG/$APK_NAME)**
-
-          Smart Island supports **Android 8.0 and newer**.
-
-          > Android may ask you to allow installation from your browser or file manager. After installation, Smart Island guides you through the overlay and notification permissions it needs.
-
-          ## Project links
-
-          [Features and setup](https://github.com/$GH_REPO#readme) · [Privacy](https://github.com/$GH_REPO/blob/main/PRIVACY.md) · [Report a bug](https://github.com/$GH_REPO/issues/new?template=bug_report.md) · [Request a feature](https://github.com/$GH_REPO/issues/new?template=feature_request.md)
-
-          ---
-          EOF
+          ASSET="${{ needs.build-release.outputs.apk_name }}"
+          VERSION_TAG="${{ needs.build-release.outputs.version_tag }}"
 
           if gh release view "$VERSION_TAG" >/dev/null 2>&1; then
             gh release upload "$VERSION_TAG" "$ASSET" --clobber
+            gh release edit "$VERSION_TAG" --notes-file release_notes.md
           else
             gh release create "$VERSION_TAG" "$ASSET" \
               --title "Smart Island $VERSION_TAG - Android Dynamic Island" \
