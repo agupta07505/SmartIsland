@@ -15,8 +15,16 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import com.agupta07505.smartisland.util.HapticKind
+import com.agupta07505.smartisland.util.HapticStrength
+import com.agupta07505.smartisland.util.IslandHaptics
+import com.agupta07505.smartisland.util.VolumeActionOutcome
+import com.agupta07505.smartisland.util.VolumeStreams
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -34,6 +42,9 @@ import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -47,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,6 +70,7 @@ import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PulseValueText
 import com.agupta07505.smartisland.model.StateWords
+import com.agupta07505.smartisland.model.VolumeRingerMode
 import com.agupta07505.smartisland.model.VolumeStates
 import com.agupta07505.smartisland.ui.components.BatteryVisual
 import com.agupta07505.smartisland.ui.components.batteryVisualColor
@@ -358,10 +371,69 @@ internal fun VolumeCollapsedGlyph(notification: IslandNotification?, settings: S
         MorphSwap(icon, direction = direction) { shown ->
             Icon(
                 imageVector = shown,
-                contentDescription = "Volume",
+                contentDescription = stringResource(R.string.vol_cd_glyph),
                 tint = accent,
                 modifier = Modifier.size((sizeDp * (14f / 22f)).dp)
             )
+        }
+    }
+}
+
+internal fun ringerIconFor(mode: VolumeRingerMode) = when (mode) {
+    VolumeRingerMode.Normal -> Icons.Rounded.NotificationsActive
+    VolumeRingerMode.Vibrate -> Icons.Rounded.Vibration
+    VolumeRingerMode.Silent -> Icons.Rounded.NotificationsOff
+}
+
+internal fun ringerTintFor(mode: VolumeRingerMode, accent: Color): Color = when (mode) {
+    VolumeRingerMode.Normal -> accent
+    VolumeRingerMode.Vibrate -> Color(0xFFF59E0B)
+    VolumeRingerMode.Silent -> Color(0xFFEF4444)
+}
+
+@Composable
+internal fun VolumeRingerCompanionGlyph(
+    notification: IslandNotification,
+    settings: SmartIslandSettings
+) {
+    val cardSettings = settings.forCard(notification)
+    val accent = morphColor(volumeAccent(notification, cardSettings))
+    val ringerMode = VolumeStates.ringerModeOf(notification)
+    val tint = ringerTintFor(ringerMode, accent)
+    val sizeDp = cardSettings.pillGlyphDp(22f)
+    Box(
+        modifier = Modifier
+            .size(sizeDp.dp)
+            .clip(CircleShape)
+            .background(tint.copy(alpha = 0.2f))
+            .border(1.25.dp, tint.copy(alpha = 0.45f), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        MorphSwap(ringerMode, direction = 1) { shown ->
+            Icon(
+                imageVector = ringerIconFor(shown),
+                contentDescription = stringResource(
+                    R.string.vol_ringer_cd_cycle,
+                    stringResource(VolumeStreams.ringerLabelRes(shown))
+                ),
+                tint = tint,
+                modifier = Modifier.size((sizeDp * (13f / 22f)).dp)
+            )
+        }
+    }
+}
+
+internal fun onVolumeRingerBubbleTap(context: Context, wiring: IslandWiring) {
+    IslandHaptics.play(context, HapticStrength.fromId(wiring.view.settings.hapticStrength), HapticKind.Swipe)
+    val (_, outcome) = VolumeStreams.cycleRingerMode(context)
+    if (outcome is VolumeActionOutcome.DndAccessRequired) {
+        Toast.makeText(
+            context.applicationContext,
+            context.getString(R.string.vol_mute_rejected_notice),
+            Toast.LENGTH_SHORT
+        ).show()
+        if (!wiring.view.expanded) {
+            wiring.actions.expand.setExpanded(true)
         }
     }
 }

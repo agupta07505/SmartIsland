@@ -124,6 +124,16 @@ private fun SearchIndexBuilder.addEventEntries() {
             rowKey = eventSearchKey(event)
         )
     }
+    add(
+        "event.volume.replace_panel",
+        str(R.string.toggle_replace_volume_panel_title),
+        SearchTarget.Tab(StudioTab.Studio),
+        home,
+        iconFor(IslandEvent.VOLUME),
+        str(R.string.toggle_replace_volume_panel_desc),
+        listOf("volume", "panel", "hardware", "buttons", "keys", "replace", "system volume", "dnd"),
+        rowKey = "event.volume.replace_panel"
+    )
 }
 
 private fun SearchIndexBuilder.addLayoutEntries() {

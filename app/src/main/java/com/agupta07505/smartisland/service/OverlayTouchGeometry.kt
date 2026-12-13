@@ -26,9 +26,8 @@ import com.agupta07505.smartisland.model.SideCamera
 import com.agupta07505.smartisland.model.bandCentreFromScreenCentreDp
 import com.agupta07505.smartisland.model.cameraCentreInPill
 import com.agupta07505.smartisland.model.centreBandOverlapsCutout
-import com.agupta07505.smartisland.model.cutoutCardCount
 import com.agupta07505.smartisland.model.cutoutTouchTarget
-import com.agupta07505.smartisland.model.hasSecondaryCutout
+import com.agupta07505.smartisland.model.hasCompanionCutout
 import com.agupta07505.smartisland.model.notchCompanionPlan
 import com.agupta07505.smartisland.ui.IslandViewModel
 import com.agupta07505.smartisland.ui.collapsedGroupSpan
@@ -247,10 +246,8 @@ internal class OverlayTouchGeometry(
     ): CollapsedGroupTouch {
         val density = resources.displayMetrics.density
         val screenWidth = rotation.screenWidthPxNow()
-        val isSplitMode = hasSecondaryCutout(
-            cutoutCardCount(
-                viewModel.visibleNotifications.value, expanded = false
-            )
+        val isSplitMode = hasCompanionCutout(
+            viewModel.visibleNotifications.value, expanded = false, currentIndex = viewModel.selectedIndex.value
         )
         val isCircleLeft = circleLeftNow(settingsVal, isLandscapeNow)
         val mainWidthPx = settingsVal.width * density

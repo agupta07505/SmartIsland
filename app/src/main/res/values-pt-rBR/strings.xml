@@ -1008,4 +1008,33 @@
     <string name="network_consent_card_body">Letras sincronizadas online (lrclib.net) e localização de saída VPN (ipwho.is / ipapi.co) ficam desativadas até você permitir. Suas notificações nunca saem do aparelho.</string>
     <string name="network_consent_keep_off">Manter desativado</string>
     <string name="network_consent_enable_optional">Ativar ambos</string>
+
+    <!-- Controles de volume e modo de toque -->
+    <string name="vol_stream_music_pulse">Volume</string>
+    <string name="vol_stream_music_expanded">Volume de mídia</string>
+    <string name="vol_stream_ring_pulse">Volume do toque</string>
+    <string name="vol_stream_ring_expanded">Volume do toque</string>
+    <string name="vol_stream_call_pulse">Volume de chamada</string>
+    <string name="vol_stream_call_expanded">Volume em chamada</string>
+    <string name="vol_stream_alarm_pulse">Volume do alarme</string>
+    <string name="vol_stream_alarm_expanded">Volume do alarme</string>
+    <string name="vol_stream_notification_pulse">Notificações</string>
+    <string name="vol_stream_notification_expanded">Volume de notificações</string>
+    <string name="vol_stream_system_pulse">Volume do sistema</string>
+    <string name="vol_stream_system_expanded">Volume do sistema</string>
+    <string name="vol_state_muted">Silenciado</string>
+    <string name="vol_cd_glyph">Volume</string>
+    <string name="vol_cd_toggle_mute">Alternar mudo</string>
+    <string name="vol_cd_down">Diminuir volume</string>
+    <string name="vol_cd_up">Aumentar volume</string>
+    <string name="vol_ringer_normal">Som</string>
+    <string name="vol_ringer_vibrate">Vibrar</string>
+    <string name="vol_ringer_silent">Silencioso</string>
+    <string name="vol_ringer_cd_cycle">Modo de toque: %1$s. Toque para alternar</string>
+    <string name="vol_dnd_permission_title">Acesso a Não Perturbe necessário para Silencioso / silenciar toque</string>
+    <string name="vol_dnd_permission_action">Permitir DND</string>
+    <string name="vol_mute_rejected_notice">O Android exige acesso a Não Perturbe para alternar o modo de toque ou silenciar</string>
+    <string name="toggle_replace_volume_panel_title">Substituir painel de volume do sistema</string>
+    <string name="toggle_replace_volume_panel_desc">Intercepta os botões físicos de volume para mostrar só o Smart Island. Passa para o sistema em chamadas, tela de bloqueio, câmera, TalkBack e apps excluídos.</string>
+    <string name="toggle_replace_volume_panel_dnd_note">Conceda acesso a Não Perturbe para silenciar o toque ou usar o modo Silencioso diretamente.</string>
 </resources>

@@ -10,8 +10,6 @@ package com.agupta07505.smartisland.ui.sections
 import android.Manifest
 import android.content.Context
 import android.content.Intent
-import com.agupta07505.smartisland.util.NetworkGate
-import com.agupta07505.smartisland.util.NetworkPurpose
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.location.LocationManager
@@ -107,9 +105,14 @@ import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.model.IslandEvent
+import com.agupta07505.smartisland.ui.components.AppSwitchRow
 import com.agupta07505.smartisland.ui.components.CollapsibleCard
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.ui.search.searchAnchor
+import com.agupta07505.smartisland.util.DndModeReader
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
+import com.agupta07505.smartisland.util.VolumeStreams
 import com.agupta07505.smartisland.util.runCatchingLogged
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -352,6 +355,29 @@ private fun EventGroupContent(
             locationOn = locationOn,
             onRequestLocation = onRequestLocation
         )
+
+        if (!landscape && events.any { it == IslandEvent.VOLUME }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .searchAnchor("event.volume.replace_panel"),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                AppSwitchRow(
+                    title = stringResource(R.string.toggle_replace_volume_panel_title),
+                    subtitle = stringResource(R.string.toggle_replace_volume_panel_desc),
+                    checked = settings.replaceSystemVolumePanel,
+                    onCheckedChange = { checked -> scope.launch { repository.setReplaceSystemVolumePanel(checked) } }
+                )
+                if (settings.replaceSystemVolumePanel && !DndModeReader.hasPolicyAccess(context)) {
+                    EventNote(
+                        text = stringResource(R.string.toggle_replace_volume_panel_dnd_note),
+                        actionLabel = stringResource(R.string.event_action_grant),
+                        onAction = { VolumeStreams.openNotificationPolicySettings(context) }
+                    )
+                }
+            }
+        }
     }
 }
 

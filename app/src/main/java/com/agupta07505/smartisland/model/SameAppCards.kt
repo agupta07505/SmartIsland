@@ -102,3 +102,12 @@ fun siblingPickerCutoutActive(cards: List<IslandNotification>, currentIndex: Int
     expanded && nextSameAppIndex(cards, currentIndex) >= 0
 
 fun hasSecondaryCutout(notificationCount: Int): Boolean = notificationCount >= 2
+
+fun hasVolumeRingerCompanion(cards: List<IslandNotification>, expanded: Boolean, currentIndex: Int = 0): Boolean =
+    !expanded &&
+        cards.getOrNull(currentIndex)?.mode == IslandMode.Volume &&
+        secondaryCardIndex(cards, currentIndex, expanded = false) < 0
+
+fun hasCompanionCutout(cards: List<IslandNotification>, expanded: Boolean, currentIndex: Int = 0): Boolean =
+    hasSecondaryCutout(cutoutCardCount(cards, expanded, currentIndex)) ||
+        hasVolumeRingerCompanion(cards, expanded, currentIndex)

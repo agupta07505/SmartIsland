@@ -259,6 +259,7 @@ internal fun SmartIslandSettings.readJsonAppBehaviour(r: BackupReader): SmartIsl
         networkLyricsEnabled = obj.optBoolean("networkLyricsEnabled", defaults.networkLyricsEnabled),
         networkVpnLocationEnabled = obj.optBoolean("networkVpnLocationEnabled", defaults.networkVpnLocationEnabled),
         networkConsentPromptShown = obj.optBoolean("networkConsentPromptShown", defaults.networkConsentPromptShown),
+        replaceSystemVolumePanel = obj.optBoolean("replaceSystemVolumePanel", defaults.replaceSystemVolumePanel),
         detectTransfersBySpeed = obj.optBoolean("detectTransfersBySpeed", defaults.detectTransfersBySpeed),
         enableNotificationHistory = obj.optBoolean("enableNotificationHistory", defaults.enableNotificationHistory),
         notificationHistoryRetentionHours = obj.optInt("notificationHistoryRetentionHours",

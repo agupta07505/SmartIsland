@@ -15,10 +15,18 @@ import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandPriority
 import com.agupta07505.smartisland.model.IslandTimings
+import com.agupta07505.smartisland.model.NotchEarContent
 import com.agupta07505.smartisland.model.PulsePeak
 import com.agupta07505.smartisland.model.VolumeDirection
+import com.agupta07505.smartisland.model.VolumeKeyContext
+import com.agupta07505.smartisland.model.VolumeKeyPressTracker
+import com.agupta07505.smartisland.model.VolumeKeyRules
+import com.agupta07505.smartisland.model.VolumeRingerMode
 import com.agupta07505.smartisland.model.VolumeStates
 import com.agupta07505.smartisland.model.VolumeStream
+import com.agupta07505.smartisland.model.hasCompanionCutout
+import com.agupta07505.smartisland.model.hasVolumeRingerCompanion
+import com.agupta07505.smartisland.model.notchCompanionPlan
 import com.agupta07505.smartisland.ui.CollapsedPulseDriver
 import com.agupta07505.smartisland.ui.autoHideResetKeys
 import com.agupta07505.smartisland.ui.expanded.liveCardTextDoesNotChangeHeight
@@ -245,5 +253,71 @@ class VolumeProgressTests {
         val perCard = customized.forCard(card)
         assertEquals(customColor, perCard.volumeColor)
         assertEquals(customColor, perCard.cardEventColor)
+    }
+
+    @Test
+    fun ringerModeWireFormatAndCompanionVisibilityRules() {
+        assertEquals(VolumeRingerMode.Vibrate, VolumeRingerMode.Normal.next())
+        assertEquals(VolumeRingerMode.Silent, VolumeRingerMode.Vibrate.next())
+        assertEquals(VolumeRingerMode.Normal, VolumeRingerMode.Silent.next())
+
+        val card = volumeCard()
+        assertEquals(VolumeRingerMode.Normal, VolumeStates.ringerModeOf(card))
+
+        val silentCard = VolumeStates.withRingerMode(card, VolumeRingerMode.Silent)
+        assertEquals(VolumeRingerMode.Silent, VolumeStates.ringerModeOf(silentCard))
+        assertEquals(card.progress, silentCard.progress)
+        assertEquals(VolumeStream.Music, VolumeStates.streamOf(silentCard))
+
+        // Solo collapsed Volume card shows separate circular ringer-mode companion.
+        val solo = listOf(silentCard)
+        assertTrue(hasVolumeRingerCompanion(solo, expanded = false, currentIndex = 0))
+        assertTrue(hasCompanionCutout(solo, expanded = false, currentIndex = 0))
+        assertEquals(NotchEarContent.VolumeRinger, notchCompanionPlan(solo, currentIndex = 0, expanded = false).earContent)
+
+        // Expanded Volume card or competing notification does not double-claim secondary bubble.
+        assertFalse(hasVolumeRingerCompanion(solo, expanded = true, currentIndex = 0))
+        val music = volumeCard().copy(key = "music_1", mode = IslandMode.Music)
+        assertFalse(hasVolumeRingerCompanion(listOf(silentCard, music), expanded = false, currentIndex = 0))
+        assertEquals(NotchEarContent.OtherEvent, notchCompanionPlan(listOf(silentCard, music), currentIndex = 0, expanded = false).earContent)
+    }
+
+    @Test
+    fun volumeKeyInterceptionPassesThroughOnEveryBypassConditionAndPairsDownUp() {
+        val base = VolumeKeyContext(
+            enabled = true,
+            volumeEventEnabled = true,
+            replaceSystemVolumePanel = true,
+            inCallOrRinging = false,
+            lockScreenActive = false,
+            screenInteractive = true,
+            cameraAppInFront = false,
+            talkBackActive = false,
+            appExcluded = false
+        )
+        assertTrue(VolumeKeyRules.shouldIntercept(base))
+        assertFalse(VolumeKeyRules.shouldIntercept(base.copy(enabled = false)))
+        assertFalse(VolumeKeyRules.shouldIntercept(base.copy(volumeEventEnabled = false)))
+        assertFalse(VolumeKeyRules.shouldIntercept(base.copy(replaceSystemVolumePanel = false)))
+        assertFalse(VolumeKeyRules.shouldIntercept(base.copy(inCallOrRinging = true)))
+        assertFalse(VolumeKeyRules.shouldIntercept(base.copy(lockScreenActive = true)))
+        assertFalse(VolumeKeyRules.shouldIntercept(base.copy(screenInteractive = false)))
+        assertFalse(VolumeKeyRules.shouldIntercept(base.copy(cameraAppInFront = true)))
+        assertFalse(VolumeKeyRules.shouldIntercept(base.copy(talkBackActive = true)))
+        assertFalse(VolumeKeyRules.shouldIntercept(base.copy(appExcluded = true)))
+
+        val tracker = VolumeKeyPressTracker()
+        var steps = 0
+        // Down + repeat + Up are consumed consistently.
+        assertTrue(tracker.onKey(VolumeKeyRules.KEYCODE_VOLUME_DOWN, VolumeKeyRules.ACTION_DOWN, 0, base) { _, _ -> steps++; true })
+        assertTrue(tracker.onKey(VolumeKeyRules.KEYCODE_VOLUME_DOWN, VolumeKeyRules.ACTION_DOWN, 1, base) { _, _ -> steps++; true })
+        assertTrue(tracker.onKey(VolumeKeyRules.KEYCODE_VOLUME_DOWN, VolumeKeyRules.ACTION_UP, 0, base) { _, _ -> false })
+        assertEquals(2, steps)
+        // Stray UP after consumption is not swallowed.
+        assertFalse(tracker.onKey(VolumeKeyRules.KEYCODE_VOLUME_DOWN, VolumeKeyRules.ACTION_UP, 0, base) { _, _ -> false })
+
+        // Exception during handler passes key through to Android and clears state.
+        assertFalse(tracker.onKey(VolumeKeyRules.KEYCODE_VOLUME_UP, VolumeKeyRules.ACTION_DOWN, 0, base) { _, _ -> error("boom") })
+        assertFalse(tracker.onKey(VolumeKeyRules.KEYCODE_VOLUME_UP, VolumeKeyRules.ACTION_UP, 0, base) { _, _ -> false })
     }
 }

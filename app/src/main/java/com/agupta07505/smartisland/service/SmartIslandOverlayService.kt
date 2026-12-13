@@ -15,21 +15,25 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -45,9 +49,12 @@ import com.agupta07505.smartisland.data.collapsedCompanionSizeDp
 import com.agupta07505.smartisland.data.forOrientation
 import com.agupta07505.smartisland.model.BackStepRules
 import com.agupta07505.smartisland.model.ExemptMode
+import com.agupta07505.smartisland.model.IslandEvent
 import com.agupta07505.smartisland.model.IslandMode
-import com.agupta07505.smartisland.model.cutoutCardCount
-import com.agupta07505.smartisland.model.hasSecondaryCutout
+import com.agupta07505.smartisland.model.VolumeKeyContext
+import com.agupta07505.smartisland.model.VolumeKeyPressTracker
+import com.agupta07505.smartisland.model.VolumeKeyRules
+import com.agupta07505.smartisland.model.hasCompanionCutout
 import com.agupta07505.smartisland.ui.CollapsedGroupSpan
 import com.agupta07505.smartisland.ui.IslandViewModel
 import com.agupta07505.smartisland.ui.collapsedGroupSpan
@@ -388,6 +395,71 @@ class SmartIslandOverlayService : AccessibilityService() {
     /** The press of Back the expanded island took, so its repeats and its release do not reach the app below. */
     private var backKeyTaken = false
 
+    private val volumeKeyTracker = VolumeKeyPressTracker()
+    @Volatile private var cameraPackages: Set<String> = emptySet()
+
+    private fun resolveCameraPackagesAsync() {
+        serviceScope.launch(Dispatchers.IO) {
+            runSuspendCatchingLogged(TAG, "Resolving camera packages failed") {
+                val pm = packageManager
+                val actions = listOf(
+                    MediaStore.ACTION_IMAGE_CAPTURE,
+                    MediaStore.ACTION_VIDEO_CAPTURE,
+                    MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA,
+                    MediaStore.INTENT_ACTION_VIDEO_CAMERA
+                )
+                val resolved = LinkedHashSet<String>()
+                for (action in actions) {
+                    val intent = Intent(action)
+                    val list = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0L))
+                    } else {
+                        @Suppress("DEPRECATION")
+                        pm.queryIntentActivities(intent, 0)
+                    }
+                    list.mapNotNullTo(resolved) { it.activityInfo?.packageName?.takeIf(String::isNotBlank) }
+                }
+                cameraPackages = resolved
+            }
+        }
+    }
+
+    private fun currentVolumeKeyContext(): VolumeKeyContext {
+        val settings = viewModel.displaySettings.value
+        val audioMode = runCatchingLogged(TAG, "AudioManager mode read failed") {
+            (getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.mode
+        }
+        val inCallOrRinging = audioMode == AudioManager.MODE_RINGTONE ||
+            audioMode == AudioManager.MODE_IN_CALL ||
+            audioMode == AudioManager.MODE_IN_COMMUNICATION ||
+            viewModel.notifications.value.any { it.mode == IslandMode.IncomingCall }
+        val lockActive = isLockScreenActive || isKeyguardLocked()
+        val interactive = (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive != false
+        val fg = viewModel.foregroundPackage.value
+        val cameraInFront = fg != null && (fg in cameraPackages || fg.contains(".camera", ignoreCase = true))
+        val talkBackActive = runCatchingLogged(TAG, "AccessibilityManager check failed") {
+            val am = getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+            am?.isEnabled == true && am.isTouchExplorationEnabled
+        } == true
+        val excluded = viewModel.exemptionNow() != ExemptMode.Off ||
+            (fg != null && (
+                fg in settings.islandExemptApps ||
+                    fg in settings.islandExemptAppsStatic ||
+                    (landscapeNow() && fg in settings.islandExemptAppsLandscape)
+                ))
+        return VolumeKeyContext(
+            enabled = settings.enabled,
+            volumeEventEnabled = settings.isEventEnabled(IslandEvent.VOLUME.id),
+            replaceSystemVolumePanel = settings.replaceSystemVolumePanel,
+            inCallOrRinging = inCallOrRinging,
+            lockScreenActive = lockActive,
+            screenInteractive = interactive,
+            cameraAppInFront = cameraInFront,
+            talkBackActive = talkBackActive,
+            appExcluded = excluded
+        )
+    }
+
     /**
      * Back key (a hardware key or the 3-button bar). It closes the widget island, and an expanded island that owns
      * Back (one the user opened, held with the white pill or with a selected text) takes it: a selection first, then
@@ -396,12 +468,22 @@ class SmartIslandOverlayService : AccessibilityService() {
      */
     override fun onKeyEvent(event: KeyEvent?): Boolean {
         if (destroyed || !viewModelHolder.ready || event == null) return false
-        if (event.action == KeyEvent.ACTION_DOWN &&
-            (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
-                event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
-                event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE)
-        ) {
-            eventMonitors?.onVolumeKeyPressed(event.keyCode)
+        if (VolumeKeyRules.isVolumeKey(event.keyCode)) {
+            val consumed = runCatchingLogged(TAG, "Volume key handling failed") {
+                val ctx = currentVolumeKeyContext()
+                volumeKeyTracker.onKey(
+                    keyCode = event.keyCode,
+                    action = event.action,
+                    repeatCount = event.repeatCount,
+                    ctx = ctx
+                ) { keyCode, _ ->
+                    eventMonitors?.adjustReplacedVolumeKey(keyCode) == true
+                }
+            } == true
+            if (consumed) return true
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                eventMonitors?.onVolumeKeyPressed(event.keyCode)
+            }
             return false
         }
         if (event.keyCode != KeyEvent.KEYCODE_BACK) return false
@@ -501,6 +583,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         registerSystemReceivers()
         torch.start()
         startEventMonitors()
+        resolveCameraPackagesAsync()
         faceUnlock.start(isLockScreenActive)
         startStateCollectors()
         startLayoutRefreshCollectors()
@@ -584,6 +667,9 @@ class SmartIslandOverlayService : AccessibilityService() {
             isVolumeCardExpanded = {
                 viewModel.expanded.value &&
                     viewModel.currentShownNotification()?.mode == IslandMode.Volume
+            },
+            isVolumeCardActive = {
+                viewModel.visibleNotifications.value.any { it.mode == IslandMode.Volume }
             }
         ).also { it.start() }
     }
@@ -821,6 +907,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         AppLogRecorder.w("OverlayLifecycle", "overlay service destroyed (pid=${Process.myPid()})")
         destroyed = true
         isSystemConnected = false
+        volumeKeyTracker.reset()
         UtilityBridge.clear()
         SystemAnimScale.stop(this)
         fullscreenProbe?.stop()
@@ -1066,12 +1153,9 @@ class SmartIslandOverlayService : AccessibilityService() {
             view.visibility = targetVisibility
         }
 
-        val isSplitMode = !isStatic && (hasSecondaryCutout(
-            cutoutCardCount(
-                viewModel.visibleNotifications.value, viewModel.expanded.value,
-                viewModel.selectedIndex.value
-            )
-        ))
+        val isSplitMode = !isStatic && hasCompanionCutout(
+            viewModel.visibleNotifications.value, viewModel.expanded.value, viewModel.selectedIndex.value
+        )
         val group = collapsedGroup(settings, isLandscape, screenWidthPx, density, isSplitMode)
         val span = group.span
         val groupWidthPx = group.groupWidthPx
@@ -1181,11 +1265,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         val topShiftDp = collapsedTopShiftDp(
             isLandscapeNow, settings.enableNotchMode, settings.yOffset
         )
-        val isSplitMode = viewModelHolder.ready && hasSecondaryCutout(
-            cutoutCardCount(
-                viewModel.visibleNotifications.value, viewModel.expanded.value,
-                viewModel.selectedIndex.value
-            )
+        val isSplitMode = viewModelHolder.ready && hasCompanionCutout(
+            viewModel.visibleNotifications.value, viewModel.expanded.value, viewModel.selectedIndex.value
         )
         val group = collapsedGroup(settings, isLandscapeNow, screenWidthPx, density, isSplitMode)
         val groupWidthPx = group.groupWidthPx

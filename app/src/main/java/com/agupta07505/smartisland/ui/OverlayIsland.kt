@@ -56,8 +56,7 @@ import com.agupta07505.smartisland.model.LauncherClose
 import com.agupta07505.smartisland.model.PILL_SPRING_DAMPING
 import com.agupta07505.smartisland.model.PILL_SPRING_STIFFNESS
 import com.agupta07505.smartisland.model.RotationVeil
-import com.agupta07505.smartisland.model.cutoutCardCount
-import com.agupta07505.smartisland.model.hasSecondaryCutout
+import com.agupta07505.smartisland.model.hasCompanionCutout
 import com.agupta07505.smartisland.model.pillOnIsland
 import com.agupta07505.smartisland.ui.expanded.CardStepsAccess
 import com.agupta07505.smartisland.ui.expanded.LocalCardSteps
@@ -384,9 +383,7 @@ private fun rememberOverlayMorph(
         edgeShown = orientationState.isLandscape && (cardsOnIsland || hasIdleStoredCards),
         drawn = !pillHidden,
         cameraArea = morphCameraArea,
-        hasCompanion = hasSecondaryCutout(
-            cutoutCardCount(notifications, expanded, selectedIndex)
-        )
+        hasCompanion = hasCompanionCutout(notifications, expanded, selectedIndex)
     )
     morphTracker.observe(orientationState, morphRectNow, morphOn, System.currentTimeMillis())
     val morphToken = morphTracker.token

@@ -1008,4 +1008,33 @@
     <string name="network_consent_card_body">在线同步歌词（lrclib.net）与 VPN 出口位置查询（ipwho.is / ipapi.co）默认关闭，需由您手动开启。通知与本地设置始终保留在本机。</string>
     <string name="network_consent_keep_off">保持关闭</string>
     <string name="network_consent_enable_optional">开启两项</string>
+
+    <!-- 音量进度与响铃模式控制 -->
+    <string name="vol_stream_music_pulse">音量</string>
+    <string name="vol_stream_music_expanded">媒体音量</string>
+    <string name="vol_stream_ring_pulse">铃声音量</string>
+    <string name="vol_stream_ring_expanded">铃声音量</string>
+    <string name="vol_stream_call_pulse">通话音量</string>
+    <string name="vol_stream_call_expanded">通话中音量</string>
+    <string name="vol_stream_alarm_pulse">闹钟音量</string>
+    <string name="vol_stream_alarm_expanded">闹钟音量</string>
+    <string name="vol_stream_notification_pulse">通知</string>
+    <string name="vol_stream_notification_expanded">通知音量</string>
+    <string name="vol_stream_system_pulse">系统音量</string>
+    <string name="vol_stream_system_expanded">系统音量</string>
+    <string name="vol_state_muted">已静音</string>
+    <string name="vol_cd_glyph">音量</string>
+    <string name="vol_cd_toggle_mute">切换静音</string>
+    <string name="vol_cd_down">降低音量</string>
+    <string name="vol_cd_up">提高音量</string>
+    <string name="vol_ringer_normal">响铃</string>
+    <string name="vol_ringer_vibrate">振动</string>
+    <string name="vol_ringer_silent">静音</string>
+    <string name="vol_ringer_cd_cycle">响铃模式：%1$s，点击切换</string>
+    <string name="vol_dnd_permission_title">切换静音或关闭铃声需要勿扰模式权限</string>
+    <string name="vol_dnd_permission_action">授予权限</string>
+    <string name="vol_mute_rejected_notice">Android 需要“勿扰模式”访问权限才能切换到静音或关闭铃声</string>
+    <string name="toggle_replace_volume_panel_title">替换系统音量面板</string>
+    <string name="toggle_replace_volume_panel_desc">拦截实体音量键以仅显示 Smart Island 面板；在通话、锁屏、相机、TalkBack 及排除应用时自动放行给系统处理。</string>
+    <string name="toggle_replace_volume_panel_dnd_note">如要直接静音铃声或切换静音模式，请授予“勿扰模式”权限。</string>
 </resources>

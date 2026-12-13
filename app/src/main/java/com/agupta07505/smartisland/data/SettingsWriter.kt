@@ -220,6 +220,7 @@ private fun SmartIslandSettings.writeAppBehaviour(prefs: MutablePreferences) {
     prefs[SettingsKeys.NetworkLyricsEnabled] = networkLyricsEnabled
     prefs[SettingsKeys.NetworkVpnLocationEnabled] = networkVpnLocationEnabled
     prefs[SettingsKeys.NetworkConsentPromptShown] = networkConsentPromptShown
+    prefs[SettingsKeys.ReplaceSystemVolumePanel] = replaceSystemVolumePanel
     prefs[SettingsKeys.DetectTransfersBySpeed] = detectTransfersBySpeed
     prefs[SettingsKeys.EnableNotificationHistory] = enableNotificationHistory
     prefs[SettingsKeys.NotificationHistoryRetentionHours] = notificationHistoryRetentionHours

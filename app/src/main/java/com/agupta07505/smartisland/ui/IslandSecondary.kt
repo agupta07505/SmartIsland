@@ -59,6 +59,7 @@ import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PILL_SPRING_STIFFNESS
 import com.agupta07505.smartisland.model.PulseBubble
 import com.agupta07505.smartisland.model.TapSwap
+import com.agupta07505.smartisland.model.hasVolumeRingerCompanion
 import com.agupta07505.smartisland.model.nextSameAppIndex
 import com.agupta07505.smartisland.model.pillOnIsland
 import com.agupta07505.smartisland.model.pillSpringSettleMs
@@ -148,7 +149,8 @@ internal class SecondaryCards(
     val tertiaryNotification: IslandNotification?,
     val tertiaryIndex: Int,
     val secondaryIsPill: Boolean,
-    val showTertiaryPill: Boolean
+    val showTertiaryPill: Boolean,
+    val volumeRingerCard: IslandNotification? = null
 )
 
 private fun secondaryCardsOf(
@@ -166,6 +168,11 @@ private fun secondaryCardsOf(
     } else -1
     val sameAppCompanion = sameAppIndex >= 0
     val secondaryNotification = notifications.getOrNull(secondaryCardIndex(notifications, basisIndex, sameAppRule))
+    val volumeRingerCard = if (secondaryNotification == null &&
+        hasVolumeRingerCompanion(notifications, expanded, safeIndex)
+    ) {
+        notifications.getOrNull(safeIndex)
+    } else null
     val secondaryIndex = if (secondaryNotification != null) {
         notifications.indexOfFirst { it.key == secondaryNotification.key }
     } else -1
@@ -188,7 +195,8 @@ private fun secondaryCardsOf(
         tertiaryNotification = tertiaryNotification,
         tertiaryIndex = tertiaryIndex,
         secondaryIsPill = secondaryIsPill,
-        showTertiaryPill = showTertiaryPill
+        showTertiaryPill = showTertiaryPill,
+        volumeRingerCard = volumeRingerCard
     )
 }
 
@@ -616,7 +624,7 @@ internal fun rememberIslandSecondary(
     val merge = rememberSecondaryMerge(
         settings = settings,
         animSpeed = animSpeed,
-        secondaryBubblePresent = cards.secondaryNotification != null,
+        secondaryBubblePresent = cards.secondaryNotification != null && cards.volumeRingerCard == null,
         expanded = expanded,
         isHiding = layout.isHiding,
         userInteractionTimestamp = userInteractionTimestamp,

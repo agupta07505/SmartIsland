@@ -65,6 +65,7 @@ boolean notifications_enabled
 boolean oled_black
 boolean show_demo_section
 boolean record_logs
+boolean replace_system_volume_panel
 boolean show_bluetooth_battery
 boolean show_copy_code_chip
 boolean show_during_dnd

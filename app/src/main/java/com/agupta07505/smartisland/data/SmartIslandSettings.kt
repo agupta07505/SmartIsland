@@ -119,6 +119,8 @@ data class SmartIslandSettings(
     /** Online VPN exit-node lookup is opt-in: contacts ipwho.is / ipapi.co over the VPN tunnel. */
     val networkVpnLocationEnabled: Boolean = false,
     val networkConsentPromptShown: Boolean = false,
+    /** Opt-in: consume hardware volume keys in overlay service so only Smart Island's panel appears. */
+    val replaceSystemVolumePanel: Boolean = false,
     val detectTransfersBySpeed: Boolean = true,
     val enableNotificationHistory: Boolean = false,
     val notificationHistoryRetentionHours: Int = 72,

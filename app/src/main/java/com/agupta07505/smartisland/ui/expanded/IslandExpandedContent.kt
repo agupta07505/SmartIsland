@@ -387,7 +387,7 @@ internal fun clampCardHeightForMode(mode: IslandMode?, height: Dp): Dp = when (m
     IslandMode.AudioRecording -> height.coerceIn(72.dp, 130.dp)
     IslandMode.Timer -> height.coerceIn(72.dp, 130.dp)
     IslandMode.Stopwatch -> height.coerceIn(72.dp, 130.dp)
-    IslandMode.Volume -> height.coerceIn(72.dp, 148.dp)
+    IslandMode.Volume -> height.coerceIn(72.dp, 200.dp)
     else -> height.coerceIn(80.dp, 160.dp)
 }
 

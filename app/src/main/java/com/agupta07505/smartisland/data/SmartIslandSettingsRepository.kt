@@ -629,6 +629,7 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setNetworkLyricsEnabled(value: Boolean) = put(SettingsKeys.NetworkLyricsEnabled, value)
     suspend fun setNetworkVpnLocationEnabled(value: Boolean) = put(SettingsKeys.NetworkVpnLocationEnabled, value)
     suspend fun setNetworkConsentPromptShown(value: Boolean) = put(SettingsKeys.NetworkConsentPromptShown, value)
+    suspend fun setReplaceSystemVolumePanel(value: Boolean) = put(SettingsKeys.ReplaceSystemVolumePanel, value)
     suspend fun setDetectTransfersBySpeed(value: Boolean) = put(SettingsKeys.DetectTransfersBySpeed, value)
     suspend fun setEnableNotificationHistory(value: Boolean) = put(SettingsKeys.EnableNotificationHistory, value)
     suspend fun setNotificationHistoryRetentionHours(value: Int) =

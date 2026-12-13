@@ -92,6 +92,7 @@ internal object SettingsKeys {
     val NetworkLyricsEnabled = booleanPreferencesKey("network_lyrics_enabled")
     val NetworkVpnLocationEnabled = booleanPreferencesKey("network_vpn_location_enabled")
     val NetworkConsentPromptShown = booleanPreferencesKey("network_consent_prompt_shown")
+    val ReplaceSystemVolumePanel = booleanPreferencesKey("replace_system_volume_panel")
     val DetectTransfersBySpeed = booleanPreferencesKey("detect_transfers_by_speed")
     val EnableNotificationHistory = booleanPreferencesKey("enable_notification_history")
     val NotificationHistoryRetentionHours = intPreferencesKey("notification_history_retention_hours")

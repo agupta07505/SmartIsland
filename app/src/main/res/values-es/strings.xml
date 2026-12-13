@@ -1008,4 +1008,33 @@
     <string name="network_consent_card_body">Las letras sincronizadas en línea (lrclib.net) y la ubicación VPN (ipwho.is / ipapi.co) permanecen desactivadas hasta que las actives. Tus notificaciones nunca salen del dispositivo.</string>
     <string name="network_consent_keep_off">Mantener desactivado</string>
     <string name="network_consent_enable_optional">Activar ambas</string>
+
+    <!-- Controles de volumen y modo de timbre -->
+    <string name="vol_stream_music_pulse">Volumen</string>
+    <string name="vol_stream_music_expanded">Volumen multimedia</string>
+    <string name="vol_stream_ring_pulse">Volumen de timbre</string>
+    <string name="vol_stream_ring_expanded">Volumen de timbre</string>
+    <string name="vol_stream_call_pulse">Volumen de llamada</string>
+    <string name="vol_stream_call_expanded">Volumen en llamada</string>
+    <string name="vol_stream_alarm_pulse">Volumen de alarma</string>
+    <string name="vol_stream_alarm_expanded">Volumen de alarma</string>
+    <string name="vol_stream_notification_pulse">Notificaciones</string>
+    <string name="vol_stream_notification_expanded">Volumen de notificaciones</string>
+    <string name="vol_stream_system_pulse">Volumen del sistema</string>
+    <string name="vol_stream_system_expanded">Volumen del sistema</string>
+    <string name="vol_state_muted">Silenciado</string>
+    <string name="vol_cd_glyph">Volumen</string>
+    <string name="vol_cd_toggle_mute">Silenciar o activar audio</string>
+    <string name="vol_cd_down">Bajar volumen</string>
+    <string name="vol_cd_up">Subir volumen</string>
+    <string name="vol_ringer_normal">Timbre</string>
+    <string name="vol_ringer_vibrate">Vibrar</string>
+    <string name="vol_ringer_silent">Silencio</string>
+    <string name="vol_ringer_cd_cycle">Modo de timbre: %1$s. Toca para cambiar</string>
+    <string name="vol_dnd_permission_title">Se necesita acceso a No molestar para Silencio / silenciar timbre</string>
+    <string name="vol_dnd_permission_action">Conceder acceso</string>
+    <string name="vol_mute_rejected_notice">Android requiere permiso de No molestar para cambiar entre Timbre y Silencio</string>
+    <string name="toggle_replace_volume_panel_title">Reemplazar panel de volumen del sistema</string>
+    <string name="toggle_replace_volume_panel_desc">Intercepta los botones de volumen para mostrar solo Smart Island. Cede el control en llamadas, pantalla de bloqueo, cámara, TalkBack y apps excluidas.</string>
+    <string name="toggle_replace_volume_panel_dnd_note">Concede acceso a No molestar para silenciar el timbre o activar el modo Silencio directamente.</string>
 </resources>

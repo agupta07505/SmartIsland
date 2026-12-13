@@ -26,7 +26,8 @@ internal class OverlayEventMonitors(
     private val repository: INotificationRepository,
     private val settings: () -> SmartIslandSettings,
     private val shadeOpen: StateFlow<Boolean>,
-    private val isVolumeCardExpanded: () -> Boolean = { false }
+    private val isVolumeCardExpanded: () -> Boolean = { false },
+    private val isVolumeCardActive: () -> Boolean = { false }
 ) {
     private var connectivity: ConnectivityEventMonitor? = null
     private var wiredDevice: WiredDeviceEventMonitor? = null
@@ -63,7 +64,8 @@ internal class OverlayEventMonitors(
             scope = scope,
             repository = repository,
             settingsProvider = settings,
-            shadeOpen = shadeOpen
+            shadeOpen = shadeOpen,
+            suppressRingerPopup = { isVolumeCardExpanded() || isVolumeCardActive() }
         ).also { it.start() }
 
         volume = VolumeEventMonitor(
@@ -91,6 +93,9 @@ internal class OverlayEventMonitors(
     fun onVolumeKeyPressed(keyCode: Int) {
         volume?.onVolumeKeyPressed(keyCode)
     }
+
+    fun adjustReplacedVolumeKey(keyCode: Int): Boolean =
+        volume?.adjustReplacedVolumeKey(keyCode) == true
 
     fun stop() {
         connectivity?.stop()

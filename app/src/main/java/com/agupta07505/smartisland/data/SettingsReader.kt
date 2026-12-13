@@ -320,6 +320,7 @@ private fun SmartIslandSettings.readAppBehaviour(prefs: Preferences): SmartIslan
         networkLyricsEnabled = prefs[SettingsKeys.NetworkLyricsEnabled] ?: defaults.networkLyricsEnabled,
         networkVpnLocationEnabled = prefs[SettingsKeys.NetworkVpnLocationEnabled] ?: defaults.networkVpnLocationEnabled,
         networkConsentPromptShown = prefs[SettingsKeys.NetworkConsentPromptShown] ?: defaults.networkConsentPromptShown,
+        replaceSystemVolumePanel = prefs[SettingsKeys.ReplaceSystemVolumePanel] ?: defaults.replaceSystemVolumePanel,
         detectTransfersBySpeed = prefs[SettingsKeys.DetectTransfersBySpeed] ?: defaults.detectTransfersBySpeed,
         enableNotificationHistory = prefs[SettingsKeys.EnableNotificationHistory] ?: defaults.enableNotificationHistory,
         notificationHistoryRetentionHours = prefs[SettingsKeys.NotificationHistoryRetentionHours]

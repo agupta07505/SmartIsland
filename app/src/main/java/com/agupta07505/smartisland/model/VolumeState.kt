@@ -41,18 +41,43 @@ enum class VolumeDirection(val id: String, val sign: Int) {
     }
 }
 
+/** System ringer mode shown alongside volume controls (distinct from media mute). */
+enum class VolumeRingerMode(val id: String, val wireCode: Int) {
+    Normal("normal", 2),
+    Vibrate("vibrate", 1),
+    Silent("silent", 0);
+
+    fun next(): VolumeRingerMode = when (this) {
+        Normal -> Vibrate
+        Vibrate -> Silent
+        Silent -> Normal
+    }
+
+    companion object {
+        fun fromWire(code: Int?): VolumeRingerMode = when (code) {
+            0 -> Silent
+            1 -> Vibrate
+            else -> Normal
+        }
+
+        fun fromId(id: String?): VolumeRingerMode =
+            entries.firstOrNull { it.id == id } ?: Normal
+    }
+}
+
 /** Parsed volume metadata carried in [IslandNotification.category]. */
 data class ParsedVolumeCategory(
     val stream: VolumeStream,
     val direction: VolumeDirection,
     val previousPercent: Int?,
-    val muted: Boolean
+    val muted: Boolean,
+    val ringerMode: VolumeRingerMode? = null
 )
 
 /**
  * Pure encoding, percentage, fraction, and directional rules for system volume cards.
  *
- * Category wire format: `vol|<streamId>|<dirId>|<previousPercentOrEmpty>|<0|1 muted>`.
+ * Category wire format: `vol|<streamId>|<dirId>|<previousPercentOrEmpty>|<0|1 muted>[|<ringerId>]`.
  */
 object VolumeStates {
     private const val PREFIX = "vol"
@@ -62,11 +87,13 @@ object VolumeStates {
         stream: VolumeStream,
         direction: VolumeDirection,
         previousPercent: Int?,
-        muted: Boolean
+        muted: Boolean,
+        ringerMode: VolumeRingerMode? = null
     ): String {
         val prev = previousPercent?.coerceIn(0, 100)?.toString().orEmpty()
         val muteFlag = if (muted) "1" else "0"
-        return "$PREFIX$DELIM${stream.id}$DELIM${direction.id}$DELIM$prev$DELIM$muteFlag"
+        val base = "$PREFIX$DELIM${stream.id}$DELIM${direction.id}$DELIM$prev$DELIM$muteFlag"
+        return if (ringerMode != null) "$base$DELIM${ringerMode.id}" else base
     }
 
     fun parseCategory(category: String?): ParsedVolumeCategory? {
@@ -77,7 +104,8 @@ object VolumeStates {
             stream = VolumeStream.fromId(parts[1]),
             direction = VolumeDirection.fromId(parts[2]),
             previousPercent = parts[3].toIntOrNull()?.coerceIn(0, 100),
-            muted = parts[4] == "1"
+            muted = parts[4] == "1",
+            ringerMode = parts.getOrNull(5)?.let { VolumeRingerMode.fromId(it) }
         )
     }
 
@@ -98,11 +126,7 @@ object VolumeStates {
         nextMuted: Boolean,
         requestedDirection: VolumeDirection? = null
     ): VolumeDirection {
-        if (nextMuted || nextLevel <= 0) {
-            return if (previousMuted == false && (previousLevel ?: 0) > 0) VolumeDirection.Muted
-            else if (requestedDirection == VolumeDirection.Down || requestedDirection == VolumeDirection.Muted) VolumeDirection.Muted
-            else VolumeDirection.Muted
-        }
+        if (nextMuted || nextLevel <= 0) return VolumeDirection.Muted
         if (previousMuted == true || (previousLevel != null && nextLevel > previousLevel)) {
             return VolumeDirection.Up
         }
@@ -117,6 +141,22 @@ object VolumeStates {
 
     fun streamOf(card: IslandNotification): VolumeStream =
         parseCategory(card.category)?.stream ?: VolumeStream.Music
+
+    fun ringerModeOf(card: IslandNotification): VolumeRingerMode =
+        parseCategory(card.category)?.ringerMode ?: VolumeRingerMode.Normal
+
+    fun withRingerMode(card: IslandNotification, ringerMode: VolumeRingerMode): IslandNotification {
+        val parsed = parseCategory(card.category) ?: return card
+        return card.copy(
+            category = encodeCategory(
+                stream = parsed.stream,
+                direction = parsed.direction,
+                previousPercent = parsed.previousPercent,
+                muted = parsed.muted,
+                ringerMode = ringerMode
+            )
+        )
+    }
 
     fun directionOfCard(card: IslandNotification): VolumeDirection =
         parseCategory(card.category)?.direction ?: VolumeDirection.Unchanged

@@ -4,6 +4,19 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [8.0.0] - Unreleased ("Proof")
+
+### Added & Fixed (In Progress)
+
+- **Network & Privacy Truthfulness (F1–F5)**:
+  - Routed every outbound connection through `NetworkGate` with independent switches for GitHub updates, weather forecasts/city search, opt-in synced lyrics (`lrclib.net`), and opt-in VPN exit location (`ipwho.is` / `ipapi.co`).
+  - Added a one-time opt-in consent card, localized `PrivacyShieldCard` across all 5 languages, updated `PRIVACY.md` / `README.md` / `5W2H.md` (including `INTERNET` & Accessibility disclosures and egress table), and enforced egress contracts in CI.
+  - Moved custom weather API keys (`WeatherKeyStore`) out of DataStore into an Android backup/transfer-excluded private preferences file with automatic migration.
+- **Volume Progress & Ringer Mode Controls (F7)**:
+  - Completed Volume Progress across collapsed pill/pulse, detached companion circle, and expanded controls (`VolumeExpanded`) across all 5 supported languages (`en`, `es`, `ja`, `pt-rBR`, `zh-rCN`).
+  - Added a visually separate interactive circular Ringer-Mode indicator (**Ring / Unmuted**, **Vibrate**, **Silent / Muted**) reflecting real `AudioManager.ringerMode` (distinct from media mute), with clear Do Not Disturb access prompts if Android blocks silent/ring-mute transitions.
+  - Added opt-in **Replace System Volume Panel** (`default off`) with safe pass-through during calls/ringing, lock screen, screen off, camera apps, TalkBack, and excluded apps, and simplified redundant volume tracker branches.
+
 ## [7.9.0] - 2026-12-11
 
 ### Highlights (v7.9.0)

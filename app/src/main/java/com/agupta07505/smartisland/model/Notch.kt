@@ -77,7 +77,7 @@ object NotchTopEdge {
     }
 }
 
-enum class NotchEarContent { None, SiblingPicker, OtherEvent }
+enum class NotchEarContent { None, SiblingPicker, OtherEvent, VolumeRinger }
 
 data class NotchCompanionPlan(
     val pillStays: Boolean,
@@ -96,9 +96,12 @@ fun notchCompanionPlan(cards: List<IslandNotification>, currentIndex: Int, expan
     if (cards.getOrNull(currentIndex) == null) return NotchCompanionPlan.None
     val otherIndex = secondaryCardIndex(cards, currentIndex, expanded = false)
     if (!expanded) {
-        return if (otherIndex >= 0) {
-            NotchCompanionPlan(false, -1, NotchEarContent.OtherEvent, otherIndex)
-        } else NotchCompanionPlan.None
+        return when {
+            otherIndex >= 0 -> NotchCompanionPlan(false, -1, NotchEarContent.OtherEvent, otherIndex)
+            cards.getOrNull(currentIndex)?.mode == IslandMode.Volume ->
+                NotchCompanionPlan(false, -1, NotchEarContent.VolumeRinger, currentIndex)
+            else -> NotchCompanionPlan.None
+        }
     }
     val siblingIndex = nextSameAppIndex(cards, currentIndex)
     if (siblingIndex >= 0) {

@@ -42,7 +42,8 @@ class DeviceStateEventMonitor(
     private val repository: INotificationRepository,
     private val settingsProvider: () -> SmartIslandSettings,
     /** The island shows no card while the notification shade is open, a card's time starts once it is closed. */
-    private val shadeOpen: StateFlow<Boolean>? = null
+    private val shadeOpen: StateFlow<Boolean>? = null,
+    private val suppressRingerPopup: () -> Boolean = { false }
 ) {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private var receiver: BroadcastReceiver? = null
@@ -140,6 +141,7 @@ class DeviceStateEventMonitor(
         val current = audioManager?.ringerMode ?: return
         if (current == ringerMode) return
         ringerMode = current
+        if (suppressRingerPopup()) return
         DeviceStates.ringer(current)?.let { show(KEY_RINGER, it) }
     }
 

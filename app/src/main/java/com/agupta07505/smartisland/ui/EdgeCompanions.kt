@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -68,6 +69,7 @@ import com.agupta07505.smartisland.model.NotchCompanionPlan
 import com.agupta07505.smartisland.model.NotchEarContent
 import com.agupta07505.smartisland.model.PillOpenDrag
 import com.agupta07505.smartisland.model.TapSwap
+import com.agupta07505.smartisland.model.VolumeStates
 import com.agupta07505.smartisland.util.AnimationSpeed
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -107,7 +109,8 @@ internal fun EdgeCompanions(
     val animSpeed = settings.animationSpeed(false)
 
     val pickerEar = plan.earContent == NotchEarContent.SiblingPicker
-    val collapsedEar = !plan.pillStays && plan.earContent == NotchEarContent.OtherEvent
+    val ringerEar = !plan.pillStays && plan.earContent == NotchEarContent.VolumeRinger
+    val collapsedEar = !plan.pillStays && (plan.earContent == NotchEarContent.OtherEvent || ringerEar)
     val cleared = true
     val openDrag = ui.pillOpen
     val pillEventActive = PillOpenDrag.nextEventOnCutout(
@@ -123,12 +126,13 @@ internal fun EdgeCompanions(
     val thirdActive = plan.pillStays && plan.earContent == NotchEarContent.OtherEvent
 
     // cards, kept while an item fades out so it does not go blank first
-    val secondaryIndex = plan.earCardIndex
+    val secondaryIndex = if (ringerEar) -1 else plan.earCardIndex
     val thirdIndex = plan.earCardIndex
     val lastMorph = remember { arrayOfNulls<IslandNotification>(1) }
     val lastThird = remember { arrayOfNulls<IslandNotification>(1) }
     val morphCard = when {
         pillEventActive -> notifications.getOrNull(plan.pillCardIndex)
+        ringerEar -> notifications.getOrNull(plan.earCardIndex)
         collapsedEar -> notifications.getOrNull(secondaryIndex)
         else -> null
     }
@@ -150,9 +154,9 @@ internal fun EdgeCompanions(
     val thirdPresence = animateFloatAsState(if (thirdActive) 1f else 0f, fadeSpec, label = "edgeThirdPresence")
     val thirdPop = animateFloatAsState(if (thirdActive) 1f else 0.3f, popSpec, label = "edgeThirdPop")
 
-    // Idle merge (collapsed only)
+    // Idle merge (collapsed only; Volume's ringer companion stays detached while active)
     val merge = rememberEdgeMerge(
-        ui, settings, animSpeed, collapsedEar, cardOpen, forceMerge, forcedMergeMs, hiding, secondaryPresence
+        ui, settings, animSpeed, collapsedEar && !ringerEar, cardOpen, forceMerge, forcedMergeMs, hiding, secondaryPresence
     )
     val mergeAnim = merge.mergeAnim
     val mergeActive by merge.mergeActive
@@ -231,6 +235,7 @@ internal fun EdgeCompanions(
             mergeActive = mergeActive,
             pillEventActive = pillEventActive,
             morphActive = morphActive,
+            ringerEar = ringerEar,
             lastAtPill = lastAtPill,
             mergeTop = mergeTop,
             flatLook = flatLook,
@@ -536,6 +541,7 @@ private fun EdgeMorphBubble(
     mergeActive: Boolean,
     pillEventActive: Boolean,
     morphActive: Boolean,
+    ringerEar: Boolean,
     lastAtPill: BooleanArray,
     mergeTop: Float,
     flatLook: Boolean,
@@ -547,6 +553,7 @@ private fun EdgeMorphBubble(
 ) {
     val ui = shared.ui
     val wiring = shared.wiring
+    val context = LocalContext.current
     val settings = shared.settings
     val notifications = shared.notifications
     val surface = shared.surface
@@ -636,6 +643,10 @@ private fun EdgeMorphBubble(
                 else Modifier.clickable(interactionSource = remember { MutableInteractionSource() },
                     indication = null) {
                     ui.userTouched()
+                    if (ringerEar) {
+                        onVolumeRingerBubbleTap(context, wiring)
+                        return@clickable
+                    }
                     if (turnAroundOnCutoutTap(ui, wiring, secondaryIndex, onPageSelected)) return@clickable
                     if (secondaryIndex >= 0) {
                         ui.markCutout(TapSwap.CUTOUT_EDGE_EAR) { earBounds[0] }
@@ -647,36 +658,42 @@ private fun EdgeMorphBubble(
         contentAlignment = Alignment.Center
     ) {
         Crossfade(
-            targetState = shownMorph.key,
+            targetState = if (ringerEar) "ringer_${VolumeStates.ringerModeOf(shownMorph).id}" else shownMorph.key,
             modifier = Modifier.fillMaxSize(),
             animationSpec = tween(200),
             label = "edgeSecondaryContent"
-        ) { key ->
-            val card = notifications.firstOrNull { it.key == key } ?: shownMorph
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                // icon turns into the pill's glyphs as the shape widens, as portrait's bubble content does
-                Box(Modifier.graphicsLayer { alpha = BubbleIntoCutout.iconAlpha(shapeNow()) }) {
-                    SecondaryBubbleContent(notification = card, settings = settings)
+        ) { stateKey ->
+            if (ringerEar) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    VolumeRingerCompanionGlyph(notification = shownMorph, settings = settings)
                 }
-                if (glyphsOn) {
-                    Box(
-                        Modifier
-                            .requiredSize(pill.width.dp, pill.height.dp)
-                            .graphicsLayer {
-                                // The glyphs keep their size while the pill swells around them
-                                val motion = pillEventMotion()
-                                scaleX = EdgePillRules.glyphScale(motion.scaleX, motion.cue)
-                                scaleY = EdgePillRules.glyphScale(motion.scaleY, motion.cue)
-                                translationY = EdgePillRules.followPx(ui.pillContentDragX,
-                                    followLimitPx) + ui.pillEnter.value
-                                val enterShare = EdgePillRules.enterShare(ui.pillEnter.value, glyphMaxSlidePx,
-                                    PILL_ENTER_DISTANCE_FRACTION)
-                                alpha = BubbleIntoCutout.glyphAlpha(shapeNow()) * ((secondaryPresence.value - 0.3f) / 0.7f).coerceIn(0f, 1f) *
-                                    (1f - PILL_ENTER_FADE * enterShare)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        EdgePillSlots(card, layout, settings)
+            } else {
+                val card = notifications.firstOrNull { it.key == stateKey } ?: shownMorph
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    // icon turns into the pill's glyphs as the shape widens, as portrait's bubble content does
+                    Box(Modifier.graphicsLayer { alpha = BubbleIntoCutout.iconAlpha(shapeNow()) }) {
+                        SecondaryBubbleContent(notification = card, settings = settings)
+                    }
+                    if (glyphsOn) {
+                        Box(
+                            Modifier
+                                .requiredSize(pill.width.dp, pill.height.dp)
+                                .graphicsLayer {
+                                    // The glyphs keep their size while the pill swells around them
+                                    val motion = pillEventMotion()
+                                    scaleX = EdgePillRules.glyphScale(motion.scaleX, motion.cue)
+                                    scaleY = EdgePillRules.glyphScale(motion.scaleY, motion.cue)
+                                    translationY = EdgePillRules.followPx(ui.pillContentDragX,
+                                        followLimitPx) + ui.pillEnter.value
+                                    val enterShare = EdgePillRules.enterShare(ui.pillEnter.value, glyphMaxSlidePx,
+                                        PILL_ENTER_DISTANCE_FRACTION)
+                                    alpha = BubbleIntoCutout.glyphAlpha(shapeNow()) * ((secondaryPresence.value - 0.3f) / 0.7f).coerceIn(0f, 1f) *
+                                        (1f - PILL_ENTER_FADE * enterShare)
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            EdgePillSlots(card, layout, settings)
+                        }
                     }
                 }
             }

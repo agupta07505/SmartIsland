@@ -1008,4 +1008,33 @@
     <string name="network_consent_card_body">オンライン歌詞検索（lrclib.net）とVPN接続先確認（ipwho.is / ipapi.co）は既定でオフです。通知や設定は端末外に送信されません。</string>
     <string name="network_consent_keep_off">オフのままにする</string>
     <string name="network_consent_enable_optional">両方有効にする</string>
+
+    <!-- 音量進捗・着信モード設定 -->
+    <string name="vol_stream_music_pulse">音量</string>
+    <string name="vol_stream_music_expanded">メディア音量</string>
+    <string name="vol_stream_ring_pulse">着信音量</string>
+    <string name="vol_stream_ring_expanded">着信音量</string>
+    <string name="vol_stream_call_pulse">通話音量</string>
+    <string name="vol_stream_call_expanded">通話中の音量</string>
+    <string name="vol_stream_alarm_pulse">アラーム音量</string>
+    <string name="vol_stream_alarm_expanded">アラーム音量</string>
+    <string name="vol_stream_notification_pulse">通知</string>
+    <string name="vol_stream_notification_expanded">通知音量</string>
+    <string name="vol_stream_system_pulse">システム音量</string>
+    <string name="vol_stream_system_expanded">システム音量</string>
+    <string name="vol_state_muted">ミュート</string>
+    <string name="vol_cd_glyph">音量</string>
+    <string name="vol_cd_toggle_mute">ミュート切り替え</string>
+    <string name="vol_cd_down">音量を下げる</string>
+    <string name="vol_cd_up">音量を上げる</string>
+    <string name="vol_ringer_normal">着信音</string>
+    <string name="vol_ringer_vibrate">バイブ</string>
+    <string name="vol_ringer_silent">サイレント</string>
+    <string name="vol_ringer_cd_cycle">着信モード: %1$s。タップで切り替え</string>
+    <string name="vol_dnd_permission_title">サイレント／着信ミュートにはマナーモード権限が必要です</string>
+    <string name="vol_dnd_permission_action">権限を付与</string>
+    <string name="vol_mute_rejected_notice">着信ミュートやサイレント切り替えにはマナーモード（DND）へのアクセス許可が必要です</string>
+    <string name="toggle_replace_volume_panel_title">システム音量パネルを置き換える</string>
+    <string name="toggle_replace_volume_panel_desc">音量キーを処理して Smart Island のみを表示します。通話中・ロック画面・カメラ・TalkBack・除外アプリ時は自動で通常動作に戻ります。</string>
+    <string name="toggle_replace_volume_panel_dnd_note">着信音量のミュートやサイレントモード切替を行う場合はマナーモード権限を許可してください。</string>
 </resources>

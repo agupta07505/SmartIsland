@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -254,9 +255,11 @@ internal fun SecondaryBubble(
     screenWidthDp: Float = 0f
 ) {
     if (secondary.shown.secondary.value &&
-        secondary.cards.secondaryNotification != null
+        (secondary.cards.secondaryNotification != null || secondary.cards.volumeRingerCard != null)
     ) {
         val bubbleMerge = settings.mergeStyleKind() == MergeStyle.BUBBLE
+        val isVolumeRingerBubble = secondary.cards.secondaryNotification == null && secondary.cards.volumeRingerCard != null
+        val context = LocalContext.current
         // where the cutout sits (a tap swap dips the shell to it).
         val cutoutBounds = remember { arrayOfNulls<Rect>(1) }
         val downTap = remember { SwapTouchGuard() }
@@ -335,7 +338,11 @@ internal fun SecondaryBubble(
                     enabled = !secondary.shown.cornerPill.value
                 ) {
                     if (downTap.claimClick()) return@clickable
-                    onSecondaryBubbleTap(ui, wiring, secondary, onPageSelected, cutoutBounds, landscape)
+                    if (isVolumeRingerBubble) {
+                        onVolumeRingerBubbleTap(context, wiring)
+                    } else {
+                        onSecondaryBubbleTap(ui, wiring, secondary, onPageSelected, cutoutBounds, landscape)
+                    }
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -345,6 +352,11 @@ internal fun SecondaryBubble(
                 SecondaryBubbleFace(
                     secondary.cards.secondaryNotification, settings, layout, secondary, ui, sideCamera, landscape,
                         bubbleIconAlpha
+                )
+            } else if (secondary.cards.volumeRingerCard != null) {
+                VolumeRingerCompanionGlyph(
+                    notification = secondary.cards.volumeRingerCard,
+                    settings = settings
                 )
             }
         }

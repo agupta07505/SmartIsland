@@ -58,9 +58,10 @@ Other things it picks up and shows:
 - **Navigation** with the next turn, distance left and ETA
 - **Rides and deliveries** from Uber, Swiggy, Zomato, Blinkit, Rapido and Ola
 - **Downloads, uploads, backups, file copies and app installs** with live speed and time left
+- **Volume progress & ringer controls** with circular progress ring, directional morph animations, separate circular ringer-mode switcher (Ring / Vibrate / Silent with DND prompt when required), interactive slider/mute card, and opt-in **Replace System Volume Panel** key interception
 - **System events** like charging, low battery, battery saver, Wi-Fi, VPN, Bluetooth (with **earbud battery**), USB, headphones, hotspot, flashlight and screen or audio recording
 
-There are about **30 events** and each has its own switch. Portrait and landscape can be set separately.
+There are **41 events** and each has its own switch. Portrait and landscape can be set separately.
 
 ### Idle widgets
 

@@ -10,6 +10,7 @@ package com.agupta07505.smartisland.ui.expanded
 import android.content.Context
 import android.content.res.Configuration
 import android.media.AudioManager
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -30,14 +31,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,32 +59,44 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
+import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandNotification
+import com.agupta07505.smartisland.model.VolumeRingerMode
 import com.agupta07505.smartisland.model.VolumeStates
 import com.agupta07505.smartisland.model.VolumeStream
 import com.agupta07505.smartisland.ui.MorphSwap
 import com.agupta07505.smartisland.ui.morphColor
 import com.agupta07505.smartisland.ui.rememberMorphDirection
+import com.agupta07505.smartisland.ui.ringerIconFor
+import com.agupta07505.smartisland.ui.ringerTintFor
 import com.agupta07505.smartisland.ui.volumeIconFor
+import com.agupta07505.smartisland.util.HapticKind
+import com.agupta07505.smartisland.util.HapticStrength
+import com.agupta07505.smartisland.util.IslandHaptics
 import com.agupta07505.smartisland.util.SystemAnimScale
+import com.agupta07505.smartisland.util.VolumeActionOutcome
+import com.agupta07505.smartisland.util.VolumeRingerSync
 import com.agupta07505.smartisland.util.VolumeStreams
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.agupta07505.smartisland.ui.IslandText as Text
 
-internal val VOLUME_EXPANDED_HEIGHT = 128.dp
+internal val VOLUME_EXPANDED_HEIGHT = 158.dp
 private const val VOLUME_EXPANDED_FOLLOW_MS = 180
 
 /**
- * Interactive volume control card for the expanded Smart Island. Follows the card styling of [BatteryExpanded]
- * and [UtilityControls], adapting colors cleanly to dark, OLED, light, and liquid glass themes and scaling motion
- * with [SmartIslandSettings.animationSpeed] and [SystemAnimScale].
+ * Interactive volume control card for the expanded Smart Island. Reuses the motion, colors, and
+ * circular indicator language across stream progress, separate ringer-mode control (Ring / Vibrate / Silent),
+ * and DND policy access prompts when Android blocks ring-mute / silent transitions.
  */
 @Composable
 internal fun VolumeExpanded(
@@ -108,14 +124,29 @@ internal fun VolumeExpanded(
     var currentMuted by remember(notification.key) { mutableStateOf(VolumeStates.isMuted(notification)) }
     var dragging by remember { mutableStateOf(false) }
 
-    // Keep state synchronized with incoming card updates when hardware buttons are pressed while expanded.
-    LaunchedEffect(notification.progress, notification.progressMax, notification.category) {
+    val ringerVersion by VolumeRingerSync.ringerVersion.collectAsState()
+    val sharedDndPrompt by VolumeRingerSync.dndPromptNeeded.collectAsState()
+    var ringerMode by remember(notification.key) {
+        mutableStateOf(VolumeStreams.readRingerMode(context))
+    }
+    var showDndPrompt by remember(notification.key) { mutableStateOf(sharedDndPrompt) }
+
+    LaunchedEffect(sharedDndPrompt) {
+        showDndPrompt = sharedDndPrompt
+    }
+
+    LaunchedEffect(notification.progress, notification.progressMax, notification.category, ringerVersion) {
         if (!dragging && selectedStream == cardStream) {
             currentFraction = VolumeStates.fractionOf(notification)
             currentMax = notification.progressMax.coerceAtLeast(1)
             currentLevel = notification.progress.coerceIn(0, currentMax)
             currentMuted = VolumeStates.isMuted(notification)
         }
+        ringerMode = VolumeStreams.readRingerMode(context)
+    }
+
+    fun resetCardTimer() {
+        SmartIslandRepositories.notificationRepository(context).resetTimer()
     }
 
     fun refreshFromAudio(stream: VolumeStream) {
@@ -126,6 +157,23 @@ internal fun VolumeExpanded(
         currentLevel = if (muted) 0 else snap.level.coerceIn(0, currentMax)
         currentMuted = muted
         currentFraction = VolumeStates.fraction(currentLevel, currentMax, muted)
+        ringerMode = VolumeStreams.readRingerMode(am)
+    }
+
+    fun handleOutcome(outcome: VolumeActionOutcome) {
+        when (outcome) {
+            VolumeActionOutcome.Applied -> showDndPrompt = false
+            is VolumeActionOutcome.DndAccessRequired -> showDndPrompt = true
+            VolumeActionOutcome.Unavailable -> Unit
+        }
+    }
+
+    fun applyRingerMode(target: VolumeRingerMode) {
+        resetCardTimer()
+        IslandHaptics.play(context, HapticStrength.fromId(settings.hapticStrength), HapticKind.Swipe)
+        val outcome = VolumeStreams.setRingerMode(context, target)
+        handleOutcome(outcome)
+        ringerMode = VolumeStreams.readRingerMode(context)
     }
 
     val percent = VolumeStates.levelPercent(currentLevel, currentMax, currentMuted)
@@ -143,6 +191,7 @@ internal fun VolumeExpanded(
         animationSpec = fillSpec,
         label = "ExpandedVolumeFill"
     )
+    val ringerTint = morphColor(ringerTintFor(ringerMode, accent))
 
     Column(
         modifier = Modifier
@@ -154,7 +203,7 @@ internal fun VolumeExpanded(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -163,7 +212,9 @@ internal fun VolumeExpanded(
                     .background(accent.copy(alpha = if (currentMuted) 0.14f else 0.22f))
                     .border(1.5.dp, accent.copy(alpha = 0.45f), CircleShape)
                     .clickable {
-                        VolumeStreams.toggleMute(context, selectedStream)
+                        resetCardTimer()
+                        val outcome = VolumeStreams.toggleMute(context, selectedStream)
+                        handleOutcome(outcome)
                         refreshFromAudio(selectedStream)
                     },
                 contentAlignment = Alignment.Center
@@ -174,7 +225,7 @@ internal fun VolumeExpanded(
                 ) { icon ->
                     Icon(
                         imageVector = icon,
-                        contentDescription = "Toggle mute",
+                        contentDescription = stringResource(R.string.vol_cd_toggle_mute),
                         tint = accent,
                         modifier = Modifier.size(20.dp)
                     )
@@ -183,14 +234,15 @@ internal fun VolumeExpanded(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = selectedStream.expandedTitle,
+                    text = stringResource(VolumeStreams.expandedTitleRes(selectedStream)),
                     color = palette.text,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = if (currentMuted) "Muted" else "$currentLevel / $currentMax",
+                    text = if (currentMuted) stringResource(R.string.vol_state_muted) else "$currentLevel / $currentMax",
                     color = palette.textMuted,
                     fontSize = 11.sp,
                     maxLines = 1
@@ -204,11 +256,37 @@ internal fun VolumeExpanded(
                 Text(
                     text = label,
                     color = accent,
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     style = TextStyle(fontFeatureSettings = "tnum")
                 )
+            }
+
+            // Visually separate circular indicator for system ringer mode (distinct from media mute).
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(ringerTint.copy(alpha = if (ringerMode == VolumeRingerMode.Silent) 0.14f else 0.22f))
+                    .border(1.5.dp, ringerTint.copy(alpha = 0.48f), CircleShape)
+                    .clickable { applyRingerMode(ringerMode.next()) },
+                contentAlignment = Alignment.Center
+            ) {
+                MorphSwap(
+                    target = ringerMode,
+                    direction = 1
+                ) { shown ->
+                    Icon(
+                        imageVector = ringerIconFor(shown),
+                        contentDescription = stringResource(
+                            R.string.vol_ringer_cd_cycle,
+                            stringResource(VolumeStreams.ringerLabelRes(shown))
+                        ),
+                        tint = ringerTint,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
             }
         }
 
@@ -219,14 +297,13 @@ internal fun VolumeExpanded(
         ) {
             VolumeStepButton(
                 icon = Icons.Rounded.Remove,
-                description = "Volume down",
+                description = stringResource(R.string.vol_cd_down),
                 palette = palette
             ) {
+                resetCardTimer()
                 val target = (currentLevel - 1).coerceAtLeast(0)
-                VolumeStreams.setStreamLevel(context, selectedStream, target)
-                currentLevel = target
-                currentMuted = target == 0
-                currentFraction = VolumeStates.fraction(target, currentMax, currentMuted)
+                val outcome = VolumeStreams.setStreamLevel(context, selectedStream, target)
+                handleOutcome(outcome)
                 refreshFromAudio(selectedStream)
             }
 
@@ -237,11 +314,17 @@ internal fun VolumeExpanded(
                 modifier = Modifier.weight(1f),
                 onDraggingChanged = { dragging = it },
                 onScrub = { fraction ->
+                    resetCardTimer()
                     val target = (fraction * currentMax).roundToInt().coerceIn(0, currentMax)
-                    currentFraction = fraction
-                    currentLevel = target
-                    currentMuted = target == 0
-                    VolumeStreams.setStreamLevel(context, selectedStream, target)
+                    val outcome = VolumeStreams.setStreamLevel(context, selectedStream, target)
+                    handleOutcome(outcome)
+                    if (outcome is VolumeActionOutcome.Applied) {
+                        currentFraction = fraction
+                        currentLevel = target
+                        currentMuted = target == 0
+                    } else {
+                        refreshFromAudio(selectedStream)
+                    }
                 },
                 onScrubFinished = {
                     refreshFromAudio(selectedStream)
@@ -250,19 +333,100 @@ internal fun VolumeExpanded(
 
             VolumeStepButton(
                 icon = Icons.Rounded.Add,
-                description = "Volume up",
+                description = stringResource(R.string.vol_cd_up),
                 palette = palette
             ) {
+                resetCardTimer()
                 val target = (currentLevel + 1).coerceAtMost(currentMax)
-                VolumeStreams.setStreamLevel(context, selectedStream, target)
-                currentLevel = target
-                currentMuted = false
-                currentFraction = VolumeStates.fraction(target, currentMax, false)
+                val outcome = VolumeStreams.setStreamLevel(context, selectedStream, target)
+                handleOutcome(outcome)
                 refreshFromAudio(selectedStream)
             }
         }
 
-        Spacer(Modifier.height(0.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            VolumeRingerMode.entries.forEach { mode ->
+                val selected = ringerMode == mode
+                val chipTint = morphColor(ringerTintFor(mode, accent))
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(28.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            if (selected) chipTint.copy(alpha = 0.24f)
+                            else palette.tint(0.10f)
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = if (selected) chipTint.copy(alpha = 0.55f) else palette.tint(0.18f),
+                            shape = RoundedCornerShape(14.dp)
+                        )
+                        .clickable { applyRingerMode(mode) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = ringerIconFor(mode),
+                            contentDescription = null,
+                            tint = if (selected) chipTint else palette.textMuted,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = stringResource(VolumeStreams.ringerLabelRes(mode)),
+                            color = if (selected) chipTint else palette.textMuted,
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(visible = showDndPrompt) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFFEF4444).copy(alpha = 0.16f))
+                    .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                    .clickable { VolumeStreams.openNotificationPolicySettings(context) }
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.NotificationsOff,
+                    contentDescription = null,
+                    tint = Color(0xFFEF4444),
+                    modifier = Modifier.size(15.dp)
+                )
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    text = stringResource(R.string.vol_dnd_permission_title),
+                    color = palette.text,
+                    fontSize = 11.sp,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.vol_dnd_permission_action),
+                    color = Color(0xFFEF4444),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 

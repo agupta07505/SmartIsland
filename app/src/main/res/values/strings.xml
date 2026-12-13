@@ -1172,4 +1172,33 @@
     <string name="network_consent_card_body">Online synced lyrics (sends track title, artist, album, duration to lrclib.net) and VPN location lookups (contacts ipwho.is / ipapi.co) now stay off until you opt in. Notifications and local settings never leave your device.</string>
     <string name="network_consent_keep_off">Keep Off</string>
     <string name="network_consent_enable_optional">Enable Both</string>
+
+    <!-- Volume Progress & Ringer Mode Controls -->
+    <string name="vol_stream_music_pulse">Volume</string>
+    <string name="vol_stream_music_expanded">Media Volume</string>
+    <string name="vol_stream_ring_pulse">Ring Volume</string>
+    <string name="vol_stream_ring_expanded">Ring Volume</string>
+    <string name="vol_stream_call_pulse">Call Volume</string>
+    <string name="vol_stream_call_expanded">In-Call Volume</string>
+    <string name="vol_stream_alarm_pulse">Alarm Volume</string>
+    <string name="vol_stream_alarm_expanded">Alarm Volume</string>
+    <string name="vol_stream_notification_pulse">Notifications</string>
+    <string name="vol_stream_notification_expanded">Notification Volume</string>
+    <string name="vol_stream_system_pulse">System Volume</string>
+    <string name="vol_stream_system_expanded">System Volume</string>
+    <string name="vol_state_muted">Muted</string>
+    <string name="vol_cd_glyph">Volume</string>
+    <string name="vol_cd_toggle_mute">Toggle mute</string>
+    <string name="vol_cd_down">Volume down</string>
+    <string name="vol_cd_up">Volume up</string>
+    <string name="vol_ringer_normal">Ring</string>
+    <string name="vol_ringer_vibrate">Vibrate</string>
+    <string name="vol_ringer_silent">Silent</string>
+    <string name="vol_ringer_cd_cycle">Ring mode: %1$s. Tap to switch</string>
+    <string name="vol_dnd_permission_title">Do Not Disturb access needed for Silent / Ring mute</string>
+    <string name="vol_dnd_permission_action">Grant DND Access</string>
+    <string name="vol_mute_rejected_notice">Android requires Do Not Disturb access to switch Ring or Silent mode</string>
+    <string name="toggle_replace_volume_panel_title">Replace System Volume Panel</string>
+    <string name="toggle_replace_volume_panel_desc">Intercept hardware volume keys so only Smart Island appears. Falls back cleanly during calls, lock screen, camera apps, TalkBack, and excluded apps.</string>
+    <string name="toggle_replace_volume_panel_dnd_note">Grant Do Not Disturb access to mute Ring volume or switch to Silent mode directly.</string>
 </resources>

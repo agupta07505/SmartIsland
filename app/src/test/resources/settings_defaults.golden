@@ -173,6 +173,7 @@ pillSwipeRightAction=PreviousEvent
 pillSwipeUpAction=DismissCurrent
 pulseHoldPercent=100
 recordLogs=false
+replaceSystemVolumePanel=false
 screenRecordingColor=4293870660
 secondaryMergeMs=1800
 shadowElevation=14

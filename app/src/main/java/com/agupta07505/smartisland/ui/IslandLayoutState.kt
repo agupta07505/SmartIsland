@@ -59,7 +59,8 @@ import com.agupta07505.smartisland.model.SideCamera
 import com.agupta07505.smartisland.model.SideCameraZone
 import com.agupta07505.smartisland.model.SlotSide
 import com.agupta07505.smartisland.model.cutoutCardCount
-import com.agupta07505.smartisland.model.hasSecondaryCutout
+import com.agupta07505.smartisland.model.hasCompanionCutout
+import com.agupta07505.smartisland.model.hasVolumeRingerCompanion
 import com.agupta07505.smartisland.util.AnimationSpeed
 
 private fun desiredCollapsedLeft(
@@ -470,8 +471,13 @@ private fun rememberPillGeometry(
     val miniPillWidth = settings.width.dp
     val circleSize = collapsedCompanionSizeDp(settings).dp
     val cutoutCards = cutoutCardCount(notifications, expanded, safeIndex)
-    val compactShapes = compactNotificationShapes(cutoutCards, expanded)
-    val hasCompanion = hasSecondaryCutout(cutoutCards)
+    val volumeRingerCompanion = hasVolumeRingerCompanion(notifications, expanded, safeIndex)
+    val compactShapes = if (volumeRingerCompanion) {
+        listOf(CompactNotificationShape.Circle)
+    } else {
+        compactNotificationShapes(cutoutCards, expanded)
+    }
+    val hasCompanion = hasCompanionCutout(notifications, expanded, safeIndex)
     // The hole the placement reads (null in landscape and notch mode); the settled pill and the pulse read the notch's too
     val cameraArea = rememberCameraCutoutArea(settings, isLandscape).takeUnless { settings.idleCutout }
     val pulseHole = rememberCameraCutoutArea(settings, isLandscape, withNotchHole = true, assumeCentre = true)
