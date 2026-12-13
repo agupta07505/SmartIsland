@@ -46,8 +46,7 @@ object HotspotUtil {
 
     /** Blocking: call it off the main thread. */
     suspend fun toggleWithShizuku(context: Context) {
-        val command = if (isOn(context)) STOP_COMMAND else START_COMMAND
-        ShizukuManager.runShellForOutput(command)
+        ShizukuManager.setTetheringEnabled(!isOn(context))
     }
 
     /** For the hotspot card the island posts itself, which has no button of its own. */
@@ -55,7 +54,7 @@ object HotspotUtil {
         val shell = ShizukuManager.isBinderAvailable() && ShizukuManager.hasPermission() &&
             ShizukuMethodCheck.works(context, ShizukuMethodCheck.Method.Hotspot)
         if (shell) {
-            UtilityActions.launch { ShizukuManager.runShellForOutput(STOP_COMMAND) }
+            UtilityActions.launch { ShizukuManager.setTetheringEnabled(false) }
             return
         }
         // No shell: try stopping tethering directly (needs "Modify system settings"), no Settings page involved

@@ -12,57 +12,34 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.provider.Settings
+import com.agupta07505.smartisland.shizuku.ISmartIslandPrivilegedService
+import com.agupta07505.smartisland.shizuku.ShizukuUserService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuProvider
-import java.io.ByteArrayOutputStream
-import java.util.concurrent.CompletableFuture
-import kotlin.concurrent.thread
+import java.io.InputStream
 
 private const val TAG = "ShizukuManager"
 
+/**
+ * Strongly typed coordinator for Shizuku integration via an AIDL [ISmartIslandPrivilegedService]
+ * hosted inside Shizuku's UserService process. Contains zero reflective shell invocations and zero
+ * `sh -c` process spawning.
+ */
 object ShizukuManager {
 
     private val KNOWN_PACKAGES = listOf("moe.shizuku.privileged.api")
 
-    private val newProcessMethod by lazy {
-        Shizuku::class.java.getDeclaredMethod(
-            "newProcess",
-            Array<String>::class.java,
-            Array<String>::class.java,
-            String::class.java
-        ).apply { isAccessible = true }
-    }
+    @Volatile
+    private var appContext: Context? = null
 
-    private fun startShellProcess(command: String): Process =
-        newProcessMethod.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+    @Volatile
+    internal var client: ShizukuUserServiceClient = ShizukuUserServiceClient()
 
-    private data class ProcessOutput(
-        val stdout: String,
-        val stderr: String,
-        val exitCode: Int
-    )
-
-    private fun Process.captureOutput(): ProcessOutput {
-        val stdout = CompletableFuture.supplyAsync {
-            inputStream.bufferedReader().use { it.readText() }
-        }
-        val stderr = CompletableFuture.supplyAsync {
-            errorStream.bufferedReader().use { it.readText() }
-        }
-        val exitCode = waitFor()
-        return ProcessOutput(stdout.get(), stderr.get(), exitCode)
-    }
-
-    private fun Process.drainErrorStream() {
-        thread(name = "Shizuku-stderr", isDaemon = true) {
-            errorStream.use { stream ->
-                val buffer = ByteArray(4 * 1024)
-                while (stream.read(buffer) >= 0) Unit
-            }
-        }
+    fun init(context: Context) {
+        appContext = quietly { context.applicationContext } ?: context
     }
 
     /**
@@ -70,16 +47,18 @@ object ShizukuManager {
      * renamed build)
      */
     fun findPackageName(context: Context): String? = quietly {
+        init(context)
         context.packageManager.getPermissionInfo(ShizukuProvider.PERMISSION, 0).packageName
     }
 
     fun isInstalled(context: Context): Boolean {
+        init(context)
         if (findPackageName(context) != null) return true
         val byName = KNOWN_PACKAGES.any { name ->
             try {
                 context.packageManager.getPackageInfo(name, 0)
                 true
-            } catch (t: Throwable) {
+            } catch (_: Throwable) {
                 false
             }
         }
@@ -87,119 +66,31 @@ object ShizukuManager {
     }
 
     /** Catches any Throwable, including DeadObjectException and RemoteException. */
-    fun isBinderAvailable(): Boolean {
-        return try {
-            Shizuku.pingBinder()
-        } catch (t: Throwable) {
-            false
-        }
-    }
+    fun isBinderAvailable(): Boolean = client.isBinderAvailable()
 
-    fun hasPermission(): Boolean {
-        if (!isBinderAvailable()) return false
-        return try {
-            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-        } catch (t: Throwable) {
-            false
-        }
-    }
+    fun hasPermission(): Boolean = client.hasPermission()
 
     fun requestPermission(requestCode: Int = 1001) {
-        if (!isBinderAvailable()) return
-        try {
-            Shizuku.requestPermission(requestCode)
-        } catch (t: Throwable) {
-            AppLogRecorder.e(TAG, "Shizuku permission request failed", t)
+        client.requestPermission(requestCode)
+    }
+
+    private suspend fun runTypedAction(
+        context: Context? = appContext,
+        call: (ISmartIslandPrivilegedService) -> String?
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        if (context != null) init(context)
+        client.withService(context ?: appContext) { service ->
+            val err = call(service)
+            if (err != null) throw RuntimeException(err)
         }
     }
 
-    private fun runShizukuCommands(commands: List<String>): Result<String> {
-        if (!hasPermission()) {
-            return Result.failure(IllegalStateException("Shizuku permission not granted or service binder offline."))
-        }
-        return runCatching {
-            val fullScript = commands.joinToString("; ")
-            val process = startShellProcess(fullScript)
-            val result = process.captureOutput()
-
-            if (result.exitCode == 0) {
-                "Permissions auto-granted successfully via Shizuku."
-            } else {
-                throw RuntimeException(
-                    "Shizuku command failed (exit ${result.exitCode}): ${result.stderr} ${result.stdout}".trim()
-                )
-            }
-        }
-    }
-
-    /**
-     * Runs one shell command through Shizuku and returns its stdout. For read-only dumps such as `dumpsys`, fails when
-     * Shizuku is not running or not permitted
-     */
-    suspend fun runShellForOutput(command: String): Result<String> = withContext(Dispatchers.IO) {
-        if (!hasPermission()) {
-            return@withContext Result.failure(IllegalStateException("Shizuku permission not granted or service binder offline."))
-        }
-        runCatching {
-            val result = startShellProcess(command).captureOutput()
-            if (result.exitCode != 0) {
-                throw RuntimeException(
-                    "Shizuku command failed (exit ${result.exitCode}): ${result.stderr}".trim()
-                )
-            }
-            result.stdout
-        }
-    }
-
-    /**
-     * Starts one shell command through Shizuku and returns the running process, so output can be read line by line
-     * while it runs (a `logcat` follow)
-     */
-    fun openShellStream(command: String): Process? {
-        if (!hasPermission()) return null
-        return quietly {
-            startShellProcess(command).also { it.drainErrorStream() }
-        }
-    }
-
-    /**
-     * Blocking. Runs 1 shell command through Shizuku and returns its raw stdout bytes (at most [maxBytes], else
-     * null). Reads a picture file the app itself may not open
-     */
-    fun runShellForBytes(command: String, maxBytes: Int): ByteArray? {
-        if (!hasPermission()) return null
-        return quietly {
-            require(maxBytes >= 0) { "maxBytes must not be negative" }
-            val process = startShellProcess(command)
-            val stderrDrain = CompletableFuture.runAsync {
-                process.errorStream.use { it.copyTo(ByteArrayOutputStream()) }
-            }
-            val out = ByteArrayOutputStream()
-            var tooBig = false
-            process.inputStream.use { input ->
-                val buffer = ByteArray(16 * 1024)
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    if (out.size().toLong() + read > maxBytes.toLong()) {
-                        tooBig = true
-                        break
-                    }
-                    out.write(buffer, 0, read)
-                }
-            }
-            if (tooBig) {
-                process.destroy()
-                process.inputStream.close()
-                process.waitFor()
-                stderrDrain.get()
-            } else {
-                val exitCode = process.waitFor()
-                stderrDrain.get()
-                if (exitCode != 0) throw RuntimeException("Shizuku command failed (exit $exitCode).")
-            }
-            if (tooBig) null else out.toByteArray()
-        }
+    private suspend fun <T> queryTyped(
+        context: Context? = appContext,
+        call: (ISmartIslandPrivilegedService) -> T
+    ): Result<T> = withContext(Dispatchers.IO) {
+        if (context != null) init(context)
+        client.withService(context ?: appContext, call)
     }
 
     internal fun mergeColonSeparated(currentList: String, newEntry: String): String {
@@ -285,51 +176,15 @@ object ShizukuManager {
      * Repairs a stale or crashed AccessibilityService binding by switching Accessibility off and on, keeping every
      * other enabled service
      */
-    suspend fun repairAccessibility(context: Context): Result<String> =
-        withContext(Dispatchers.IO) {
-            val pkg = context.packageName
-            val accessibilityClass =
-                "$pkg/${AppComponents.OVERLAY_SERVICE}"
-
-            val shortAccessibilityClass =
-                ComponentName(context.packageName, AppComponents.OVERLAY_SERVICE).flattenToShortString()
-
-            val commands = listOf(
-                "current=\$(settings get secure enabled_accessibility_services)",
-
-                "settings put secure accessibility_enabled 0",
-
-                // remove Smart Island in either representation, keeping every other enabled service
-                "new=''; " +
-                    "IFS=':'; " +
-                    "for s in \$current; " +
-                    "do if [ -n \"\$s\" ] && [ \"\$s\" != \"$accessibilityClass\" ] && [ \"\$s\" != \"$shortAccessibilityClass\" ]; " +
-                    "then if [ -n \"\$new\" ]; " +
-                    "then new=\"\$new:\$s\"; " +
-                    "else new=\"\$s\"; " +
-                    "fi; " +
-                    "fi; " +
-                    "done; " +
-                    "if [ -n \"\$new\" ] && [ \"\$new\" != \"null\" ]; " +
-                    "then settings put secure enabled_accessibility_services \"\$new\"; " +
-                    "else settings delete secure enabled_accessibility_services; " +
-                    "fi",
-
-                // Give Android/HyperOS time to process the disable
-                "sleep 2",
-
-                "current=\$(settings get secure enabled_accessibility_services); " +
-                    "if [ -n \"\$current\" ] && [ \"\$current\" != \"null\" ]; " +
-                    "then current=\"\$current:$shortAccessibilityClass\"; " +
-                    "else current=\"$shortAccessibilityClass\"; " +
-                    "fi; " +
-                    "settings put secure enabled_accessibility_services \"\$current\"",
-
-                "settings put secure accessibility_enabled 1"
-            )
-
-            runShizukuCommands(commands)
-        }
+    suspend fun repairAccessibility(context: Context): Result<String> {
+        init(context)
+        val pkg = context.packageName
+        val longComponent = "$pkg/${AppComponents.OVERLAY_SERVICE}"
+        val shortComponent = ComponentName(pkg, AppComponents.OVERLAY_SERVICE).flattenToShortString()
+        return runTypedAction(context) { service ->
+            service.repairAccessibility(pkg, longComponent, shortComponent)
+        }.map { "Accessibility service repaired successfully via Shizuku." }
+    }
 
     suspend fun autoGrantNecessaryPermissions(context: Context): Result<String> = grant(context, SetupScope.Necessary)
 
@@ -337,21 +192,28 @@ object ShizukuManager {
 
     /** Applies the scope the user chose last again (the necessary one when none yet). */
     suspend fun reapplySavedSetup(context: Context): Result<String> =
-            grant(context, savedScope(context) ?: SetupScope.Necessary)
+        grant(context, savedScope(context) ?: SetupScope.Necessary)
 
-    private suspend fun grant(context: Context, scope: SetupScope): Result<String> = withContext(Dispatchers.IO) {
+    private suspend fun grant(context: Context, scope: SetupScope): Result<String> {
+        init(context)
         val pkg = context.packageName
         val accessibilityClass = "$pkg/${AppComponents.OVERLAY_SERVICE}"
         val notificationClass = "$pkg/${AppComponents.LISTENER_SERVICE}"
-        val commands = setupCommands(
-            scope = scope,
-            pkg = pkg,
-            accessibilityClass = accessibilityClass,
-            notificationClass = notificationClass,
-            mergedAccessibilityServices = getMergedAccessibilityServices(context, accessibilityClass),
-            mergedNotificationListeners = getMergedNotificationListeners(context, notificationClass)
-        )
-        runShizukuCommands(commands).onSuccess { saveScope(context, scope) }
+        val mergedAccessibility = getMergedAccessibilityServices(context, accessibilityClass)
+        val mergedListeners = getMergedNotificationListeners(context, notificationClass)
+        return runTypedAction(context) { service ->
+            service.applySetup(
+                pkg,
+                accessibilityClass,
+                notificationClass,
+                mergedAccessibility,
+                mergedListeners,
+                scope == SetupScope.All
+            )
+        }.map {
+            saveScope(context, scope)
+            "Permissions auto-granted successfully via Shizuku."
+        }
     }
 
     /**
@@ -397,8 +259,7 @@ object ShizukuManager {
     }
 
     /**
-     * Shell script that force-stops this app and starts it again. It runs inside Shizuku's shell, not this process, so
-     * it keeps going after the force-stop kills the app
+     * Shell script layout preserved for test inspection; execution uses [ISmartIslandPrivilegedService.restartApplication].
      */
     internal fun restartCommands(
         pkg: String,
@@ -420,16 +281,19 @@ object ShizukuManager {
     }
 
     /**
-     * Grants the sensitive-notification access, then force-stops and relaunches so the listener picks it up without the
-     * user restarting by hand
+     * Grants the sensitive-notification access, runs [onGranted] for UI feedback, then force-stops
+     * and relaunches so the listener picks it up without manual restart.
      */
     suspend fun grantSensitiveNotificationAccessAndRestart(
         context: Context,
         onGranted: suspend () -> Unit
-    ): Result<String> = withContext(Dispatchers.IO) {
+    ): Result<String> {
+        init(context)
         val pkg = context.packageName
-        val granted = runShizukuCommands(sensitiveNotificationCommands(pkg))
-        if (granted.isFailure) return@withContext granted
+        val grantResult = runTypedAction(context) { it.grantSensitivePermissions(pkg) }
+        if (grantResult.isFailure) {
+            return Result.failure(grantResult.exceptionOrNull() ?: IllegalStateException("Grant failed"))
+        }
 
         val accessibilityComponent = "$pkg/${AppComponents.OVERLAY_SERVICE}"
         val notificationComponent = "$pkg/${AppComponents.LISTENER_SERVICE}"
@@ -439,28 +303,155 @@ object ShizukuManager {
         val enabledListeners = quietly {
             Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
         }.orEmpty()
-        val script = restartCommands(
-            pkg = pkg,
-            launcherActivity = AppComponents.MAIN_ACTIVITY,
-            accessibilityComponent = accessibilityComponent,
-            notificationComponent = notificationComponent,
-            accessibilityWasEnabled = enabledAccessibility.split(':').contains(accessibilityComponent),
-            notificationWasEnabled = enabledListeners.split(':').contains(notificationComponent),
-            mergedAccessibilityServices = mergeColonSeparated(enabledAccessibility, accessibilityComponent)
-        )
+        val accWasEnabled = enabledAccessibility.split(':').contains(accessibilityComponent)
+        val notifWasEnabled = enabledListeners.split(':').contains(notificationComponent)
+        val mergedAcc = mergeColonSeparated(enabledAccessibility, accessibilityComponent)
+
         onGranted()
-        runShizukuCommands(script)
+
+        return runTypedAction(context) { service ->
+            service.restartApplication(
+                pkg,
+                AppComponents.MAIN_ACTIVITY,
+                accessibilityComponent,
+                notificationComponent,
+                accWasEnabled,
+                notifWasEnabled,
+                mergedAcc
+            )
+        }.map { "Permissions auto-granted successfully via Shizuku." }
     }
 
-    suspend fun grantOemAutostartAndKillProtection(context: Context): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun grantOemAutostartAndKillProtection(context: Context): Result<String> {
+        init(context)
         val pkg = context.packageName
-        val commands = listOf(
-            "appops set $pkg AUTO_START allow",
-            "appops set $pkg RUN_IN_BACKGROUND allow",
-            "appops set $pkg RUN_ANY_IN_BACKGROUND allow",
-            "am set-standby-bucket $pkg active",
-            "dumpsys deviceidle whitelist +$pkg"
+        return runTypedAction(context) { service ->
+            service.grantOemAutostart(pkg)
+        }.map { "Permissions auto-granted successfully via Shizuku." }
+    }
+
+    suspend fun grantWriteSecureSettings(context: Context): Result<Unit> =
+        runTypedAction(context) { service ->
+            service.grantWriteSecureSettings(context.packageName)
+        }
+
+    suspend fun checkCapability(context: Context, method: ShizukuMethodCheck.Method): Boolean {
+        init(context)
+        val ordinal = when (method) {
+            ShizukuMethodCheck.Method.Shell -> ShizukuUserService.CAPABILITY_SHELL
+            ShizukuMethodCheck.Method.WifiData -> ShizukuUserService.CAPABILITY_WIFI_DATA
+            ShizukuMethodCheck.Method.ScreenRecorder -> ShizukuUserService.CAPABILITY_SCREEN_RECORDER
+            ShizukuMethodCheck.Method.TrimCache -> ShizukuUserService.CAPABILITY_TRIM_CACHE
+            ShizukuMethodCheck.Method.Hotspot -> return false
+        }
+        return queryTyped(context) { it.checkCapability(ordinal) }.getOrDefault(false)
+    }
+
+    suspend fun getSystemSetting(table: String, key: String): String? =
+        queryTyped { it.getSystemSetting(table, key) }.getOrNull()
+
+    suspend fun applyStatusBarHide(
+        iconBlacklistCsv: String,
+        setEmpty: Boolean,
+        hidePolicyControl: Boolean,
+        disableFlags: List<String>
+    ): Result<Unit> = runTypedAction { service ->
+        service.applyStatusBarHide(iconBlacklistCsv, setEmpty, hidePolicyControl, disableFlags.toTypedArray())
+    }
+
+    suspend fun restoreStatusBar(): Result<Unit> = runTypedAction { it.restoreStatusBar() }
+
+    suspend fun updateDynamicStatusBar(
+        writeBlacklist: Boolean,
+        deleteBlacklist: Boolean,
+        blacklistValueOrEmpty: String,
+        disableFlags: List<String>,
+        resetFlags: Boolean
+    ): Result<Unit> = runTypedAction { service ->
+        service.updateDynamicStatusBar(
+            writeBlacklist,
+            deleteBlacklist,
+            blacklistValueOrEmpty,
+            disableFlags.toTypedArray(),
+            resetFlags
         )
-        runShizukuCommands(commands)
+    }
+
+    suspend fun setWifiEnabled(enable: Boolean): Result<Unit> =
+        runTypedAction { it.setWifiEnabled(enable) }
+
+    suspend fun setMobileDataEnabled(enable: Boolean): Result<Unit> =
+        runTypedAction { it.setMobileDataEnabled(enable) }
+
+    suspend fun setTetheringEnabled(enable: Boolean): Result<Unit> =
+        runTypedAction { it.setTetheringEnabled(enable) }
+
+    suspend fun trimCaches(): Result<Unit> =
+        runTypedAction { it.trimCaches() }
+
+    suspend fun setBluetoothEnabled(enable: Boolean): Result<Unit> =
+        runTypedAction { it.setBluetoothEnabled(enable) }
+
+    suspend fun setAirplaneModeEnabled(enable: Boolean): Result<Unit> =
+        runTypedAction { it.setAirplaneModeEnabled(enable) }
+
+    suspend fun setDarkModeEnabled(enable: Boolean): Result<Unit> =
+        runTypedAction { it.setDarkModeEnabled(enable) }
+
+    suspend fun setBatterySaverEnabled(enable: Boolean): Result<Unit> =
+        runTypedAction { it.setBatterySaverEnabled(enable) }
+
+    suspend fun setScreenRecording(start: Boolean): Result<Unit> =
+        runTypedAction { it.setScreenRecording(start) }
+
+    suspend fun openMediaOutputDialog(packageName: String?): Result<Unit> =
+        runTypedAction { it.openMediaOutputDialog(packageName.orEmpty()) }
+
+    suspend fun queryMediaRouterDump(): String? =
+        queryTyped { it.queryMediaRouterDump() }.getOrNull()
+
+    suspend fun queryIpNeighbours(): String? =
+        queryTyped { it.queryIpNeighbours() }.getOrNull()
+
+    suspend fun queryActivityStacks(): String? =
+        queryTyped { it.queryActivityStacks() }.getOrNull()
+
+    suspend fun queryDisplayServices(): String? =
+        queryTyped { it.queryDisplayServices() }.getOrNull()
+
+    fun readUriOrFileBytes(context: Context, uriOrPath: String, userId: Int, maxBytes: Int): ByteArray? {
+        init(context)
+        return client.withServiceBlocking(appContext ?: context) {
+            it.readUriOrFileBytes(uriOrPath, userId, maxBytes)
+        }.getOrNull()
+    }
+
+    fun readNewestAppMediaBytes(
+        context: Context,
+        packageName: String,
+        sticker: Boolean,
+        postedAtMs: Long,
+        maxBytes: Int
+    ): ByteArray? {
+        init(context)
+        return client.withServiceBlocking(appContext ?: context) {
+            it.readNewestAppMediaBytes(packageName, sticker, postedAtMs, maxBytes)
+        }.getOrNull()
+    }
+
+    suspend fun writeDiagnosticMarker(tag: String, markerText: String): Result<Unit> =
+        runTypedAction { it.writeDiagnosticMarker(tag, markerText) }
+
+    suspend fun dumpRecentLogcat(): Result<String> =
+        queryTyped { service ->
+            service.dumpRecentLogcat()
+                ?: throw IllegalStateException("Unable to read logcat output via Shizuku.")
+        }
+
+    fun openFaceUnlockLogStream(filtered: Boolean): InputStream? {
+        val pfd = client.withServiceBlocking(appContext) {
+            it.openFaceUnlockLogStream(filtered)
+        }.getOrNull() ?: return null
+        return ParcelFileDescriptor.AutoCloseInputStream(pfd)
     }
 }

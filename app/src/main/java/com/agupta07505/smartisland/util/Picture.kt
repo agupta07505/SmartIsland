@@ -23,7 +23,10 @@ internal object PictureFolderPick {
     }.toList()
 
     fun pick(listing: String, postedAtMs: Long, sticker: Boolean): Candidate? =
-        parse(listing, sticker)
+        pickCandidates(parse(listing, sticker), postedAtMs, sticker)
+
+    fun pickCandidates(candidates: List<Candidate>, postedAtMs: Long, sticker: Boolean): Candidate? =
+        candidates
             .filter { it.seconds * 1000L >= postedAtMs - 120_000L }
             .filter { c -> SKIPPED.none { c.path.contains(it, ignoreCase = true) } }
             .filter { c -> !sticker || c.path.contains("sticker", ignoreCase = true) }

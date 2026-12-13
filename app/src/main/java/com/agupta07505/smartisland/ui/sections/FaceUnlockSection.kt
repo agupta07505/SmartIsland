@@ -251,8 +251,9 @@ private fun StartCaptureButton(
             }
             busy = true
             scope.launch {
-                val result = ShizukuManager.runShellForOutput(
-                    "log -t ${FaceUnlockLog.CAPTURE_TAG} ${FaceUnlockLog.CAPTURE_MARKER_TEXT}"
+                val result = ShizukuManager.writeDiagnosticMarker(
+                    FaceUnlockLog.CAPTURE_TAG,
+                    FaceUnlockLog.CAPTURE_MARKER_TEXT
                 )
                 busy = false
                 if (result.isSuccess) {
@@ -284,7 +285,7 @@ private fun StopCaptureButton(
         onClick = {
             busy = true
             scope.launch {
-                val result = ShizukuManager.runShellForOutput("logcat -d -v threadtime -b main,system -t 30000")
+                val result = ShizukuManager.dumpRecentLogcat()
                 busy = false
                 capturing = false
                 val dump = result.getOrNull()

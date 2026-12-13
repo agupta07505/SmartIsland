@@ -49,3 +49,6 @@
 -keepnames class androidx.compose.foundation.text.selection.*
 -keepnames class androidx.compose.foundation.text.contextmenu.**
 -keepnames class androidx.compose.ui.platform.AndroidTextToolbar
+
+# Keep Shizuku UserService entry point and AIDL stub/proxy under R8 minification
+-keep class com.agupta07505.smartisland.shizuku.** { *; }

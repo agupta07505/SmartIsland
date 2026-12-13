@@ -51,6 +51,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        aidl = true
     }
 
     // The app ships five languages; libraries bring dozens more strings files that nobody can pick.

@@ -254,7 +254,7 @@ object MediaOutputReader {
         info: MediaController.PlaybackInfo
     ): Pair<String, RemoteDevice>? {
         if (!ShizukuManager.hasPermission()) return null
-        val dump = ShizukuManager.runShellForOutput("dumpsys media_router").getOrNull() ?: return null
+        val dump = ShizukuManager.queryMediaRouterDump() ?: return null
         val controlId = volumeControlId(info)
         val name = MediaOutputRules.remoteNameFromDump(dump, packageName, controlId)
         if (name == null) {

@@ -386,7 +386,7 @@ internal class OverlayAppLauncher(
         serviceScope.launch {
             // preferred: open the chat straight on LMO's own display
             if (openInLmoDisplay(notification, pending)) return@launch
-            val beforeOut = ShizukuManager.runShellForOutput(lmo.LIST_TASKS_COMMAND).getOrDefault("")
+            val beforeOut = ShizukuManager.queryActivityStacks().orEmpty()
             val beforeTasks = lmo.parseTasks(beforeOut)
             val before = beforeTasks.map { it.taskId }.toSet()
             val sent = runCatchingLogged(TAG, "Failed to open the notification's chat") {
@@ -409,7 +409,7 @@ internal class OverlayAppLauncher(
             while (task == null && (pollsUsed == 0 || SystemClock.elapsedRealtime() < pollDeadline)) {
                 pollsUsed++
                 val after = lmo.parseTasks(
-                    ShizukuManager.runShellForOutput(lmo.LIST_TASKS_COMMAND).getOrDefault("")
+                    ShizukuManager.queryActivityStacks().orEmpty()
                 )
                 task = lmo.pickTask(after, before, notification.packageName)
                     ?.takeIf { it.taskId !in before }
@@ -417,7 +417,7 @@ internal class OverlayAppLauncher(
             }
             // No new task appeared: the app reused one it had, so take its front-most task
             if (task == null) {
-                val reusedOut = ShizukuManager.runShellForOutput(lmo.LIST_TASKS_COMMAND).getOrDefault("")
+                val reusedOut = ShizukuManager.queryActivityStacks().orEmpty()
                 task = lmo.pickTask(lmo.parseTasks(reusedOut), before, notification.packageName)
             }
             val found = task
@@ -441,9 +441,8 @@ internal class OverlayAppLauncher(
         if (component == null) {
             return false
         }
-        val knownDisplays = lmo.parseDisplayIds(shizuku.runShellForOutput(lmo.LIST_DISPLAYS_COMMAND).getOrDefault(""),
-            pkg)
-        val before = lmo.parseTasks(shizuku.runShellForOutput(lmo.LIST_TASKS_COMMAND).getOrDefault(""))
+        val knownDisplays = lmo.parseDisplayIds(shizuku.queryDisplayServices().orEmpty(), pkg)
+        val before = lmo.parseTasks(shizuku.queryActivityStacks().orEmpty())
             .map { it.taskId }.toSet()
         runCatchingLogged(TAG, "Failed to ask LMO Freeform for a window") {
             sendBroadcast(lmo.startIntent(component))
@@ -451,7 +450,7 @@ internal class OverlayAppLauncher(
         var displayId: Int? = null
         val deadline = SystemClock.elapsedRealtime() + LMO_DISPLAY_WAIT_MS
         while (displayId == null && SystemClock.elapsedRealtime() < deadline) {
-            val ids = lmo.parseDisplayIds(shizuku.runShellForOutput(lmo.LIST_DISPLAYS_COMMAND).getOrDefault(""), pkg)
+            val ids = lmo.parseDisplayIds(shizuku.queryDisplayServices().orEmpty(), pkg)
             displayId = (ids - knownDisplays).maxOrNull()
             if (displayId == null) delay(LMO_TASK_POLL_MS)
         }
@@ -472,7 +471,7 @@ internal class OverlayAppLauncher(
         }
         // Did Android honour the display?
         delay(500)
-        val out = shizuku.runShellForOutput(lmo.LIST_TASKS_COMMAND).getOrDefault("")
+        val out = shizuku.queryActivityStacks().orEmpty()
         val displays = lmo.taskDisplays(out)
         val tasks = lmo.parseTasks(out).filter { it.packageName == pkg }
         val misplaced = tasks.filter { it.taskId !in before && displays[it.taskId] == 0 }.maxByOrNull { it.taskId }

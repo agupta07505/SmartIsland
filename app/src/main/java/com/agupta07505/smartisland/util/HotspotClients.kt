@@ -7,9 +7,8 @@
 
 package com.agupta07505.smartisland.util
 
-/** Devices on the hotspot, counted from the neighbour table of the tether interface (needs a shell). */
+/** Devices on the hotspot, counted from the neighbour table of the tether interface via UserService. */
 object HotspotClients {
-    private const val NEIGHBOURS_COMMAND = "ip neigh show"
     private val LIVE_STATES = setOf("REACHABLE", "STALE", "DELAY", "PROBE")
     private val SPACES = Regex("\\s+")
 
@@ -31,7 +30,7 @@ object HotspotClients {
     /** Null when no shell is available */
     suspend fun read(): Int? {
         if (!ShizukuManager.isBinderAvailable() || !ShizukuManager.hasPermission()) return null
-        val output = ShizukuManager.runShellForOutput(NEIGHBOURS_COMMAND).getOrNull() ?: return null
+        val output = ShizukuManager.queryIpNeighbours() ?: return null
         return countFromNeighbours(output)
     }
 

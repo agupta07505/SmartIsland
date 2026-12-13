@@ -78,14 +78,13 @@ object ShizukuMethodCheck {
             return@withContext results
         }
         for (method in Method.entries) {
-            val probe = probeCommand(method)
-            val outcome = when {
-                probe != null -> {
-                    val out = ShizukuManager.runShellForOutput(probe).getOrNull()
-                    if (probePassed(out)) Outcome.Works else Outcome.Missing
+            val outcome = when (method) {
+                Method.Hotspot -> if (!testHotspot) {
+                    saved(app)[Method.Hotspot] ?: Outcome.NotTested
+                } else {
+                    testHotspotToggle(app)
                 }
-                !testHotspot -> saved(app)[Method.Hotspot] ?: Outcome.NotTested
-                else -> testHotspotToggle(app)
+                else -> if (ShizukuManager.checkCapability(app, method)) Outcome.Works else Outcome.Missing
             }
             results.add(Result(method, outcome))
         }
@@ -96,10 +95,10 @@ object ShizukuMethodCheck {
     private suspend fun testHotspotToggle(app: Context): Outcome {
         val wasOn = HotspotUtil.isOn(app)
         if (wasOn) return Outcome.NotTested // leave a hotspot that is already in use alone
-        ShizukuManager.runShellForOutput(HotspotUtil.START_COMMAND)
+        ShizukuManager.setTetheringEnabled(true)
         val cameOn = waitFor(on = true) { HotspotUtil.isOn(app) }
         // Always try to put it back, whatever the answer
-        ShizukuManager.runShellForOutput(HotspotUtil.STOP_COMMAND)
+        ShizukuManager.setTetheringEnabled(false)
         waitFor(on = false) { HotspotUtil.isOn(app) }
         return if (cameOn) Outcome.Works else Outcome.Missing
     }

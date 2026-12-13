@@ -51,10 +51,9 @@ object MediaOutputSwitcher {
             } == true
             if (sent) return Used.SystemDialog
         }
-        val command = broadcastCommand(packageName) ?: systemBroadcastCommand()
+        val safeTarget = packageName.takeIf { it.length <= 255 && PACKAGE_NAME.matches(it) }
         if (ShizukuManager.hasPermission()) {
-            val out = ShizukuManager.runShellForOutput(command).getOrNull()
-            if (out != null && broadcastSucceeded(out)) return Used.SystemDialog
+            if (ShizukuManager.openMediaOutputDialog(safeTarget).isSuccess) return Used.SystemDialog
         }
         return if (openFallback(context)) Used.Panel else Used.Nothing
     }

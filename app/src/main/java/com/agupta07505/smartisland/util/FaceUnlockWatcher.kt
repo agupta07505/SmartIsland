@@ -15,6 +15,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.BufferedReader
+import java.io.InputStream
 import java.io.InputStreamReader
 
 class FaceUnlockWatcher(
@@ -29,7 +30,7 @@ class FaceUnlockWatcher(
 ) {
     private var job: Job? = null
     private val miuiAppLock = MiuiAppLockLog()
-    @Volatile private var process: Process? = null
+    @Volatile private var logStream: InputStream? = null
 
     val running: Boolean get() = job?.isActive == true
 
@@ -41,14 +42,14 @@ class FaceUnlockWatcher(
             while (isActive) {
                 val started = System.currentTimeMillis()
                 var lines = 0
-                val p = ShizukuManager.openShellStream(command(filtered))
-                if (p == null) {
+                val stream = ShizukuManager.openFaceUnlockLogStream(filtered)
+                if (stream == null) {
                     delay(RETRY_MAX_MS)
                     continue
                 }
-                process = p
+                logStream = stream
                 try {
-                    BufferedReader(InputStreamReader(p.inputStream)).use { reader ->
+                    BufferedReader(InputStreamReader(stream)).use { reader ->
                         while (isActive) {
                             val line = reader.readLine() ?: break
                             lines++
@@ -91,11 +92,11 @@ class FaceUnlockWatcher(
                     AppLogRecorder.d(TAG, "log stream ended: ${t.javaClass.simpleName}")
                 } finally {
                     try {
-                        p.destroy()
+                        stream.close()
                     } catch (e: Exception) {
-                        AppLogRecorder.e("FaceUnlockWatcher", "Could not stop the log process", e)
+                        AppLogRecorder.e("FaceUnlockWatcher", "Could not stop the log stream", e)
                     }
-                    process = null
+                    logStream = null
                 }
                 if (!isActive) break
                 if (filtered && lines == 0 && System.currentTimeMillis() - started < QUICK_END_MS) filtered = false
@@ -110,11 +111,11 @@ class FaceUnlockWatcher(
         job?.cancel()
         job = null
         try {
-            process?.destroy()
+            logStream?.close()
         } catch (e: Exception) {
-            AppLogRecorder.e("FaceUnlockWatcher", "Could not stop the log process", e)
+            AppLogRecorder.e("FaceUnlockWatcher", "Could not stop the log stream", e)
         }
-        process = null
+        logStream = null
     }
 
     companion object {

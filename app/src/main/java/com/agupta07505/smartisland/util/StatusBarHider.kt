@@ -88,25 +88,20 @@ object StatusBarHider {
 
     suspend fun hide(plan: StatusBarPlan = StatusBarPlan.Everything): Result<Unit> {
         if (!ShizukuManager.hasPermission()) return Result.failure(IllegalStateException("Shizuku permission not granted"))
-        return ShizukuManager.runShellForOutput(hideCommands(plan).joinToString("; ")).map { }
-            .onFailure { AppLogRecorder.w(TAG, "hide failed", it) }
+        val slots = plan.iconBlacklist
+        return ShizukuManager.applyStatusBarHide(
+            iconBlacklistCsv = slots.joinToString(","),
+            setEmpty = slots.isEmpty(),
+            hidePolicyControl = plan.immersive,
+            disableFlags = plan.disableFlags
+        ).onFailure { AppLogRecorder.w(TAG, "hide failed", it) }
     }
 
     /** Puts every flag and setting back to the system default. */
     suspend fun restore(context: Context? = null): Result<Unit> {
         if (!ShizukuManager.hasPermission()) return Result.failure(IllegalStateException("Shizuku permission not granted"))
         if (context != null) clearDynamicSnapshot(context)
-        val commands = buildList {
-            add("settings put global policy_control \"\"")
-            add("settings delete global policy_control")
-            // An empty value first wakes the ContentObservers, then the key is deleted
-            TABLES.forEach { add("settings put $it icon_blacklist \"\"") }
-            TABLES.forEach { add("settings delete $it icon_blacklist") }
-            add("cmd statusbar send-disable-flag none")
-            add("cmd statusbar send-disable-flag-2 none")
-            add(DEMO_EXIT)
-        }
-        return ShizukuManager.runShellForOutput(commands.joinToString("; ")).map { }
+        return ShizukuManager.restoreStatusBar()
             .onFailure { AppLogRecorder.w(TAG, "restore failed", it) }
     }
 
@@ -149,14 +144,16 @@ object StatusBarHider {
             } == true
         }
 
-        val shellCmds = dynamicHideCommands(
-            plan = plan,
-            existingBlacklist = savedBlacklist,
-            writeBlacklistViaShell = !directOk
-        )
-        if (shellCmds.isEmpty()) return@withContext Result.success(Unit)
-        ShizukuManager.runShellForOutput(shellCmds.joinToString("; ")).map { }
-            .onFailure { AppLogRecorder.w(TAG, "dynamic hide failed", it) }
+        val mergedSlots = mergeBlacklistSlots(savedBlacklist, plan.iconBlacklist)
+        val needsBlacklist = !directOk && plan.iconBlacklist.isNotEmpty()
+        if (plan.disableFlags.isEmpty() && !needsBlacklist) return@withContext Result.success(Unit)
+        ShizukuManager.updateDynamicStatusBar(
+            writeBlacklist = needsBlacklist,
+            deleteBlacklist = false,
+            blacklistValueOrEmpty = mergedSlots,
+            disableFlags = plan.disableFlags,
+            resetFlags = false
+        ).onFailure { AppLogRecorder.w(TAG, "dynamic hide failed", it) }
     }
 
     /** Restores icons modified by [hideDynamic] back to their pre-hide snapshot. */
@@ -188,16 +185,18 @@ object StatusBarHider {
             } == true
         }
 
-        val shellCmds = dynamicRestoreCommands(
-            savedBlacklist = savedBlacklist,
-            resetDisableFlags = resetDisableFlags,
-            writeBlacklistViaShell = !directOk
-        )
-        val shellResult = if (shellCmds.isEmpty()) {
+        val savedSlots = parseBlacklistSlots(savedBlacklist)
+        val needsBlacklist = !directOk
+        val shellResult = if (!needsBlacklist && !resetDisableFlags) {
             Result.success(Unit)
         } else {
-            ShizukuManager.runShellForOutput(shellCmds.joinToString("; ")).map { }
-                .onFailure { AppLogRecorder.w(TAG, "dynamic restore failed", it) }
+            ShizukuManager.updateDynamicStatusBar(
+                writeBlacklist = needsBlacklist,
+                deleteBlacklist = savedSlots.isEmpty(),
+                blacklistValueOrEmpty = savedSlots.joinToString(","),
+                disableFlags = emptyList(),
+                resetFlags = resetDisableFlags
+            ).onFailure { AppLogRecorder.w(TAG, "dynamic restore failed", it) }
         }
         if (shellResult.isSuccess) clearDynamicSnapshot(context)
         shellResult
@@ -216,16 +215,14 @@ object StatusBarHider {
         }
         if (writeSecureGrantAttempted || !ShizukuManager.hasPermission()) return false
         writeSecureGrantAttempted = true
-        ShizukuManager.runShellForOutput(
-            "pm grant ${context.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}"
-        )
+        ShizukuManager.grantWriteSecureSettings(context)
         return context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
     }
 
     private suspend fun readSecureBlacklist(context: Context): String? {
         val local = quietly { Settings.Secure.getString(context.contentResolver, "icon_blacklist") }
         if (local != null) return local.takeIf { it.isNotBlank() && it != "null" }
-        return ShizukuManager.runShellForOutput("settings get secure icon_blacklist").getOrNull()
+        return ShizukuManager.getSystemSetting("secure", "icon_blacklist")
             ?.trim()?.takeIf { it.isNotBlank() && it != "null" }
     }
 
@@ -244,8 +241,8 @@ object StatusBarHider {
     /** Device itself reports the hide of [plan]. */
     suspend fun isHidden(plan: StatusBarPlan = StatusBarPlan.Everything): Boolean? {
         if (!ShizukuManager.hasPermission()) return null
-        val policy = ShizukuManager.runShellForOutput("settings get global policy_control").getOrNull()?.trim()
-        val blacklist = ShizukuManager.runShellForOutput("settings get secure icon_blacklist").getOrNull()?.trim()
+        val policy = ShizukuManager.getSystemSetting("global", "policy_control")?.trim()
+        val blacklist = ShizukuManager.getSystemSetting("secure", "icon_blacklist")?.trim()
         if (policy == null && blacklist == null) return null
         return matches(plan, policy, blacklist)
     }

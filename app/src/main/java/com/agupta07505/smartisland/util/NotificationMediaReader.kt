@@ -133,14 +133,15 @@ class NotificationMediaReader(private val context: Context) {
 
     private fun loadViaShell(uri: Uri, mime: String?, shadeText: String,
             stickerHint: Boolean = false): NotificationMedia? {
-        val command = when (uri.scheme) {
-            "content" -> "content read --user ${android.os.Process.myUid() / 100000} --uri ${shellQuote(uri.toString())}"
-            "file" -> uri.path?.let { "cat ${shellQuote(it)}" }
+        val uriOrPath = when (uri.scheme) {
+            "content" -> uri.toString()
+            "file" -> uri.path
             else -> null
         } ?: return null
-        val bytes = ShizukuManager.runShellForBytes(command, MAX_BYTES)
+        val userId = android.os.Process.myUid() / 100000
+        val bytes = ShizukuManager.readUriOrFileBytes(context, uriOrPath, userId, MAX_BYTES)
         if (bytes == null || bytes.isEmpty()) {
-            AppLogRecorder.w(TAG, "Picture ${uri.scheme}://${uri.authority} not readable through the shell either")
+            AppLogRecorder.w(TAG, "Picture ${uri.scheme}://${uri.authority} not readable through UserService either")
             return null
         }
         val sticker = stickerHint || StickerLabel.isLabel(shadeText) || mime == "image/webp"
@@ -151,44 +152,17 @@ class NotificationMediaReader(private val context: Context) {
             stickerHint: Boolean = false): NotificationMedia? {
         if (packageName.isBlank()) return null
         val sticker = stickerHint || StickerLabel.isLabel(shadeText)
-        val roots = buildList {
-            add("/storage/emulated/0/Android/media/$packageName")
-            add("/storage/emulated/0/Android/data/$packageName/files")
-            add("/storage/emulated/0/Android/data/$packageName/cache")
-            if (packageName == "com.whatsapp") add("/storage/emulated/0/WhatsApp")
-            if (packageName == "com.whatsapp.w4b") add("/storage/emulated/0/WhatsApp Business")
-        }.joinToString(" ") { shellQuote(it) }
-        val ageMinutes = ((System.currentTimeMillis() - postedAtMs) / 60_000L).coerceIn(0L, 120L) + 3L
-        // Stickers: WhatsApp reuses the file when the same sticker arrives again, so it can be old
-        val listCommand = if (sticker) {
-            "for r in $roots; do [ -d \"\$r\" ] && find \"\$r\" -type f -ipath '*sticker*' -size +0 " +
-                "-exec stat -c '%Y|%X|%Z|%n' {} + 2>/dev/null; done"
-        } else {
-            "for r in $roots; do [ -d \"\$r\" ] && find \"\$r\" -type f " +
-                "\\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' \\) " +
-                "-mmin -$ageMinutes -size +2k -exec stat -c '%Y|%X|%Z|%n' {} + 2>/dev/null; done"
-        }
-        val listing = ShizukuManager.runShellForBytes(listCommand, 256 * 1024)?.toString(Charsets.UTF_8).orEmpty()
-        val newest = PictureFolderPick.pick(listing, postedAtMs, sticker)
-        if (newest == null) {
-            val seen = PictureFolderPick.parse(listing, sticker).size
-            AppLogRecorder.w(TAG, "Picture folder fallback found no recent ${if (sticker) "sticker" else "picture"} for $packageName ($seen files listed)")
-            return null
-        }
-        val path = newest.path
-        val bytes = ShizukuManager.runShellForBytes("cat ${shellQuote(path)}", MAX_BYTES)
+        val bytes = ShizukuManager.readNewestAppMediaBytes(context, packageName, sticker, postedAtMs, MAX_BYTES)
         if (bytes == null || bytes.isEmpty()) {
-            AppLogRecorder.w(TAG, "Picture folder fallback could not read the file")
+            AppLogRecorder.w(TAG, "Picture folder fallback found no readable recent ${if (sticker) "sticker" else "picture"} for $packageName")
             return null
         }
-        return decode(bytes, sticker || path.contains("sticker", ignoreCase = true))
+        return decode(bytes, sticker)
             ?: run {
                 AppLogRecorder.w(TAG, "Picture folder fallback opened ${bytes.size} bytes but could not decode them")
                 null
             }
     }
-
-    private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
 
     private fun readLimited(input: java.io.InputStream): ByteArray? {
         val out = java.io.ByteArrayOutputStream()
