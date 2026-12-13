@@ -32,10 +32,6 @@ object NotificationFilter {
     )
 
     private val TRANSFER_ALLOWED_SYSTEM_PACKAGES = setOf("com.android.bluetooth")
-    private val OEM_MEDIA_PACKAGES = setOf(
-        "com.sec.android.app.music",
-        "com.samsung.android.app.music"
-    )
 
     fun shouldSuppressFromIsland(
         sbn: StatusBarNotification,
@@ -233,6 +229,11 @@ object NotificationFilter {
             packageName.startsWith("com.android.shell")
     }
 }
+
+private val OEM_MEDIA_PACKAGES = setOf(
+    "com.sec.android.app.music",
+    "com.samsung.android.app.music"
+)
 
 fun Notification.toIslandMode(
     sbn: StatusBarNotification? = null,
