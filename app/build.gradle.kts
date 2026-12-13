@@ -56,7 +56,7 @@ android {
     // The app ships five languages; libraries bring dozens more strings files that nobody can pick.
     // Add a language here when a values-<code> folder is added.
     androidResources {
-        localeFilters += listOf("en", "es", "ja", "pt-rBR", "zh-rCN")
+        localeFilters += listOf("en", "es", "ja", "pt-rBR", "tr", "zh-rCN")
     }
 
     // No dependency list inside the APK

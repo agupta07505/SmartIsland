@@ -111,7 +111,7 @@ The app is built with **Material 3**, so settings, switches and dialogs match th
 
 ### Languages
 
-Smart Island is available in **English, Spanish, Japanese, Brazilian Portuguese, and Simplified Chinese**. Settings descriptions and info dialogs are localized alongside the labels.
+Smart Island is available in **English, Spanish, Japanese, Brazilian Portuguese, Turkish, and Simplified Chinese**. Settings descriptions and info dialogs are localized alongside the labels.
 
 Translations live in `app/src/main/res/values-<locale>/`. If you would like to help translate into another language or polish existing phrases, see [CONTRIBUTING.md](CONTRIBUTING.md). An automated helper script is included at [`scripts/translate_strings.py`](scripts/translate_strings.py) powered by LibreTranslate.
 
