@@ -128,6 +128,7 @@
     <string name="color_screen_recording">スクリーン録画</string>
     <string name="color_timer_countdown">タイマーとカウントダウン</string>
     <string name="color_stopwatch_laps">ストップウォッチ&amp;ラップ</string>
+    <string name="color_volume">音量の進行状況</string>
     <string name="color_pill_background">丸薬の背景色</string>
     <string name="color_pill_background_desc">スマートアイランドコンテナのベース背景色</string>
     <string name="color_hex_input">六角色コード</string>

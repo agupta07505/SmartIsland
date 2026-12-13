@@ -93,6 +93,14 @@ internal object VolumeStreams {
         null
     }
 
+    fun minLevel(context: Context, stream: VolumeStream): Int = quietly(0) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return@quietly 0
+        val am = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return@quietly 0
+        val streamType = toAndroidStream(stream)
+        val max = am.getStreamMaxVolume(streamType).coerceAtLeast(1)
+        am.getStreamMinVolume(streamType).coerceIn(0, max)
+    }
+
     fun setStreamLevel(context: Context, stream: VolumeStream, level: Int) {
         runCatchingLogged(TAG, "Could not change ${stream.id} volume") {
             val am = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
@@ -352,6 +360,10 @@ class VolumeEventMonitor(
         val obs = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean, uri: Uri?) {
                 runCatchingLogged(TAG, "Volume observer handling failed") {
+                    val settings = settingsProvider()
+                    if (!settings.enabled || !settings.isEventEnabled(IslandEvent.VOLUME.id)) {
+                        return@runCatchingLogged
+                    }
                     val segment = uri?.lastPathSegment
                     if (segment != null && !segment.startsWith("volume_")) return@runCatchingLogged
                     observerPollJob?.cancel()
@@ -393,6 +405,8 @@ class VolumeEventMonitor(
     /** Records a hardware volume key press so clamping at 0% or 100% still surfaces the volume pulse. */
     fun onVolumeKeyPressed(keyCode: Int) {
         val source = audioSource ?: return
+        val settings = settingsProvider()
+        if (!settings.enabled || !settings.isEventEnabled(IslandEvent.VOLUME.id)) return
         val direction = when (keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> VolumeDirection.Up
             KeyEvent.KEYCODE_VOLUME_DOWN -> VolumeDirection.Down

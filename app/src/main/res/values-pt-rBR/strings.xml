@@ -128,6 +128,7 @@
     <string name="color_screen_recording">Gravação da Tela</string>
     <string name="color_timer_countdown">Temporizador &amp; Contagem regressiva</string>
     <string name="color_stopwatch_laps">Stopwatch &amp; Laps</string>
+    <string name="color_volume">Progresso do volume</string>
     <string name="color_pill_background">Cor de fundo do comprimido</string>
     <string name="color_pill_background_desc">Cor de fundo base do recipiente Smart Island</string>
     <string name="color_hex_input">Código de Cores Hex</string>

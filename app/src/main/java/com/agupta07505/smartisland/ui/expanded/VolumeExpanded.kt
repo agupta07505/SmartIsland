@@ -96,8 +96,12 @@ internal fun VolumeExpanded(
 
     val cardStream = VolumeStates.streamOf(notification)
     var selectedStream by remember(notification.key) { mutableStateOf(cardStream) }
+    var minLevel by remember(notification.key) {
+        mutableIntStateOf(VolumeStreams.minLevel(context, cardStream))
+    }
     LaunchedEffect(cardStream) {
         selectedStream = cardStream
+        minLevel = VolumeStreams.minLevel(context, cardStream)
     }
 
     val initialFraction = VolumeStates.fractionOf(notification)
@@ -122,6 +126,7 @@ internal fun VolumeExpanded(
         val am = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
         val snap = VolumeStreams.snapshot(am, VolumeStreams.toAndroidStream(stream)) ?: return
         val muted = snap.muted || (snap.level <= 0 && snap.min == 0)
+        minLevel = snap.min
         currentMax = snap.max.coerceAtLeast(1)
         currentLevel = if (muted) 0 else snap.level.coerceIn(0, currentMax)
         currentMuted = muted
@@ -222,11 +227,14 @@ internal fun VolumeExpanded(
                 description = "Volume down",
                 palette = palette
             ) {
-                val target = (currentLevel - 1).coerceAtLeast(0)
-                VolumeStreams.setStreamLevel(context, selectedStream, target)
-                currentLevel = target
-                currentMuted = target == 0
-                currentFraction = VolumeStates.fraction(target, currentMax, currentMuted)
+                val lowerBound = minLevel.coerceIn(0, currentMax)
+                val target = (currentLevel - 1).coerceAtLeast(lowerBound)
+                if (target != currentLevel) {
+                    VolumeStreams.setStreamLevel(context, selectedStream, target)
+                    currentLevel = target
+                    currentMuted = target == 0
+                    currentFraction = VolumeStates.fraction(target, currentMax, currentMuted)
+                }
                 refreshFromAudio(selectedStream)
             }
 
@@ -237,11 +245,18 @@ internal fun VolumeExpanded(
                 modifier = Modifier.weight(1f),
                 onDraggingChanged = { dragging = it },
                 onScrub = { fraction ->
-                    val target = (fraction * currentMax).roundToInt().coerceIn(0, currentMax)
-                    currentFraction = fraction
-                    currentLevel = target
-                    currentMuted = target == 0
-                    VolumeStreams.setStreamLevel(context, selectedStream, target)
+                    val lowerBound = minLevel.coerceIn(0, currentMax)
+                    val target = (fraction * currentMax).roundToInt().coerceIn(lowerBound, currentMax)
+                    currentFraction = if (lowerBound > 0) {
+                        fraction.coerceIn(lowerBound.toFloat() / currentMax, 1f)
+                    } else {
+                        fraction
+                    }
+                    if (target != currentLevel || (target > 0 && currentMuted)) {
+                        VolumeStreams.setStreamLevel(context, selectedStream, target)
+                        currentLevel = target
+                        currentMuted = target == 0
+                    }
                 },
                 onScrubFinished = {
                     refreshFromAudio(selectedStream)
