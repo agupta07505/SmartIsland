@@ -29,7 +29,8 @@ internal data class MediaInfo(
     val durationMs: Long?,
     val isPlaying: Boolean,
     val title: String? = null,
-    val artist: String? = null
+    val artist: String? = null,
+    val sessionToken: MediaSession.Token? = null
 )
 
 internal class NotificationMediaLookup(
@@ -90,7 +91,8 @@ internal class NotificationMediaLookup(
             durationMs = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 },
             isPlaying = isPlayingLike(state?.state),
             title = title,
-            artist = artist
+            artist = artist,
+            sessionToken = this.sessionToken
         )
     }
 

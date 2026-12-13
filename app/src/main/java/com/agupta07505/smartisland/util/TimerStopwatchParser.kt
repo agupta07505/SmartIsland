@@ -174,13 +174,14 @@ object TimerStopwatchParser {
         val isClockApp = ClockPackageRules.isKnownClockPackage(packageName) || packageName.contains("clock")
             || packageName.contains("timer")
 
+        val isKnownClock = ClockPackageRules.isKnownClockPackage(packageName)
         val isStock = ClockPackageRules.usesShadeFixes(packageName)
         if (isChronometerCountDown) {
             if (isStock) noteKind(packageName, clockKey, ClockKind.Timer)
             return true
         }
-        if (isStock && channelKind(notification) == ClockKind.Timer) {
-            noteKind(packageName, clockKey, ClockKind.Timer)
+        if ((isStock || isKnownClock) && channelKind(notification) == ClockKind.Timer) {
+            if (isStock) noteKind(packageName, clockKey, ClockKind.Timer)
             return true
         }
         val hasTimerAction = actionLabels.any {
@@ -271,13 +272,14 @@ object TimerStopwatchParser {
         val isLiveCountUp = isChronometer && !isChronometerCountDown
         val trusted = isClockApp || isLiveCountUp
 
+        val isKnownClock = ClockPackageRules.isKnownClockPackage(packageName)
         val isStock = ClockPackageRules.usesShadeFixes(packageName)
 
-        // the stock clock's own channel names the feature
-        if (isStock) {
+        // the clock app's own channel names the feature
+        if (isStock || isKnownClock) {
             when (channelKind(notification)) {
                 ClockKind.Stopwatch -> {
-                    noteKind(packageName, clockKey, ClockKind.Stopwatch)
+                    if (isStock) noteKind(packageName, clockKey, ClockKind.Stopwatch)
                     return true
                 }
                 ClockKind.Timer -> return false

@@ -170,8 +170,8 @@ internal class NotificationClockReader {
     ): Boolean =
         mode == IslandMode.Timer &&
             (TimerStopwatchParser.isTimerPaused(notification) ||
-                (isShadeFixCard && ShadeActions.offersResume(actions)) ||
-                (isShadeFixCard && lastTimerFrozen[sbn.packageName] != null &&
+                ShadeActions.offersResume(actions) ||
+                ((isShadeFixCard || actions.isNotEmpty()) && lastTimerFrozen[sbn.packageName] != null &&
                     !ShadeActions.offersPause(actions) &&
                     !TimerStopwatchParser.isTimerFinished(notification)))
 
@@ -196,7 +196,7 @@ internal class NotificationClockReader {
                 ?.takeIf { it.mode == IslandMode.Timer && it.recordingPaused }
                 ?.recordingFrozenMs
             val clockTextSec = TimerStopwatchParser.parseTimerRemainingSeconds(notification)
-            val chronoView = viewInfo?.takeIf { isShadeFixCard && it.chronometerCountDown }
+            val chronoView = viewInfo?.takeIf { it.chronometerCountDown }
             val shadeExactMs = chronoView?.let { cv ->
                 cv.chronometerBaseMs?.let { base ->
                     val applyDelayMs = (nowMs - sbn.postTime).coerceAtLeast(0L)
@@ -208,19 +208,20 @@ internal class NotificationClockReader {
                     )
                 }
             }
+            val hasCustomView = isShadeFixCard || viewInfo != null
             TimerFreeze.remainingMs(
                 nowMs = pauseAtMs,
                 rememberedFrozenMs = lastTimerFrozen[sbn.packageName],
                 runningTargetMs = runningTarget,
                 keptFrozenMs = keptFrozen,
                 textRemainingMs = timerViewShownMs?.takeIf { it > 0L } ?: clockTextSec?.let { it * 1000L },
-                shadeShownMs = if (isShadeFixCard && viewInfo?.shownFromChronometer == true) timerViewShownMs else null,
+                shadeShownMs = if (hasCustomView && viewInfo?.shownFromChronometer == true) timerViewShownMs else null,
                 shadeExactMs = shadeExactMs,
-                shownMs = if (isShadeFixCard) timerViewShownMs?.takeIf { it > 0L } else null,
+                shownMs = if (hasCustomView) timerViewShownMs?.takeIf { it > 0L } else null,
                 previousShownMs = lastTimerShown[sbn.packageName]
             ).also {
                 lastTimerFrozen[sbn.packageName] = it
-                if (isShadeFixCard) timerViewShownMs?.takeIf { shown -> shown > 0L }
+                if (hasCustomView) timerViewShownMs?.takeIf { shown -> shown > 0L }
                     ?.let { shown -> lastTimerShown[sbn.packageName] = shown }
             }
         } else {

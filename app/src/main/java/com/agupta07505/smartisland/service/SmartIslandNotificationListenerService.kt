@@ -8,6 +8,7 @@
 package com.agupta07505.smartisland.service
 
 import android.app.Notification
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -55,6 +56,7 @@ import com.agupta07505.smartisland.util.DemoEvents
 import com.agupta07505.smartisland.util.DemoNotification
 import com.agupta07505.smartisland.util.EnvironmentDiagnostics
 import com.agupta07505.smartisland.util.MediaCardPatch
+import com.agupta07505.smartisland.util.MediaSessionFallbackRules
 import com.agupta07505.smartisland.util.MediaSessionWatcher
 import com.agupta07505.smartisland.util.MediaSnapshot
 import com.agupta07505.smartisland.util.NotificationCooldownManager
@@ -137,6 +139,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     @Inject lateinit var historyRepository: INotificationHistoryRepository
     private val historyRecorder by lazy { NotificationHistoryRecorder(serviceScope) { historyRepository } }
     private val cooldownReleaseJobs = ConcurrentHashMap<String, Job>()
+    private val dismissedMediaTracks = ConcurrentHashMap<String, String>()
     private val autoExpandSlot = AutoExpandSlot(
         SystemClock::elapsedRealtime, AUTO_EXPAND_DEBOUNCE_MS, AUTO_EXPAND_BURST_MS
     )
@@ -173,6 +176,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                                 shadeSync.initialSync(trigger = "island enabled", onlyMissing = true)
                             }
                         }
+                        mediaWatcher?.emitActive()
                     }
                     wasEnabled = settings.enabled
                     AppLogRecorder.applySetting(applicationContext, settings.recordLogs)
@@ -274,19 +278,89 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         mediaWatcher = MediaSessionWatcher(
             context = this,
             listener = ComponentName(this, SmartIslandNotificationListenerService::class.java),
-            onSnapshot = ::applyMediaSnapshot
+            onSnapshot = ::applyMediaSnapshot,
+            onSessionEnded = ::handleMediaSessionEnded
         ).also { it.start() }
+    }
+
+    private fun handleMediaSessionEnded(token: MediaSession.Token, packageName: String) {
+        dismissedMediaTracks.remove(packageName)
+        notificationRepository.notifications.value
+            .filter {
+                MediaSessionFallbackRules.isSessionCardKey(it.key) &&
+                    it.packageName == packageName &&
+                    (it.mediaToken == null || it.mediaToken == token)
+            }
+            .forEach { notificationRepository.removeNotification(it.key) }
     }
 
     private fun applyMediaSnapshot(snapshot: MediaSnapshot) {
         if (!currentSettings.enabled) return
-        notificationRepository.notifications.value
-            .filter { MediaCardPatch.appliesTo(it, snapshot) }
-            .forEach { card ->
-                notificationRepository.updateNotification(card.key) { old ->
-                    MediaCardPatch.apply(old, snapshot)
+        val currentCards = notificationRepository.notifications.value
+        val matches = currentCards.filter { MediaCardPatch.appliesTo(it, snapshot) }
+        if (matches.isNotEmpty()) {
+            matches.forEach { card ->
+                if (MediaSessionFallbackRules.shouldRemoveSessionCard(card, snapshot)) {
+                    dismissedMediaTracks.remove(snapshot.packageName)
+                    notificationRepository.removeNotification(card.key)
+                } else {
+                    notificationRepository.updateNotification(card.key) { old ->
+                        MediaCardPatch.apply(old, snapshot)
+                    }
                 }
             }
+            return
+        }
+        val dismissedTitle = dismissedMediaTracks[snapshot.packageName]
+        if (snapshot.isSessionInactive || (dismissedTitle != null && snapshot.title != null && snapshot.title != dismissedTitle)) {
+            dismissedMediaTracks.remove(snapshot.packageName)
+        }
+        if (MediaSessionFallbackRules.shouldCreateFallbackCard(
+                snapshot = snapshot,
+                existingNotifications = currentCards,
+                dismissedTitle = dismissedMediaTracks[snapshot.packageName],
+                ownPackage = packageName,
+                serviceEnabled = currentSettings.enabled,
+                musicDisabledEverywhere = currentSettings.isEventDisabledEverywhere(IslandEvent.MUSIC.id),
+                disabledPackages = currentSettings.disabledNotificationPackages
+            )
+        ) {
+            val controller = media.bestControllerFor(snapshot.packageName)
+            val appLabel = runCatchingLogged(TAG, "GetApplicationLabel failed") {
+                val appInfo = packageManager.getApplicationInfo(snapshot.packageName, 0)
+                packageManager.getApplicationLabel(appInfo).toString()
+            } ?: snapshot.packageName
+            val launchIntent = controller?.sessionActivity
+                ?: runCatchingLogged(TAG, "GetMediaLaunchIntent failed") {
+                    packageManager.getLaunchIntentForPackage(snapshot.packageName)?.let { intent ->
+                        PendingIntent.getActivity(
+                            this,
+                            snapshot.packageName.hashCode(),
+                            intent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                    }
+                }
+            val nowMs = System.currentTimeMillis()
+            val fallbackCard = IslandNotification(
+                key = MediaSessionFallbackRules.sessionCardKey(snapshot.packageName),
+                packageName = snapshot.packageName,
+                appName = appLabel,
+                title = snapshot.title.orEmpty(),
+                text = snapshot.artist.orEmpty(),
+                timeMillis = nowMs,
+                lastPostedMs = nowMs,
+                icon = icons.app(snapshot.packageName),
+                largeIcon = snapshot.artwork,
+                mediaPositionMs = snapshot.positionMs,
+                mediaDurationMs = snapshot.durationMs,
+                mediaIsPlaying = snapshot.isPlaying,
+                mediaToken = snapshot.sessionToken,
+                mode = IslandMode.Music,
+                contentIntent = launchIntent
+            )
+            notificationRepository.postNotification(fallbackCard, autoExpand = false)
+        }
     }
 
     private val callPostGuard = StalePostGuard()
@@ -926,7 +1000,10 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         }
 
         when (mode) {
-            IslandMode.Music -> replacePreviousMusicCard(sbn)
+            IslandMode.Music -> {
+                dismissedMediaTracks.remove(sbn.packageName)
+                replacePreviousMusicCard(sbn)
+            }
             IslandMode.IncomingCall -> finishIncomingCallPost(sbn, notification)
             IslandMode.DownloadUpload -> finishedCards.scheduleFinishedTransferRemoval(sbn, notification, extras,
                 isInitialSync)
@@ -1072,14 +1149,15 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                     @Suppress("DEPRECATION")
                     ex.getParcelable(Notification.EXTRA_MEDIA_SESSION)
                 }
-            },
+            } ?: mediaInfo?.sessionToken,
             mode = mode,
             contentIntent = notification.contentIntent,
             stopwatchElapsedSeconds = miuiClock.stopwatchElapsedSeconds,
             stopwatchChronometerBase = miuiClock.stopwatchChronometerBase,
             timerRemainingSeconds = miuiClock.timerRemainingSeconds,
             timerTotalMs = if (mode == IslandMode.Timer) TimerStopwatchParser.parseTimerTotalMs(notification) else null,
-            exactClock = isShadeFixCard && mode == IslandMode.Timer,
+            exactClock = (isShadeFixCard || timer.viewRunningMs != null || (timer.viewShownMs ?: 0L) > 0L) &&
+                mode == IslandMode.Timer,
             timerFinished = timerFinished,
             transferKind = if (mode == IslandMode.DownloadUpload) {
                 notification.transferKind(sbn.packageName)
@@ -1209,6 +1287,14 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
 
     private fun forceCancelNotification(key: String) {
         // This is an explicit user action, so the island copy must disappear as well
+        if (MediaSessionFallbackRules.isSessionCardKey(key)) {
+            val card = notificationRepository.notifications.value.firstOrNull { it.key == key }
+            val pkg = card?.packageName ?: key.removePrefix(MediaSessionFallbackRules.SESSION_KEY_PREFIX)
+            val title = card?.title
+            if (!title.isNullOrBlank()) {
+                dismissedMediaTracks[pkg] = title
+            }
+        }
         callPostGuard.noteRemoved(key, System.currentTimeMillis())
         latePictures.cancel(key)
         clearSuppressed(key)

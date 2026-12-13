@@ -30,7 +30,8 @@ data class MediaSnapshot(
     val positionMs: Long?,
     val isPlaying: Boolean,
     /** Session this snapshot came from, null when unknown (cards are then matched by package only). */
-    val sessionToken: MediaSession.Token? = null
+    val sessionToken: MediaSession.Token? = null,
+    val isSessionInactive: Boolean = false
 )
 
 /** True while playing or only briefly between playing states (buffering, connecting, skipping). */
@@ -71,11 +72,45 @@ object MediaCardPatch {
     }
 }
 
+/** Rules for session-backed music cards when an OEM player registers a MediaSession without posting a notification. */
+object MediaSessionFallbackRules {
+    const val SESSION_KEY_PREFIX = "media_session:"
+
+    fun sessionCardKey(packageName: String): String = "$SESSION_KEY_PREFIX$packageName"
+
+    fun isSessionCardKey(key: String): Boolean = key.startsWith(SESSION_KEY_PREFIX)
+
+    fun shouldCreateFallbackCard(
+        snapshot: MediaSnapshot,
+        existingNotifications: List<IslandNotification>,
+        dismissedTitle: String?,
+        ownPackage: String,
+        serviceEnabled: Boolean,
+        musicDisabledEverywhere: Boolean,
+        disabledPackages: Set<String>
+    ): Boolean {
+        if (!serviceEnabled || musicDisabledEverywhere) return false
+        if (!snapshot.isPlaying || snapshot.title.isNullOrBlank()) return false
+        if (snapshot.packageName == ownPackage || snapshot.packageName in disabledPackages) return false
+        if (existingNotifications.any { it.mode == IslandMode.Music && it.packageName == snapshot.packageName }) {
+            return false
+        }
+        if (dismissedTitle != null && dismissedTitle == snapshot.title) return false
+        return true
+    }
+
+    fun shouldRemoveSessionCard(card: IslandNotification, snapshot: MediaSnapshot): Boolean =
+        isSessionCardKey(card.key) &&
+            MediaCardPatch.appliesTo(card, snapshot) &&
+            snapshot.isSessionInactive
+}
+
 /** Listens to every active media session, reports a [MediaSnapshot] when its track or play state changes. */
 class MediaSessionWatcher(
     context: Context,
     private val listener: ComponentName,
-    private val onSnapshot: (MediaSnapshot) -> Unit
+    private val onSnapshot: (MediaSnapshot) -> Unit,
+    private val onSessionEnded: (MediaSession.Token, String) -> Unit = { _, _ -> }
 ) {
     private class Watched(
         val controller: MediaController,
@@ -120,9 +155,23 @@ class MediaSessionWatcher(
         watched.clear()
     }
 
+    fun emitActive() {
+        if (!started) return
+        watched.values.forEach { w ->
+            if (isPlayingLike(w.state?.state)) {
+                scheduleReport(w)
+            }
+        }
+    }
+
     private fun sync(controllers: List<MediaController>) {
         val live = controllers.associateBy { it.sessionToken }
-        watched.keys.filter { it !in live }.toList().forEach { token -> watched.remove(token)?.let { release(it) } }
+        watched.keys.filter { it !in live }.toList().forEach { token ->
+            watched.remove(token)?.let { w ->
+                release(w)
+                onSessionEnded(token, w.controller.packageName)
+            }
+        }
         for ((token, controller) in live) {
             if (token in watched) continue
             val w = runCatchingLogged(TAG, "Media session could not be read") {
@@ -141,7 +190,10 @@ class MediaSessionWatcher(
                 }
 
                 override fun onSessionDestroyed() {
-                    watched.remove(controller.sessionToken)?.let { release(it) }
+                    watched.remove(controller.sessionToken)?.let { removed ->
+                        release(removed)
+                        onSessionEnded(controller.sessionToken, controller.packageName)
+                    }
                 }
             }
             w.callback = callback
@@ -151,6 +203,9 @@ class MediaSessionWatcher(
                 AppLogRecorder.e(TAG, "Media session callback could not be registered", e)
             }
             watched[token] = w
+            if (isPlayingLike(w.state?.state)) {
+                scheduleReport(w)
+            }
         }
     }
 
@@ -180,6 +235,11 @@ class MediaSessionWatcher(
     private fun snapshotOf(w: Watched): MediaSnapshot {
         val md = w.metadata
         val st = w.state
+        val stateCode = st?.state
+        val isInactive = st == null ||
+            stateCode == PlaybackState.STATE_STOPPED ||
+            stateCode == PlaybackState.STATE_NONE ||
+            stateCode == PlaybackState.STATE_ERROR
         return MediaSnapshot(
             packageName = w.controller.packageName,
             title = md?.getString(MediaMetadata.METADATA_KEY_TITLE)
@@ -192,8 +252,9 @@ class MediaSessionWatcher(
                 ?: md?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON),
             durationMs = md?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0L },
             positionMs = st?.let { estimatedPositionMs(it) },
-            isPlaying = isPlayingLike(st?.state),
-            sessionToken = w.controller.sessionToken
+            isPlaying = isPlayingLike(stateCode),
+            sessionToken = w.controller.sessionToken,
+            isSessionInactive = isInactive
         )
     }
 
