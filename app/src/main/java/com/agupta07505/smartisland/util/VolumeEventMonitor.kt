@@ -132,8 +132,8 @@ internal object VolumeStreams {
 private class AndroidVolumeAudioSource(private val audioManager: AudioManager) : VolumeAudioSource {
     override fun snapshot(streamType: Int): VolumeSnapshot? = VolumeStreams.snapshot(audioManager, streamType)
 
-    override fun activeStreamType(): Int {
-        return when {
+    override fun activeStreamType(): Int = quietly(AudioManager.STREAM_MUSIC) {
+        when {
             audioManager.mode == AudioManager.MODE_IN_CALL ||
                 audioManager.mode == AudioManager.MODE_IN_COMMUNICATION -> AudioManager.STREAM_VOICE_CALL
             audioManager.isMusicActive -> AudioManager.STREAM_MUSIC
@@ -315,21 +315,23 @@ class VolumeEventMonitor(
 
         val r = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, intent: Intent?) {
-                val action = intent?.action ?: return
-                when (action) {
-                    ACTION_VOLUME_CHANGED,
-                    ACTION_STREAM_MUTE_CHANGED -> {
-                        val stream = intent.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, -1)
-                        if (stream !in VolumeStreams.TRACKED) return
-                        val now = System.currentTimeMillis()
-                        val snap = audioSource.snapshot(stream) ?: return
-                        tracker.onSnapshot(snap, now)?.let(::postCard)
-                    }
-                    ACTION_MASTER_MUTE_CHANGED -> {
-                        val now = System.currentTimeMillis()
-                        val stream = tracker.preferredStream(audioSource.activeStreamType(), now)
-                        val snap = audioSource.snapshot(stream) ?: return
-                        tracker.onSnapshot(snap, now, forceEmit = true)?.let(::postCard)
+                runCatchingLogged(TAG, "Volume broadcast handling failed") {
+                    val action = intent?.action ?: return@runCatchingLogged
+                    when (action) {
+                        ACTION_VOLUME_CHANGED,
+                        ACTION_STREAM_MUTE_CHANGED -> {
+                            val stream = intent.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, -1)
+                            if (stream !in VolumeStreams.TRACKED) return@runCatchingLogged
+                            val now = System.currentTimeMillis()
+                            val snap = audioSource.snapshot(stream) ?: return@runCatchingLogged
+                            tracker.onSnapshot(snap, now)?.let(::postCard)
+                        }
+                        ACTION_MASTER_MUTE_CHANGED -> {
+                            val now = System.currentTimeMillis()
+                            val stream = tracker.preferredStream(audioSource.activeStreamType(), now)
+                            val snap = audioSource.snapshot(stream) ?: return@runCatchingLogged
+                            tracker.onSnapshot(snap, now, forceEmit = true)?.let(::postCard)
+                        }
                     }
                 }
             }
@@ -342,19 +344,23 @@ class VolumeEventMonitor(
         }
         try {
             ContextCompat.registerReceiver(context, r, filter, ContextCompat.RECEIVER_EXPORTED)
+            receiver = r
         } catch (e: Exception) {
             AppLogRecorder.e(TAG, "register volume receiver failed", e)
         }
-        receiver = r
 
         val obs = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean, uri: Uri?) {
-                val segment = uri?.lastPathSegment
-                if (segment != null && !segment.startsWith("volume_")) return
-                observerPollJob?.cancel()
-                observerPollJob = scope.launch {
-                    delay(OBSERVER_SETTLE_MS)
-                    pollFallbackChanges()
+                runCatchingLogged(TAG, "Volume observer handling failed") {
+                    val segment = uri?.lastPathSegment
+                    if (segment != null && !segment.startsWith("volume_")) return@runCatchingLogged
+                    observerPollJob?.cancel()
+                    observerPollJob = scope.launch {
+                        runSuspendCatchingLogged(TAG, "Volume fallback poll failed") {
+                            delay(OBSERVER_SETTLE_MS)
+                            pollFallbackChanges()
+                        }
+                    }
                 }
             }
         }
@@ -397,13 +403,15 @@ class VolumeEventMonitor(
         tracker.noteKeyPressed(direction, now)
         keyEdgeJob?.cancel()
         keyEdgeJob = scope.launch {
-            delay(KEY_EDGE_CONFIRM_MS)
-            val checkNow = System.currentTimeMillis()
-            if (!tracker.shouldFallbackEmitKeyEdge(checkNow)) return@launch
-            val stream = tracker.preferredStream(source.activeStreamType(), checkNow)
-            val snap = source.snapshot(stream) ?: return@launch
-            val explicitDir = tracker.consumePendingDirection(checkNow)
-            tracker.onSnapshot(snap, checkNow, forceEmit = true, explicitDirection = explicitDir)?.let(::postCard)
+            runSuspendCatchingLogged(TAG, "Volume key edge check failed") {
+                delay(KEY_EDGE_CONFIRM_MS)
+                val checkNow = System.currentTimeMillis()
+                if (!tracker.shouldFallbackEmitKeyEdge(checkNow)) return@runSuspendCatchingLogged
+                val stream = tracker.preferredStream(source.activeStreamType(), checkNow)
+                val snap = source.snapshot(stream) ?: return@runSuspendCatchingLogged
+                val explicitDir = tracker.consumePendingDirection(checkNow)
+                tracker.onSnapshot(snap, checkNow, forceEmit = true, explicitDirection = explicitDir)?.let(::postCard)
+            }
         }
     }
 
@@ -432,14 +440,16 @@ class VolumeEventMonitor(
     private fun scheduleDismiss() {
         dismissJob?.cancel()
         dismissJob = scope.launch {
-            while (true) {
-                while (isVolumeCardExpanded()) {
-                    delay(EXPANDED_RECHECK_MS)
+            runSuspendCatchingLogged(TAG, "Volume card auto-dismiss failed") {
+                while (true) {
+                    while (isVolumeCardExpanded()) {
+                        delay(EXPANDED_RECHECK_MS)
+                    }
+                    delay(IslandTimings.VOLUME_CARD_MS)
+                    if (!isVolumeCardExpanded()) break
                 }
-                delay(IslandTimings.VOLUME_CARD_MS)
-                if (!isVolumeCardExpanded()) break
+                repository.removeNotification(VolumeEventTracker.KEY_VOLUME)
             }
-            repository.removeNotification(VolumeEventTracker.KEY_VOLUME)
         }
     }
 

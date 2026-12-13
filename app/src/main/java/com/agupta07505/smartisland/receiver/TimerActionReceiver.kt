@@ -11,9 +11,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.agupta07505.smartisland.util.InAppTimer
+import com.agupta07505.smartisland.util.runCatchingLogged
 
 class TimerActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        InAppTimer.handle(context, intent.action)
+        runCatchingLogged("TimerActionReceiver", "Timer action handling failed") {
+            InAppTimer.handle(context, intent.action)
+        }
     }
 }

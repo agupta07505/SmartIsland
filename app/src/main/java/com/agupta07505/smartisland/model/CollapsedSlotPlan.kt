@@ -23,7 +23,8 @@ data class CollapsedSlotPlan(
 )
 
 object CollapsedSlots {
-    private const val MIN_ROOM_DP = SLOT_START_PADDING_DP + SLOT_GLYPH_SIZE_DP + SLOT_PAIR_GAP_DP
+    private const val BOTH_LEFT_MIN_DP = SLOT_START_PADDING_DP + SLOT_GLYPH_SIZE_DP
+    private const val BOTH_RIGHT_MIN_DP = SLOT_START_PADDING_DP + SLOT_GLYPH_SIZE_DP
 
     fun plan(pillWidthDp: Float, cameraCentreDp: Float?, cameraGapDp: Float): CollapsedSlotPlan {
         val endEdge = pillWidthDp - SLOT_END_PADDING_DP
@@ -38,10 +39,12 @@ object CollapsedSlots {
         val leftRoom = camLeft
         val rightRoom = pillWidthDp - camRight
         val pairValueStart = { from: Float -> from + SLOT_GLYPH_SIZE_DP + SLOT_PAIR_GAP_DP }
+        // Centred cutouts stay split across the camera across pill widths instead of flipping sides on narrow pills.
+        val keepCentredSplit = !band.isOffCentre()
         return when {
-            leftRoom >= MIN_ROOM_DP && rightRoom >= MIN_ROOM_DP -> CollapsedSlotPlan(
+            (leftRoom >= BOTH_LEFT_MIN_DP && rightRoom >= BOTH_RIGHT_MIN_DP) || keepCentredSplit -> CollapsedSlotPlan(
                 SlotSide.Both,
-                SLOT_START_PADDING_DP,
+                (leftRoom - SLOT_GLYPH_SIZE_DP).coerceIn(0f, SLOT_START_PADDING_DP),
                 camRight,
                 endEdge,
                 (endEdge - camRight).coerceAtLeast(0f)

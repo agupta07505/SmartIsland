@@ -68,9 +68,9 @@ class ConnectivityEventMonitor(
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
         val wCallback = buildWifiCallback()
-        wifiCallback = wCallback
         try {
             cm.registerNetworkCallback(wifiRequest, wCallback)
+            wifiCallback = wCallback
         } catch (e: Exception) {
             AppLogRecorder.e(TAG, "register Wi-Fi callback failed", e)
         }
@@ -81,8 +81,10 @@ class ConnectivityEventMonitor(
             .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
             .build()
         val vCallback = buildVpnCallback()
-        vpnCallback = vCallback
-        runCatchingLogged(TAG, "register VPN callback failed") { cm.registerNetworkCallback(vpnRequest, vCallback) }
+        runCatchingLogged(TAG, "register VPN callback failed") {
+            cm.registerNetworkCallback(vpnRequest, vCallback)
+            vpnCallback = vCallback
+        }
     }
 
     fun stop() {
@@ -106,16 +108,23 @@ class ConnectivityEventMonitor(
     private fun isStartupReplay(): Boolean = SystemClock.elapsedRealtime() - startedAt < STARTUP_GRACE_MS
 
     private fun buildWifiCallback(): ConnectivityManager.NetworkCallback {
-        val onCaps = { network: Network, caps: NetworkCapabilities -> handleWifi(network, caps) }
+        val onCaps = { network: Network, caps: NetworkCapabilities ->
+            runCatchingLogged(TAG, "Wi-Fi capability callback failed") { handleWifi(network, caps) }
+            Unit
+        }
+        val onLost = { network: Network ->
+            runCatchingLogged(TAG, "Wi-Fi lost callback failed") { handleWifiLost(network) }
+            Unit
+        }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             object : ConnectivityManager.NetworkCallback(FLAG_INCLUDE_LOCATION_INFO) {
                 override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = onCaps(network, caps)
-                override fun onLost(network: Network) = handleWifiLost(network)
+                override fun onLost(network: Network) = onLost(network)
             }
         } else {
             object : ConnectivityManager.NetworkCallback() {
                 override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = onCaps(network, caps)
-                override fun onLost(network: Network) = handleWifiLost(network)
+                override fun onLost(network: Network) = onLost(network)
             }
         }
     }
@@ -164,29 +173,31 @@ class ConnectivityEventMonitor(
     private fun scheduleWifiOff(lostSsid: String?) {
         wifiOffJob?.cancel()
         wifiOffJob = scope.launch {
-            delay(DISCONNECT_CONFIRM_MS)
-            if (lastWifiNetwork != null) return@launch
-            // Lost from the quick settings (airplane mode, Wi-Fi tile): post once the shade is closed, or the
-            // card arrives hidden and never shows. Check again, Wi-Fi may be back by then
-            awaitShadeClosed(shadeOpen)
-            if (lastWifiNetwork != null) return@launch
-            if (!settingsProvider().isEventEnabled(IslandEvent.WIFI_DISCONNECTED.id)) return@launch
-            repository.postSystemEvent(
-                IslandNotification(
-                    key = KEY_WIFI_OFF,
-                    packageName = "com.android.systemui",
-                    appName = "Wi-Fi",
-                    title = lostSsid ?: FallbackTitles.WIFI,
-                    text = "Disconnected",
-                    category = "wifi_disconnected",
-                    mode = IslandMode.Bluetooth,
-                    timeMillis = System.currentTimeMillis()
-                ),
-                IslandEvent.WIFI_DISCONNECTED.id,
-                settingsProvider()
-            )
-            delay(IslandTimings.DISCONNECT_CARD_MS)
-            repository.removeNotification(KEY_WIFI_OFF)
+            runSuspendCatchingLogged(TAG, "Wi-Fi disconnect notification failed") {
+                delay(DISCONNECT_CONFIRM_MS)
+                if (lastWifiNetwork != null) return@runSuspendCatchingLogged
+                // Lost from the quick settings (airplane mode, Wi-Fi tile): post once the shade is closed, or the
+                // card arrives hidden and never shows. Check again, Wi-Fi may be back by then
+                awaitShadeClosed(shadeOpen)
+                if (lastWifiNetwork != null) return@runSuspendCatchingLogged
+                if (!settingsProvider().isEventEnabled(IslandEvent.WIFI_DISCONNECTED.id)) return@runSuspendCatchingLogged
+                repository.postSystemEvent(
+                    IslandNotification(
+                        key = KEY_WIFI_OFF,
+                        packageName = "com.android.systemui",
+                        appName = "Wi-Fi",
+                        title = lostSsid ?: FallbackTitles.WIFI,
+                        text = "Disconnected",
+                        category = "wifi_disconnected",
+                        mode = IslandMode.Bluetooth,
+                        timeMillis = System.currentTimeMillis()
+                    ),
+                    IslandEvent.WIFI_DISCONNECTED.id,
+                    settingsProvider()
+                )
+                delay(IslandTimings.DISCONNECT_CARD_MS)
+                repository.removeNotification(KEY_WIFI_OFF)
+            }
         }
     }
 
@@ -262,23 +273,27 @@ class ConnectivityEventMonitor(
 
     private fun buildVpnCallback() = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            if (lastVpnNetwork == network) return
-            lastVpnNetwork = network
-            // A VPN is back, a pending or showing "disconnected" card is stale
-            vpnOffJob?.cancel()
-            repository.removeNotification(KEY_VPN_OFF)
-            if (isStartupReplay()) return
-            if (!settingsProvider().isEventEnabled(IslandEvent.VPN.id)) return
-            showVpn(network)
+            runCatchingLogged(TAG, "VPN available callback failed") {
+                if (lastVpnNetwork == network) return@runCatchingLogged
+                lastVpnNetwork = network
+                // A VPN is back, a pending or showing "disconnected" card is stale
+                vpnOffJob?.cancel()
+                repository.removeNotification(KEY_VPN_OFF)
+                if (isStartupReplay()) return@runCatchingLogged
+                if (!settingsProvider().isEventEnabled(IslandEvent.VPN.id)) return@runCatchingLogged
+                showVpn(network)
+            }
         }
 
         override fun onLost(network: Network) {
-            if (network == lastVpnNetwork) {
-                lastVpnNetwork = null
-                vpnJob?.cancel()
-                repository.removeNotification(KEY_VPN)
-                if (!isStartupReplay() && settingsProvider().isEventEnabled(IslandEvent.VPN_DISCONNECTED.id)) {
-                    scheduleVpnOff()
+            runCatchingLogged(TAG, "VPN lost callback failed") {
+                if (network == lastVpnNetwork) {
+                    lastVpnNetwork = null
+                    vpnJob?.cancel()
+                    repository.removeNotification(KEY_VPN)
+                    if (!isStartupReplay() && settingsProvider().isEventEnabled(IslandEvent.VPN_DISCONNECTED.id)) {
+                        scheduleVpnOff()
+                    }
                 }
             }
         }
@@ -287,27 +302,29 @@ class ConnectivityEventMonitor(
     private fun scheduleVpnOff() {
         vpnOffJob?.cancel()
         vpnOffJob = scope.launch {
-            delay(DISCONNECT_CONFIRM_MS)
-            if (lastVpnNetwork != null) return@launch
-            awaitShadeClosed(shadeOpen)
-            if (lastVpnNetwork != null) return@launch
-            if (!settingsProvider().isEventEnabled(IslandEvent.VPN_DISCONNECTED.id)) return@launch
-            repository.postSystemEvent(
-                IslandNotification(
-                    key = KEY_VPN_OFF,
-                    packageName = "com.android.systemui",
-                    appName = "VPN",
-                    title = "VPN disconnected",
-                    text = "Traffic is not protected",
-                    category = "vpn_disconnected",
-                    mode = IslandMode.Bluetooth,
-                    timeMillis = System.currentTimeMillis()
-                ),
-                IslandEvent.VPN_DISCONNECTED.id,
-                settingsProvider()
-            )
-            delay(IslandTimings.DISCONNECT_CARD_MS)
-            repository.removeNotification(KEY_VPN_OFF)
+            runSuspendCatchingLogged(TAG, "VPN disconnect notification failed") {
+                delay(DISCONNECT_CONFIRM_MS)
+                if (lastVpnNetwork != null) return@runSuspendCatchingLogged
+                awaitShadeClosed(shadeOpen)
+                if (lastVpnNetwork != null) return@runSuspendCatchingLogged
+                if (!settingsProvider().isEventEnabled(IslandEvent.VPN_DISCONNECTED.id)) return@runSuspendCatchingLogged
+                repository.postSystemEvent(
+                    IslandNotification(
+                        key = KEY_VPN_OFF,
+                        packageName = "com.android.systemui",
+                        appName = "VPN",
+                        title = "VPN disconnected",
+                        text = "Traffic is not protected",
+                        category = "vpn_disconnected",
+                        mode = IslandMode.Bluetooth,
+                        timeMillis = System.currentTimeMillis()
+                    ),
+                    IslandEvent.VPN_DISCONNECTED.id,
+                    settingsProvider()
+                )
+                delay(IslandTimings.DISCONNECT_CARD_MS)
+                repository.removeNotification(KEY_VPN_OFF)
+            }
         }
     }
 

@@ -26,6 +26,7 @@ import com.agupta07505.smartisland.model.VolumeStates
 import com.agupta07505.smartisland.model.VolumeStream
 import com.agupta07505.smartisland.model.ModeStatus
 import com.agupta07505.smartisland.model.TransferKind
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,7 +38,11 @@ import java.util.concurrent.ConcurrentHashMap
 object DemoEvents {
     const val KEY_PREFIX = "demo_"
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val exceptionHandler = CoroutineExceptionHandler { _, error ->
+        AppLogRecorder.e("DemoEvents", "Demo event coroutine failed", error)
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main + exceptionHandler)
     private val dismissJobs = ConcurrentHashMap<String, Job>()
 
     /** Events with a sample card. Face ID is an animation, so it is listed but returns none. */
@@ -66,9 +71,11 @@ object DemoEvents {
         val lifetime = lifetimeMs(event, batteryWarningMs)
         if (lifetime > 0L) {
             dismissJobs[card.key] = scope.launch {
-                delay(lifetime)
-                repo.removeNotification(card.key)
-                dismissJobs.remove(card.key)
+                runSuspendCatchingLogged("DemoEvents", "Demo card auto-dismiss failed") {
+                    delay(lifetime)
+                    repo.removeNotification(card.key)
+                    dismissJobs.remove(card.key)
+                }
             }
         }
     }

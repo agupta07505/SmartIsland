@@ -19,9 +19,11 @@ import com.agupta07505.smartisland.util.StatusBarReapplier
 import com.agupta07505.smartisland.util.StatusBarSwitch
 import com.agupta07505.smartisland.util.StatusBarTileLabel
 import com.agupta07505.smartisland.util.StatusBarTileModel
+import com.agupta07505.smartisland.util.runCatchingLogged
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
 import com.agupta07505.smartisland.util.statusBarTileModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,7 +44,11 @@ class StatusBarTileService : TileService() {
 
     @Inject lateinit var repository: SmartIslandSettingsRepository
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val coroutineExceptionHandler = CoroutineExceptionHandler { _, error ->
+        AppLogRecorder.e(TAG, "Unhandled tile coroutine failure", error)
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + coroutineExceptionHandler)
     private var syncJob: Job? = null
 
     override fun onStartListening() {
@@ -85,28 +91,32 @@ class StatusBarTileService : TileService() {
 
     private fun toggle() {
         scope.launch {
-            val hidden = repository.settings.first().statusBarHidden
-            if (!hidden && !ShizukuManager.hasPermission()) {
-                AppLogRecorder.w(TAG, "tile: Shizuku not ready, switching on ignored")
-                Toast.makeText(
-                    this@StatusBarTileService,
-                    R.string.status_bar_tile_shizuku_required,
-                    Toast.LENGTH_LONG
-                ).show()
-                return@launch
+            runSuspendCatchingLogged(TAG, "Tile toggle failed") {
+                val hidden = repository.settings.first().statusBarHidden
+                if (!hidden && !ShizukuManager.hasPermission()) {
+                    AppLogRecorder.w(TAG, "tile: Shizuku not ready, switching on ignored")
+                    Toast.makeText(
+                        this@StatusBarTileService,
+                        R.string.status_bar_tile_shizuku_required,
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@runSuspendCatchingLogged
+                }
+                StatusBarSwitch.set(repository, !hidden, "tile", this@StatusBarTileService)
             }
-            StatusBarSwitch.set(repository, !hidden, "tile", this@StatusBarTileService)
         }
     }
 
     private fun render(model: StatusBarTileModel) {
-        val tile = qsTile ?: return
-        tile.state = if (model.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = getString(R.string.status_bar_tile_label)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.subtitle = getString(labelRes(model.label))
+        runCatchingLogged(TAG, "Tile render failed") {
+            val tile = qsTile ?: return@runCatchingLogged
+            tile.state = if (model.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            tile.label = getString(R.string.status_bar_tile_label)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                tile.subtitle = getString(labelRes(model.label))
+            }
+            tile.updateTile()
         }
-        tile.updateTile()
     }
 
     private fun labelRes(label: StatusBarTileLabel): Int = when (label) {

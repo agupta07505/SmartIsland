@@ -11,9 +11,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.agupta07505.smartisland.util.InAppStopwatch
+import com.agupta07505.smartisland.util.runCatchingLogged
 
 class StopwatchActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        InAppStopwatch.handle(context, intent.action)
+        runCatchingLogged("StopwatchActionReceiver", "Stopwatch action handling failed") {
+            InAppStopwatch.handle(context, intent.action)
+        }
     }
 }

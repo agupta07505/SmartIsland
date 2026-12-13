@@ -65,98 +65,100 @@ internal class OverlayTouchableRegion(
                     return@newProxyInstance "SmartIslandInsetsListener"
                 }
                 if (method.name == "onComputeInternalInsets" && args != null && args.isNotEmpty()) {
-                    val insets = args[0]
-                    val isExpanded = viewModel.expanded.value
-                    val landscape = service.resources.configuration.orientation ==
-                        Configuration.ORIENTATION_LANDSCAPE
-                    // gone, or a static exempt-app pill
-                    val isGone = view.visibility == View.GONE ||
-                        viewModel.exemptionNow() == ExemptMode.Static
-                    val settingsVal = viewModel.displaySettings.value
-                    val notificationsCount = viewModel.visibleNotifications.value.size
-                    val idleDot = settingsVal.idleCutout && !isExpanded && !viewModel.widgetIsland.open.value
-                    val isIdleHidden = idleDot && !settingsVal.enableAppShortcuts
-                    if (viewModel.fullscreenHidden.value && !isGone && !isIdleHidden) {
-                        // A fullscreen app is in front: only the camera cutout takes a touch, the rest is the app's
-                        setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
-                        val region = touchableRegionField.get(insets) as Region
-                        region.setEmpty()
-                        geometry.fullscreenCutoutTouchRectPx(settingsVal, landscape)?.let { region.set(it) }
-                    } else if (isGone || isIdleHidden) {
-                        setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
-                        val region = touchableRegionField.get(insets) as Region
-                        region.setEmpty()
-                        // Edge pill hidden by the long press
-                        if (!isGone) {
-                            geometry.edgeHiddenTouchRectPx(settingsVal, landscape, notificationsCount)
-                                ?.let { region.set(it) }
-                        }
-                    } else if (isExpanded) {
-                        val surface = viewModel.expandedSurfaceBounds.value
-                        if (viewModel.outsideTouchPassesThrough()) {
-                            // Only the island catches touches, a touch outside goes to the app below
+                    runCatchingLogged(TAG, "onComputeInternalInsets failed") {
+                        val insets = args[0]
+                        val isExpanded = viewModel.expanded.value
+                        val landscape = service.resources.configuration.orientation ==
+                            Configuration.ORIENTATION_LANDSCAPE
+                        // gone, or a static exempt-app pill
+                        val isGone = view.visibility == View.GONE ||
+                            viewModel.exemptionNow() == ExemptMode.Static
+                        val settingsVal = viewModel.displaySettings.value
+                        val notificationsCount = viewModel.visibleNotifications.value.size
+                        val idleDot = settingsVal.idleCutout && !isExpanded && !viewModel.widgetIsland.open.value
+                        val isIdleHidden = idleDot && !settingsVal.enableAppShortcuts
+                        if (viewModel.fullscreenHidden.value && !isGone && !isIdleHidden) {
+                            // A fullscreen app is in front: only the camera cutout takes a touch, the rest is the app's
                             setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
-                            val pad = (8 * service.resources.displayMetrics.density).toInt()
-                            val region = touchableRegionField.get(insets) as Region
+                            val region = touchableRegionField.get(insets) as? Region ?: return@runCatchingLogged
                             region.setEmpty()
-                            if (surface != null) {
-                                region.set(
-                                    (surface.left - pad).coerceAtLeast(0), (surface.top - pad).coerceAtLeast(0),
-                                    surface.right + pad, surface.bottom + pad
-                                )
+                            geometry.fullscreenCutoutTouchRectPx(settingsVal, landscape)?.let { region.set(it) }
+                        } else if (isGone || isIdleHidden) {
+                            setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
+                            val region = touchableRegionField.get(insets) as? Region ?: return@runCatchingLogged
+                            region.setEmpty()
+                            // Edge pill hidden by the long press
+                            if (!isGone) {
+                                geometry.edgeHiddenTouchRectPx(settingsVal, landscape, notificationsCount)
+                                    ?.let { region.set(it) }
                             }
-                            region.union(
-                                geometry.edgeTouchRectPx(settingsVal, landscape, notificationsCount)
-                                    ?: geometry.collapsedGroupTouchRect(settingsVal, landscape).rect
-                            )
-                        } else {
-                            // Used by the user: the whole frame intercepts touches
+                        } else if (isExpanded) {
+                            val surface = viewModel.expandedSurfaceBounds.value
+                            if (viewModel.outsideTouchPassesThrough()) {
+                                // Only the island catches touches, a touch outside goes to the app below
+                                setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
+                                val pad = (8 * service.resources.displayMetrics.density).toInt()
+                                val region = touchableRegionField.get(insets) as? Region ?: return@runCatchingLogged
+                                region.setEmpty()
+                                if (surface != null) {
+                                    region.set(
+                                        (surface.left - pad).coerceAtLeast(0), (surface.top - pad).coerceAtLeast(0),
+                                        surface.right + pad, surface.bottom + pad
+                                    )
+                                }
+                                region.union(
+                                    geometry.edgeTouchRectPx(settingsVal, landscape, notificationsCount)
+                                        ?: geometry.collapsedGroupTouchRect(settingsVal, landscape).rect
+                                )
+                            } else {
+                                // Used by the user: the whole frame intercepts touches
+                                setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_FRAME)
+                            }
+                        } else if (viewModel.widgetIsland.open.value) {
+                            // The semi-expanded widget island is open
                             setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_FRAME)
-                        }
-                    } else if (viewModel.widgetIsland.open.value) {
-                        // The semi-expanded widget island is open
-                        setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_FRAME)
-                    } else {
-                        // The region is local to this already-offset window
-                        setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
+                        } else {
+                            // The region is local to this already-offset window
+                            setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
 
-                        val density = service.resources.displayMetrics.density
-                        val screenWidth = rotation.screenWidthPxNow()
-                        geometry.edgeTouchRectPx(settingsVal, landscape, notificationsCount)?.let { edgeRect ->
-                            val edgeRegion = touchableRegionField.get(insets) as Region
-                            edgeRegion.set(edgeRect)
-                            return@newProxyInstance null
-                        }
-                        if (idleDot) {
-                            val width = settingsVal.width * density
-                            val left = geometry.placedMainLeftPx(settingsVal, landscape, screenWidth.toFloat(), density, width)
-                            val top = if (landscape) settingsVal.yOffset * density else 0f
-                            val region = touchableRegionField.get(insets) as Region
-                            region.set(
-                                left.toInt(), top.toInt(),
-                                ceil(left + width).toInt(), ceil(top + settingsVal.height * density).toInt()
-                            )
-                            return@newProxyInstance null
-                        }
-                        val group = geometry.collapsedGroupTouchRect(settingsVal, landscape)
-                        val left = group.rect.left
-                        val top = group.rect.top
-                        val right = group.rect.right
-                        val bottom = group.rect.bottom
-                        val groupStartPx = group.startPx
-                        val groupEndPx = group.endPx
-                        val pillHeightPx = group.heightPx
+                            val density = service.resources.displayMetrics.density
+                            val screenWidth = rotation.screenWidthPxNow()
+                            geometry.edgeTouchRectPx(settingsVal, landscape, notificationsCount)?.let { edgeRect ->
+                                val edgeRegion = touchableRegionField.get(insets) as? Region ?: return@runCatchingLogged
+                                edgeRegion.set(edgeRect)
+                                return@runCatchingLogged
+                            }
+                            if (idleDot) {
+                                val width = settingsVal.width * density
+                                val left = geometry.placedMainLeftPx(settingsVal, landscape, screenWidth.toFloat(), density, width)
+                                val top = if (landscape) settingsVal.yOffset * density else 0f
+                                val region = touchableRegionField.get(insets) as? Region ?: return@runCatchingLogged
+                                region.set(
+                                    left.toInt(), top.toInt(),
+                                    ceil(left + width).toInt(), ceil(top + settingsVal.height * density).toInt()
+                                )
+                                return@runCatchingLogged
+                            }
+                            val group = geometry.collapsedGroupTouchRect(settingsVal, landscape)
+                            val left = group.rect.left
+                            val top = group.rect.top
+                            val right = group.rect.right
+                            val bottom = group.rect.bottom
+                            val groupStartPx = group.startPx
+                            val groupEndPx = group.endPx
+                            val pillHeightPx = group.heightPx
 
-                        val region = touchableRegionField.get(insets) as Region
-                        region.set(left, top, right, bottom)
-                        geometry.cutoutTouchRect(settingsVal, landscape, bottom, group.mainLeftPx)
-                            ?.let { region.union(it) }
-                        // landscape idle dot (separate tap target while a card is showing)
-                        geometry.idleDotRectPx(
-                            settingsVal, notificationsCount > 0 || viewModel.landscapeWidgetPill.value, groupStartPx,
-                                groupEndPx, pillHeightPx, density, screenWidth,
-                            isLandscape = landscape
-                        )?.let { region.union(it) }
+                            val region = touchableRegionField.get(insets) as? Region ?: return@runCatchingLogged
+                            region.set(left, top, right, bottom)
+                            geometry.cutoutTouchRect(settingsVal, landscape, bottom, group.mainLeftPx)
+                                ?.let { region.union(it) }
+                            // landscape idle dot (separate tap target while a card is showing)
+                            geometry.idleDotRectPx(
+                                settingsVal, notificationsCount > 0 || viewModel.landscapeWidgetPill.value, groupStartPx,
+                                    groupEndPx, pillHeightPx, density, screenWidth,
+                                isLandscape = landscape
+                            )?.let { region.union(it) }
+                        }
                     }
                 }
                 null
@@ -164,15 +166,17 @@ internal class OverlayTouchableRegion(
             proxyHolder[0] = proxyListener
 
             val registerListener = {
-                val observer = view.viewTreeObserver
-                if (observer.isAlive) {
-                    val addListenerMethod = observer.javaClass.getMethod(
-                        "addOnComputeInternalInsetsListener",
-                        listenerClass
-                    )
-                    addListenerMethod.invoke(observer, proxyListener)
-                    isTouchableRegionSupported.value = true
-                    onListenerRegistered()
+                runCatchingLogged(TAG, "Failed to register touchable region listener") {
+                    val observer = view.viewTreeObserver
+                    if (observer.isAlive) {
+                        val addListenerMethod = observer.javaClass.getMethod(
+                            "addOnComputeInternalInsetsListener",
+                            listenerClass
+                        )
+                        addListenerMethod.invoke(observer, proxyListener)
+                        isTouchableRegionSupported.value = true
+                        onListenerRegistered()
+                    }
                 }
             }
 

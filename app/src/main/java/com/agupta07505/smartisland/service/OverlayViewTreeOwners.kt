@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
+import com.agupta07505.smartisland.util.runCatchingLogged
 
 internal class OverlayViewTreeOwners : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
     private val lifecycleRegistry = LifecycleRegistry(this)
@@ -34,11 +35,19 @@ internal class OverlayViewTreeOwners : LifecycleOwner, ViewModelStoreOwner, Save
     }
 
     fun pause() {
-        lifecycleRegistry.currentState = Lifecycle.State.STARTED
+        if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            lifecycleRegistry.currentState = Lifecycle.State.STARTED
+        }
     }
 
     fun destroy() {
-        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        runCatchingLogged("OverlayViewTreeOwners", "Overlay lifecycle destroy failed") {
+            if (lifecycleRegistry.currentState != Lifecycle.State.INITIALIZED &&
+                lifecycleRegistry.currentState != Lifecycle.State.DESTROYED
+            ) {
+                lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+            }
+        }
         viewModelStore.clear()
     }
 }

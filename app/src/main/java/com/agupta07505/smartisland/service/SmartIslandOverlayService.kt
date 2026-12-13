@@ -830,7 +830,11 @@ class SmartIslandOverlayService : AccessibilityService() {
         if (viewModelHolder.ready) {
             val snapshot = viewModel.settingsSnapshot()
             if (snapshot.statusBarHidden && snapshot.statusBarHideDynamic) {
-                CoroutineScope(Dispatchers.IO).launch { StatusBarHider.restoreDynamic(applicationContext) }
+                CoroutineScope(Dispatchers.IO).launch {
+                    runSuspendCatchingLogged(TAG, "Dynamic status bar restore failed") {
+                        StatusBarHider.restoreDynamic(applicationContext)
+                    }
+                }
             }
         }
         StatusBarReapplier.clearShared()

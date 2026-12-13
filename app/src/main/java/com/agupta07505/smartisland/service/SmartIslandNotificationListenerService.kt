@@ -143,21 +143,25 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
 
     private val viewButtonReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            NotificationViewInspector.click(intent.data)
+            runCatchingLogged(TAG, "View button click dispatch failed") {
+                NotificationViewInspector.click(intent.data)
+            }
         }
     }
 
     override fun onCreate() {
         super.onCreate()
         AppLogRecorder.restore(applicationContext)
-        ContextCompat.registerReceiver(
-            this,
-            viewButtonReceiver,
-            IntentFilter(NotificationViewInspector.ACTION_CLICK).apply {
-                addDataScheme(NotificationViewInspector.SCHEME)
-            },
-            ContextCompat.RECEIVER_NOT_EXPORTED
-        )
+        runCatchingLogged(TAG, "Failed to register view button receiver") {
+            ContextCompat.registerReceiver(
+                this,
+                viewButtonReceiver,
+                IntentFilter(NotificationViewInspector.ACTION_CLICK).apply {
+                    addDataScheme(NotificationViewInspector.SCHEME)
+                },
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+        }
         serviceScope.launch {
             runSuspendCatchingLogged(TAG, "Settings collector failed") {
                 var wasEnabled: Boolean? = null
@@ -659,8 +663,10 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationRankingUpdate(rankingMap: RankingMap) {
-        super.onNotificationRankingUpdate(rankingMap)
-        replyReader.refresh(rankingMap)
+        runCatchingLogged(TAG, "Notification ranking update failed") {
+            super.onNotificationRankingUpdate(rankingMap)
+            replyReader.refresh(rankingMap)
+        }
     }
 
     /** A card whose notification is gone from the shade: stops what was still waiting on its key. */

@@ -12,6 +12,7 @@ import com.agupta07505.smartisland.BuildConfig
 import com.agupta07505.smartisland.model.LyricLine
 import com.agupta07505.smartisland.model.MusicLyricsMatcher
 import com.agupta07505.smartisland.model.TrackLyricsQuery
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -64,7 +65,10 @@ object MusicLyricsRepository {
         var resolved: List<LyricLine>? = null
         try {
             resolved = withContext(Dispatchers.IO) {
-                when (val outcome = fetchFromNetwork(query)) {
+                val outcome = runSuspendCatchingLogged(TAG, "Music lyrics fetch failed") {
+                    fetchFromNetwork(query)
+                } ?: FetchOutcome.TransientError
+                when (outcome) {
                     is FetchOutcome.Synced -> {
                         synchronized(cacheLock) { cache.put(key, CacheEntry(outcome.lines)) }
                         outcome.lines
@@ -144,7 +148,9 @@ object MusicLyricsRepository {
                 code in 400..499 && code != 408 && code != 429 -> HttpResult.Error(transient = false)
                 else -> HttpResult.Error(transient = true)
             }
-        } catch (e: IOException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             AppLogRecorder.w(TAG, "Lyrics lookup failed: ${e.javaClass.simpleName}")
             HttpResult.Error(transient = true)
         } finally {

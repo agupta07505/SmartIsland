@@ -220,11 +220,13 @@ object NotificationViewInspector {
             ) { proxy, method, args ->
                 when (method.name) {
                     "onInteraction" -> {
-                        val pendingIntent = args?.getOrNull(1) as? PendingIntent
-                        val sent = pendingIntent != null &&
-                            sendIntentWithOptions(context, pendingIntent)
-                        AppLogRecorder.d(TAG, "ViewPress: app's own intent sent=$sent")
-                        sent
+                        runCatchingLogged(TAG, "RemoteViews interaction failed") {
+                            val pendingIntent = args?.getOrNull(1) as? PendingIntent
+                            val sent = pendingIntent != null &&
+                                sendIntentWithOptions(context, pendingIntent)
+                            AppLogRecorder.d(TAG, "ViewPress: app's own intent sent=$sent")
+                            sent
+                        } ?: false
                     }
                     "hashCode" -> System.identityHashCode(proxy)
                     "equals" -> proxy === args?.getOrNull(0)

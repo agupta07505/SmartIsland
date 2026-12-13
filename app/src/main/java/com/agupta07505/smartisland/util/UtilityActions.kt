@@ -31,6 +31,7 @@ import android.widget.Toast
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.LaunchableApp
 import com.agupta07505.smartisland.model.UtilityType
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,11 +62,17 @@ object UtilityBridge {
 }
 
 object UtilityActions {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val exceptionHandler = CoroutineExceptionHandler { _, error ->
+        AppLogRecorder.e(TAG, "Unhandled utility coroutine failure", error)
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
     private val main = Handler(Looper.getMainLooper())
 
     fun launch(block: suspend () -> Unit) {
-        scope.launch { block() }
+        scope.launch {
+            runSuspendCatchingLogged(TAG, "Utility async action failed") { block() }
+        }
     }
 
     private const val SCREENSHOT_DELAY_MS = 450L
@@ -167,8 +174,9 @@ object UtilityActions {
         }
     }
 
-    fun batterySaverEnabled(context: Context): Boolean =
-        (context.applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode
+    fun batterySaverEnabled(context: Context): Boolean = quietly(false) {
+        (context.applicationContext.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
+    }
 
     private fun toggleBatterySaver(context: Context) {
         if (shizukuUsable(context, ShizukuMethodCheck.Method.Shell)) {
@@ -201,12 +209,15 @@ object UtilityActions {
         }
     }
 
-    fun ringerMode(context: Context): Int =
-        (context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager).ringerMode
+    fun ringerMode(context: Context): Int = quietly(AudioManager.RINGER_MODE_NORMAL) {
+        (context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.ringerMode
+            ?: AudioManager.RINGER_MODE_NORMAL
+    }
 
-    fun dndAccessGranted(context: Context): Boolean =
-        (context.applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-            .isNotificationPolicyAccessGranted
+    fun dndAccessGranted(context: Context): Boolean = quietly(false) {
+        (context.applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)
+            ?.isNotificationPolicyAccessGranted == true
+    }
 
     /** Cycles the ringer: ring, then vibrate, then silent, then ring again. */
     fun toggleRinger(context: Context) {
@@ -511,7 +522,7 @@ object UtilityActions {
 
     /** Media volume as 0..1 */
     fun volumeFraction(context: Context): Float = quietly(0f) {
-        val am = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val am = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return@quietly 0f
         val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         am.getStreamVolume(AudioManager.STREAM_MUSIC) / max.toFloat()
     }
@@ -519,7 +530,8 @@ object UtilityActions {
     /** Sets the media volume from a 0..1 [fraction], without the system's volume panel. */
     fun setVolume(context: Context, fraction: Float) {
         runCatchingLogged(TAG, "Could not set the volume") {
-            val am = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val am = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                ?: return@runCatchingLogged
             val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
             val level = Math.round(fraction.coerceIn(0f, 1f) * max).coerceIn(0, max)
             if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != level) am.setStreamVolume(AudioManager.STREAM_MUSIC,
