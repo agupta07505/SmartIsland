@@ -44,18 +44,19 @@ import com.agupta07505.smartisland.util.AppLogRecorder
 import com.agupta07505.smartisland.util.BulkAppAction
 import com.agupta07505.smartisland.util.CameraCutoutDetector
 import com.agupta07505.smartisland.util.HapticStrength
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.WeatherKeyStore
 import com.agupta07505.smartisland.util.runSuspendCatching
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
-private val Context.smartIslandDataStore by preferencesDataStore(
+internal val Context.smartIslandDataStore by preferencesDataStore(
     name = "smart_island_settings",
     corruptionHandler = ReplaceFileCorruptionHandler {
         AppLogRecorder.e("SmartIslandSettings", "settings corrupted, restoring defaults")
@@ -109,30 +110,47 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
             }
         }
 
+    private suspend fun migrateLegacyWeatherKeyOnce() {
+        val prefs = runSuspendCatching { context.smartIslandDataStore.data.first() }.getOrNull() ?: return
+        if (!prefs.contains(SettingsKeys.WeatherCustomKey)) return
+        prefs[SettingsKeys.WeatherCustomKey]?.let { legacy ->
+            WeatherKeyStore.migrateIfNeeded(context, legacy)
+        }
+        editSafely { it.remove(SettingsKeys.WeatherCustomKey) }
+    }
+
     private val teardropPhone: Boolean
         get() = CameraCutoutDetector.isTeardrop(context)
 
-    override val settings: Flow<SmartIslandSettings> = context.smartIslandDataStore.data
-        .onStart {
-            if (activeProfile == null) {
-                migrateLegacyDefaultsOnce()
-                migrateLandscapeShapeOnce()
-                migrateEdgePillSizeOnce()
+    override val settings: Flow<SmartIslandSettings> = combine(
+        context.smartIslandDataStore.data
+            .onStart {
+                if (activeProfile == null) {
+                    migrateLegacyDefaultsOnce()
+                    migrateLandscapeShapeOnce()
+                    migrateEdgePillSizeOnce()
+                    migrateLegacyWeatherKeyOnce()
+                }
             }
+            .catch { error ->
+                if (error is IOException) {
+                    AppLogRecorder.e(TAG, "could not read settings, using defaults", error)
+                    emit(emptyPreferences())
+                } else {
+                    throw error
+                }
+            },
+        WeatherKeyStore.version
+    ) { stored, _ ->
+        // a fold mode reads its own values over the normal ones
+        val prefs: Preferences = activeProfile?.let { FoldProfiles.view(stored, it) } ?: stored
+        val secretKey = WeatherKeyStore.read(context)
+        readSettings(prefs, teardropPhone).let { parsed ->
+            val resolved = if (secretKey.isNotEmpty()) parsed.copy(weatherCustomKey = secretKey) else parsed
+            if (activeProfile == null) NetworkGate.updatePolicy(resolved)
+            resolved
         }
-        .catch { error ->
-            if (error is IOException) {
-                AppLogRecorder.e(TAG, "could not read settings, using defaults", error)
-                emit(emptyPreferences())
-            } else {
-                throw error
-            }
-        }
-        .map { stored ->
-            // a fold mode reads its own values over the normal ones
-            val prefs: Preferences = activeProfile?.let { FoldProfiles.view(stored, it) } ?: stored
-            readSettings(prefs, teardropPhone)
-        }
+    }
 
     suspend fun setDeviceType(value: String) = put(SettingsKeys.DeviceType, value)
     suspend fun setEnabled(value: Boolean) = put(SettingsKeys.Enabled, value)
@@ -555,8 +573,10 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
             value) { WeatherConfig.normalizeProvider(it) }
     suspend fun setWeatherCustomUrl(value: String) = putMapped(SettingsKeys.WeatherCustomUrl,
             value) { WeatherConfig.normalizeCustomUrl(it) }
-    suspend fun setWeatherCustomKey(value: String) = putMapped(SettingsKeys.WeatherCustomKey,
-            value) { WeatherConfig.normalizeKey(it) }
+    suspend fun setWeatherCustomKey(value: String) {
+        WeatherKeyStore.write(context, value)
+        editSafely { it.remove(SettingsKeys.WeatherCustomKey) }
+    }
     suspend fun setWeatherPillMode(value: String) = putMapped(SettingsKeys.WeatherPillMode,
             value) { WeatherPill.normalize(it) }
     suspend fun setWeatherIslandReadouts(value: String) = putMapped(SettingsKeys.WeatherIslandReadouts,
@@ -604,6 +624,11 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setNetSpeedThresholdKbps(value: Int) = putMapped(SettingsKeys.NetSpeedThresholdKbps,
             value) { NetSpeedRules.normalize(it) }
     suspend fun setAllowNetworkChecks(value: Boolean) = put(SettingsKeys.AllowNetworkChecks, value)
+    suspend fun setNetworkGithubEnabled(value: Boolean) = put(SettingsKeys.NetworkGithubEnabled, value)
+    suspend fun setNetworkWeatherEnabled(value: Boolean) = put(SettingsKeys.NetworkWeatherEnabled, value)
+    suspend fun setNetworkLyricsEnabled(value: Boolean) = put(SettingsKeys.NetworkLyricsEnabled, value)
+    suspend fun setNetworkVpnLocationEnabled(value: Boolean) = put(SettingsKeys.NetworkVpnLocationEnabled, value)
+    suspend fun setNetworkConsentPromptShown(value: Boolean) = put(SettingsKeys.NetworkConsentPromptShown, value)
     suspend fun setDetectTransfersBySpeed(value: Boolean) = put(SettingsKeys.DetectTransfersBySpeed, value)
     suspend fun setEnableNotificationHistory(value: Boolean) = put(SettingsKeys.EnableNotificationHistory, value)
     suspend fun setNotificationHistoryRetentionHours(value: Int) =

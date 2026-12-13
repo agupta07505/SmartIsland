@@ -108,6 +108,7 @@ class PersistedContractsTest {
             "util/ShizukuManager.kt",
             mapOf("SETUP_PREFS" to "shizuku_setup", "SETUP_SCOPE_KEY" to "scope")
         )
+        assertConstants("util/WeatherKeyStore.kt", mapOf("PREFS_NAME" to "smart_island_weather_secret"))
         assertConstants("util/AppLogRecorder.kt", mapOf("STATE_PREFS" to "smartisland_log_state"))
         assertTrue(
             File("$mainSource/util/NetUsageStore.kt").readText().contains("""getSharedPreferences("net_usage"""")

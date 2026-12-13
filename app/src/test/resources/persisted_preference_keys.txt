@@ -55,6 +55,11 @@ boolean live_activities_enabled
 boolean material_you
 boolean media_blur_enabled
 boolean navigation_enabled
+boolean network_consent_prompt_shown
+boolean network_github_enabled
+boolean network_lyrics_enabled
+boolean network_vpn_location_enabled
+boolean network_weather_enabled
 boolean no_cutout_prompt_done
 boolean notifications_enabled
 boolean oled_black

@@ -34,6 +34,8 @@ import com.agupta07505.smartisland.util.GitHubApiService
 import com.agupta07505.smartisland.util.GitHubCommit
 import com.agupta07505.smartisland.util.GitHubContributor
 import com.agupta07505.smartisland.util.GitHubReleaseItem
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
 import com.agupta07505.smartisland.util.runCatchingLogged
 import kotlinx.coroutines.launch
 
@@ -62,9 +64,10 @@ fun UpdatesAndDownloadsSection(
     var contributors by remember { mutableStateOf<List<GitHubContributor>>(emptyList()) }
     var recentCommits by remember { mutableStateOf<List<GitHubCommit>>(emptyList()) }
 
+    val githubAllowed = NetworkGate.isAllowed(settings, NetworkPurpose.GitHubUpdates)
     var updateStatus by remember {
         mutableStateOf<UpdateCheckStatus>(
-            if (!settings.allowNetworkChecks) UpdateCheckStatus.OfflineMode else UpdateCheckStatus.Idle
+            if (!githubAllowed) UpdateCheckStatus.OfflineMode else UpdateCheckStatus.Idle
         )
     }
 
@@ -72,13 +75,13 @@ fun UpdatesAndDownloadsSection(
     var isLoadingData by remember { mutableStateOf(false) }
 
     fun checkUpdates() {
-        if (!settings.allowNetworkChecks) {
+        if (!githubAllowed) {
             updateStatus = UpdateCheckStatus.OfflineMode
             return
         }
         scope.launch {
             updateStatus = UpdateCheckStatus.Checking
-            val result = GitHubApiService.getAllReleases(currentVersion)
+            val result = GitHubApiService.getAllReleases(currentVersion, allowed = githubAllowed)
             result.onSuccess { releaseList ->
                 releases = releaseList
 
@@ -95,8 +98,8 @@ fun UpdatesAndDownloadsSection(
         }
     }
 
-    LaunchedEffect(settings.allowNetworkChecks) {
-        if (!settings.allowNetworkChecks) {
+    LaunchedEffect(githubAllowed) {
+        if (!githubAllowed) {
             updateStatus = UpdateCheckStatus.OfflineMode
             return@LaunchedEffect
         }
@@ -105,7 +108,7 @@ fun UpdatesAndDownloadsSection(
         }
         isLoadingData = true
         launch {
-            GitHubApiService.getAllReleases(currentVersion).onSuccess { releaseList ->
+            GitHubApiService.getAllReleases(currentVersion, allowed = githubAllowed).onSuccess { releaseList ->
                 releases = releaseList
                 val newest = releaseList.firstOrNull()
                 if (newest != null && newest.isNewer) {
@@ -114,10 +117,10 @@ fun UpdatesAndDownloadsSection(
             }
         }
         launch {
-            GitHubApiService.getContributors().onSuccess { contributors = it }
+            GitHubApiService.getContributors(allowed = githubAllowed).onSuccess { contributors = it }
         }
         launch {
-            GitHubApiService.getRecentCommits(5).onSuccess { recentCommits = it }
+            GitHubApiService.getRecentCommits(5, allowed = githubAllowed).onSuccess { recentCommits = it }
         }
         isLoadingData = false
     }

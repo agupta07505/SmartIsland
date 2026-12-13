@@ -51,6 +51,8 @@ import com.agupta07505.smartisland.model.WeatherSnapshot
 import com.agupta07505.smartisland.model.cameraBandFor
 import com.agupta07505.smartisland.util.AnimationSpeed
 import com.agupta07505.smartisland.util.IdleWeather
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
 import com.agupta07505.smartisland.util.SystemAnimScale
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -87,7 +89,7 @@ internal fun WeatherTickLayer(
     val screenOn = rememberScreenInteractive()
     val country = remember { Locale.getDefault().country }
     val fahrenheit = IdleWidgets.useFahrenheit(settings.idleWidgetTempUnit, country)
-    val networkOk = settings.allowNetworkChecks
+    val networkOk = NetworkGate.isAllowed(settings, NetworkPurpose.WeatherForecast)
     val weatherPrefs = remember(
         settings.weatherLocationSource, settings.weatherManualCity, settings.weatherManualLat,
             settings.weatherManualLon,
@@ -119,7 +121,7 @@ internal fun WeatherTickLayer(
             // Manual refresh (0) never fetches here once there is a reading
             val due = if (weatherPrefs.refreshMs > 0L) weatherPrefs.refreshMs + WEATHER_GRACE_MS else 0L
             if (networkOk && WeatherRefresh.shouldFetch(due, latest != null, age, missingData = false)) {
-                IdleWeather.fetch(context, weatherPrefs)?.let { latest = it }
+                IdleWeather.fetch(context, weatherPrefs, allowed = networkOk)?.let { latest = it }
             }
             if (latest != null) snapshot = latest
             delay(WEATHER_POLL_MS)

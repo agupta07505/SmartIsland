@@ -1,0 +1,19 @@
+# Allowed outbound hosts referenced in app/src/main/java
+# Keep strictly synchronized with PRIVACY.md and NetworkGate.kt.
+
+# Active HTTP/HTTPS API endpoints gated by NetworkGate
+api.github.com
+api.open-meteo.com
+geocoding-api.open-meteo.com
+air-quality-api.open-meteo.com
+lrclib.net
+ipwho.is
+ipapi.co
+
+# Browser ACTION_VIEW Intent / documentation URLs / input placeholders
+github.com
+telegram.me
+linkedin.com
+instagram.com
+www.google.com
+example.com

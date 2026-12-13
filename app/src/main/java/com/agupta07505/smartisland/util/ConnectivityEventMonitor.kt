@@ -34,8 +34,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
 class ConnectivityEventMonitor(
     private val context: Context,
@@ -314,14 +312,17 @@ class ConnectivityEventMonitor(
     private fun showVpn(network: Network) {
         vpnJob?.cancel()
         vpnJob = scope.launch {
+            val lookupAllowed = NetworkGate.isAllowed(settingsProvider(), NetworkPurpose.VpnLocation)
             postVpn(FallbackTitles.VPN,
-                if (settingsProvider().allowNetworkChecks) "Finding location…" else "Secure connection active")
-            if (settingsProvider().allowNetworkChecks) {
+                if (lookupAllowed) "Finding location…" else "Secure connection active")
+            if (lookupAllowed) {
                 // tunnel isn't usable right away, so retry a few times
                 var location: String? = null
                 for (attempt in 1..LOOKUP_ATTEMPTS) {
                     delay(if (attempt == 1) 1500L else 2000L)
-                    location = lookupVpnLocation(network)
+                    val stillAllowed = NetworkGate.isAllowed(settingsProvider(), NetworkPurpose.VpnLocation)
+                    if (!stillAllowed) break
+                    location = lookupVpnLocation(network, stillAllowed)
                     if (location != null) break
                 }
                 if (location == null) {
@@ -353,12 +354,13 @@ class ConnectivityEventMonitor(
         )
     }
 
-    private suspend fun lookupVpnLocation(network: Network): String? = withContext(Dispatchers.IO) {
-        LOOKUP_URLS.firstNotNullOfOrNull { url -> fetchLocation(network, url) }
+    private suspend fun lookupVpnLocation(network: Network, allowed: Boolean): String? = withContext(Dispatchers.IO) {
+        if (!allowed) return@withContext null
+        LOOKUP_URLS.firstNotNullOfOrNull { url -> fetchLocation(network, url, allowed) }
     }
 
-    private fun fetchLocation(network: Network, address: String): String? = quietly {
-        val conn = (network.openConnection(URL(address)) as HttpURLConnection).apply {
+    private fun fetchLocation(network: Network, address: String, allowed: Boolean): String? = quietly {
+        val conn = (NetworkGate.openConnection(address, NetworkPurpose.VpnLocation, allowed, network) ?: return@quietly null).apply {
             connectTimeout = 4000
             readTimeout = 4000
             requestMethod = "GET"

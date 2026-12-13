@@ -112,6 +112,13 @@ data class SmartIslandSettings(
     val enableNotificationBackdrop: Boolean = true,
     val deviceType: String = "AUTO",
     val allowNetworkChecks: Boolean = true,
+    val networkGithubEnabled: Boolean = true,
+    val networkWeatherEnabled: Boolean = true,
+    /** Online LRCLIB synced-lyrics lookup is opt-in: sends track metadata to lrclib.net. */
+    val networkLyricsEnabled: Boolean = false,
+    /** Online VPN exit-node lookup is opt-in: contacts ipwho.is / ipapi.co over the VPN tunnel. */
+    val networkVpnLocationEnabled: Boolean = false,
+    val networkConsentPromptShown: Boolean = false,
     val detectTransfersBySpeed: Boolean = true,
     val enableNotificationHistory: Boolean = false,
     val notificationHistoryRetentionHours: Int = 72,

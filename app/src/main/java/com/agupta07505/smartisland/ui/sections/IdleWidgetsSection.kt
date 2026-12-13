@@ -66,6 +66,8 @@ import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.glass.LocalLiquidGlass
 import com.agupta07505.smartisland.ui.search.searchAnchor
 import com.agupta07505.smartisland.util.IdleWeather
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -194,8 +196,9 @@ fun IdleWidgetsSection(
                             )
                         }
                     }
+                    val weatherNetAllowed = NetworkGate.isAllowed(settings, NetworkPurpose.WeatherForecast)
                     when {
-                        !settings.allowNetworkChecks ->
+                        !weatherNetAllowed ->
                             NoteText(stringResource(R.string.idle_widgets_weather_needs_network))
                         settings.weatherLocationSource == WeatherConfig.SOURCE_MANUAL ->
                             NoteText(stringResource(R.string.idle_widgets_weather_manual_note))

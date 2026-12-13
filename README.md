@@ -135,15 +135,16 @@ Translations live in `app/src/main/res/values-<locale>/`. If you would like to h
 
 ## Privacy & permissions
 
-Smart Island asks for what it needs to do its job and nothing more:
+Smart Island includes zero analytics, ads, or crash-reporting SDKs, and no notifications or local history ever leave your device:
 
-- **Overlay and notification access** to draw the island and read alerts, media and timers.
-- **Foreground service and battery optimisation** so Android keeps it alive.
-- **Usage access, Shizuku** (optional) for one-tap setup and the privacy indicator app inspector.
-- **Calendar, location and Bluetooth** only for the widgets that use them: next event, weather, and earbud battery.
-- **Internet** only for the update check you choose to run and the weather lookup. No notification content ever leaves the device.
+- **Accessibility Service (`SmartIslandOverlayService`)**: renders the overlay across apps/lock screen (`canRetrieveWindowContent` reads foreground app package/window context strictly on-device for exempt-app rules, fullscreen detection, and shade hiding; `canRequestFilterKeyEvents` powers optional back-press card collapse and opt-in hardware volume key panel replacement). Never reads passwords or logs input off-device.
+- **Overlay and notification access** to draw the island and read alerts, media, calls, and timers locally.
+- **Foreground service and battery optimisation** so Android keeps the island running reliably.
+- **Usage access, Do Not Disturb access & Shizuku** (optional) for accurate `NetworkStatsManager` daily data usage, silent ring-mode toggles, one-tap permission setup, and status-bar hiding.
+- **Calendar, location and Bluetooth** only for the widgets that use them: next event, local weather coordinates, and earbud battery.
+- **Internet (`INTERNET` permission)** is routed through a single on-device `NetworkGate` with separate per-feature toggles under **Notifications & Privacy**: GitHub updates (`api.github.com`), Weather/AQI/city search (`open-meteo.com`, `ipwho.is` auto-IP fallback), **opt-in** Online Song Lyrics (`lrclib.net`), and **opt-in** VPN Exit Location (`ipwho.is`, `ipapi.co`). Both opt-in lookups default **Off**. Weather custom API keys are isolated in a private preferences file excluded from Android Cloud Backup and Device Transfer.
 
-More in [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md). You can also check a build on [VirusTotal](https://www.virustotal.com/gui/file/c07da408e7fa3e3fdeb25ec6415af07f1d56eff099840221138e9364c6065102/details) or follow the public CI runs.
+Full details and the complete outbound host table live in [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md). You can also inspect public builds and CI runs in this repository.
 
 ---
 

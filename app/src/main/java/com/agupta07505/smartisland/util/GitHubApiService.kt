@@ -12,8 +12,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
 data class GitHubReleaseItem(
     val tagName: String,
@@ -59,10 +57,13 @@ object GitHubApiService {
     private const val READ_TIMEOUT_MS = 6000
     private const val USER_AGENT = "SmartIsland-App"
 
-    suspend fun getAllReleases(currentVersion: String = BuildConfig.VERSION_NAME): Result<List<GitHubReleaseItem>> =
+    suspend fun getAllReleases(
+        currentVersion: String = BuildConfig.VERSION_NAME,
+        allowed: Boolean = NetworkGate.isAllowed(NetworkPurpose.GitHubUpdates)
+    ): Result<List<GitHubReleaseItem>> =
             withContext(Dispatchers.IO) {
         runSuspendCatching {
-            val jsonStr = makeHttpGet("$BASE_URL/releases?per_page=50")
+            val jsonStr = makeHttpGet("$BASE_URL/releases?per_page=50", allowed)
             val array = JSONArray(jsonStr)
             val list = mutableListOf<GitHubReleaseItem>()
             for (i in 0 until array.length()) {
@@ -108,9 +109,11 @@ object GitHubApiService {
     }
 
     /** Sends no user data. */
-    suspend fun getContributors(): Result<List<GitHubContributor>> = withContext(Dispatchers.IO) {
+    suspend fun getContributors(
+        allowed: Boolean = NetworkGate.isAllowed(NetworkPurpose.GitHubUpdates)
+    ): Result<List<GitHubContributor>> = withContext(Dispatchers.IO) {
         runSuspendCatching {
-            val jsonStr = makeHttpGet("$BASE_URL/contributors?per_page=20")
+            val jsonStr = makeHttpGet("$BASE_URL/contributors?per_page=20", allowed)
             val array = JSONArray(jsonStr)
             val list = mutableListOf<GitHubContributor>()
             for (i in 0 until array.length()) {
@@ -128,9 +131,12 @@ object GitHubApiService {
         }
     }
 
-    suspend fun getRecentCommits(limit: Int = 5): Result<List<GitHubCommit>> = withContext(Dispatchers.IO) {
+    suspend fun getRecentCommits(
+        limit: Int = 5,
+        allowed: Boolean = NetworkGate.isAllowed(NetworkPurpose.GitHubUpdates)
+    ): Result<List<GitHubCommit>> = withContext(Dispatchers.IO) {
         runSuspendCatching {
-            val jsonStr = makeHttpGet("$BASE_URL/commits?per_page=$limit")
+            val jsonStr = makeHttpGet("$BASE_URL/commits?per_page=$limit", allowed)
             val array = JSONArray(jsonStr)
             val list = mutableListOf<GitHubCommit>()
             for (i in 0 until array.length()) {
@@ -158,9 +164,11 @@ object GitHubApiService {
         }
     }
 
-    suspend fun getRepoStats(): Result<GitHubRepoStats> = withContext(Dispatchers.IO) {
+    suspend fun getRepoStats(
+        allowed: Boolean = NetworkGate.isAllowed(NetworkPurpose.GitHubUpdates)
+    ): Result<GitHubRepoStats> = withContext(Dispatchers.IO) {
         runSuspendCatching {
-            val jsonStr = makeHttpGet(BASE_URL)
+            val jsonStr = makeHttpGet(BASE_URL, allowed)
             val json = JSONObject(jsonStr)
             val stars = json.optInt("stargazers_count", 0)
             val forks = json.optInt("forks_count", 0)
@@ -200,9 +208,9 @@ object GitHubApiService {
         return false
     }
 
-    private fun makeHttpGet(urlString: String): String {
-        val url = URL(urlString)
-        val connection = url.openConnection() as HttpURLConnection
+    private fun makeHttpGet(urlString: String, allowed: Boolean): String {
+        val connection = NetworkGate.openConnection(urlString, NetworkPurpose.GitHubUpdates, allowed)
+            ?: throw IllegalStateException("GitHub network access disabled")
         return try {
             connection.requestMethod = "GET"
             connection.connectTimeout = CONNECT_TIMEOUT_MS

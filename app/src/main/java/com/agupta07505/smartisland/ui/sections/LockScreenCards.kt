@@ -58,6 +58,8 @@ import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.glass.Switch
 import com.agupta07505.smartisland.ui.search.searchAnchor
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -148,6 +150,10 @@ internal fun LockScreenCard(
             checked = settings.allowNetworkChecks,
             onCheckedChange = scope.saveToggle(repository::setAllowNetworkChecks)
         )
+
+        AnimatedVisibility(visible = settings.allowNetworkChecks) {
+            NetworkPurposeControls(settings = settings, repository = repository, scope = scope)
+        }
 
         SettingsDivider(0.2f)
 
@@ -343,7 +349,7 @@ internal fun DisplayRulesCard(
             checked = settings.showMusicLyrics,
             onCheckedChange = scope.saveToggle(repository::setShowMusicLyrics)
         )
-        if (settings.showMusicLyrics && !settings.allowNetworkChecks) {
+        if (settings.showMusicLyrics && !NetworkGate.isAllowed(settings, NetworkPurpose.MusicLyrics)) {
             SettingsDescription(stringResource(R.string.toggle_music_lyrics_needs_network))
         }
 
@@ -511,5 +517,95 @@ private fun LockScreenEventList(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NetworkPurposeControls(
+    settings: SmartIslandSettings,
+    repository: SmartIslandSettingsRepository,
+    scope: CoroutineScope
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            NetworkPurposeRow(
+                searchKey = "np.network_github",
+                title = stringResource(R.string.toggle_network_github_title),
+                subtitle = stringResource(R.string.toggle_network_github_desc),
+                checked = settings.networkGithubEnabled,
+                onCheckedChange = scope.saveToggle(repository::setNetworkGithubEnabled)
+            )
+            SettingsDivider(0.15f)
+            NetworkPurposeRow(
+                searchKey = "np.network_weather",
+                title = stringResource(R.string.toggle_network_weather_title),
+                subtitle = stringResource(R.string.toggle_network_weather_desc),
+                checked = settings.networkWeatherEnabled,
+                onCheckedChange = scope.saveToggle(repository::setNetworkWeatherEnabled)
+            )
+            SettingsDivider(0.15f)
+            NetworkPurposeRow(
+                searchKey = "np.network_lyrics",
+                title = stringResource(R.string.toggle_network_lyrics_title),
+                subtitle = stringResource(R.string.toggle_network_lyrics_desc),
+                checked = settings.networkLyricsEnabled,
+                onCheckedChange = scope.saveToggle(repository::setNetworkLyricsEnabled)
+            )
+            SettingsDivider(0.15f)
+            NetworkPurposeRow(
+                searchKey = "np.network_vpn_location",
+                title = stringResource(R.string.toggle_network_vpn_location_title),
+                subtitle = stringResource(R.string.toggle_network_vpn_location_desc),
+                checked = settings.networkVpnLocationEnabled,
+                onCheckedChange = scope.saveToggle(repository::setNetworkVpnLocationEnabled)
+            )
+        }
+    }
+}
+
+@Composable
+private fun NetworkPurposeRow(
+    searchKey: String,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .searchAnchor(searchKey),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
     }
 }

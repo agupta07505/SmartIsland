@@ -315,6 +315,11 @@ private fun SmartIslandSettings.readAppBehaviour(prefs: Preferences): SmartIslan
         torchStrobeAcknowledged = prefs[SettingsKeys.TorchStrobeAcknowledged] ?: defaults.torchStrobeAcknowledged,
         deviceType = prefs[SettingsKeys.DeviceType] ?: defaults.deviceType,
         allowNetworkChecks = prefs[SettingsKeys.AllowNetworkChecks] ?: defaults.allowNetworkChecks,
+        networkGithubEnabled = prefs[SettingsKeys.NetworkGithubEnabled] ?: defaults.networkGithubEnabled,
+        networkWeatherEnabled = prefs[SettingsKeys.NetworkWeatherEnabled] ?: defaults.networkWeatherEnabled,
+        networkLyricsEnabled = prefs[SettingsKeys.NetworkLyricsEnabled] ?: defaults.networkLyricsEnabled,
+        networkVpnLocationEnabled = prefs[SettingsKeys.NetworkVpnLocationEnabled] ?: defaults.networkVpnLocationEnabled,
+        networkConsentPromptShown = prefs[SettingsKeys.NetworkConsentPromptShown] ?: defaults.networkConsentPromptShown,
         detectTransfersBySpeed = prefs[SettingsKeys.DetectTransfersBySpeed] ?: defaults.detectTransfersBySpeed,
         enableNotificationHistory = prefs[SettingsKeys.EnableNotificationHistory] ?: defaults.enableNotificationHistory,
         notificationHistoryRetentionHours = prefs[SettingsKeys.NotificationHistoryRetentionHours]
@@ -603,6 +608,7 @@ private fun SmartIslandSettings.readWeather(prefs: Preferences): SmartIslandSett
         weatherCustomUrl = WeatherConfig.normalizeCustomUrl(
             prefs[SettingsKeys.WeatherCustomUrl] ?: defaults.weatherCustomUrl
         ),
+        // WeatherCustomKey lives in WeatherKeyStore (excluded from cloud backup); legacy DataStore key is migrated out.
         weatherCustomKey = WeatherConfig.normalizeKey(
             prefs[SettingsKeys.WeatherCustomKey] ?: defaults.weatherCustomKey
         ),

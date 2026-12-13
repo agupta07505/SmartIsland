@@ -61,6 +61,8 @@ import com.agupta07505.smartisland.model.WeatherRules
 import com.agupta07505.smartisland.model.WidgetIslandContent
 import com.agupta07505.smartisland.model.nextStepWithContent
 import com.agupta07505.smartisland.util.IdleWidgetData
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
 import com.agupta07505.smartisland.util.SystemAnimScale
 import com.agupta07505.smartisland.util.rememberIdleWidgetData
 import kotlinx.coroutines.delay
@@ -222,7 +224,8 @@ internal fun rememberIdleWidgetFrame(
     ) { settings.weatherPrefs() }
     // battery Saver also sends ticks back to a plain cross-fade, so it is followed whenever a widget is on the pill
     val saverOn by rememberBatterySaverOn(track = active)
-    val data = rememberIdleWidgetData(kinds, active || keepData, settings.allowNetworkChecks, weatherPrefs)
+    val weatherNetworkAllowed = NetworkGate.isAllowed(settings, NetworkPurpose.WeatherForecast)
+    val data = rememberIdleWidgetData(kinds, active || keepData, weatherNetworkAllowed, weatherPrefs)
     val visible = rememberVisibleWidgets(settings, kinds, data, active)
     val cycleMs = settings.idleWidgetCycleSeconds * 1000L
     // widget island's pause button holds the pill on its widget: no automatic switching (a swipe still steps it)

@@ -215,6 +215,11 @@ private fun SmartIslandSettings.writeAppBehaviour(prefs: MutablePreferences) {
     prefs[SettingsKeys.TorchStrobeAcknowledged] = torchStrobeAcknowledged
     prefs[SettingsKeys.DeviceType] = deviceType
     prefs[SettingsKeys.AllowNetworkChecks] = allowNetworkChecks
+    prefs[SettingsKeys.NetworkGithubEnabled] = networkGithubEnabled
+    prefs[SettingsKeys.NetworkWeatherEnabled] = networkWeatherEnabled
+    prefs[SettingsKeys.NetworkLyricsEnabled] = networkLyricsEnabled
+    prefs[SettingsKeys.NetworkVpnLocationEnabled] = networkVpnLocationEnabled
+    prefs[SettingsKeys.NetworkConsentPromptShown] = networkConsentPromptShown
     prefs[SettingsKeys.DetectTransfersBySpeed] = detectTransfersBySpeed
     prefs[SettingsKeys.EnableNotificationHistory] = enableNotificationHistory
     prefs[SettingsKeys.NotificationHistoryRetentionHours] = notificationHistoryRetentionHours
@@ -408,7 +413,8 @@ private fun SmartIslandSettings.writeWeather(prefs: MutablePreferences) {
     prefs[SettingsKeys.WeatherRefreshMinutes] = WeatherConfig.normalizeRefreshMinutes(weatherRefreshMinutes)
     prefs[SettingsKeys.WeatherProvider] = WeatherConfig.normalizeProvider(weatherProvider)
     prefs[SettingsKeys.WeatherCustomUrl] = WeatherConfig.normalizeCustomUrl(weatherCustomUrl)
-    // a restore does not carry the API key (backups never hold it)
+    // a restore does not carry the API key (backups never hold it), and runtime storage uses WeatherKeyStore
+    prefs.remove(SettingsKeys.WeatherCustomKey)
     prefs[SettingsKeys.WeatherPillMode] = WeatherPill.normalize(weatherPillMode)
     prefs[SettingsKeys.WeatherIslandReadouts] = WeatherReadouts.normalize(weatherIslandReadouts)
     prefs[SettingsKeys.WeatherIconAnimated] = weatherIconAnimated

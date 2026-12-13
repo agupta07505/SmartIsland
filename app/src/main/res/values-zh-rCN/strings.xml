@@ -199,7 +199,15 @@
     <string name="privacy_app_icon_only">仅显示应用图标（私密）</string>
     <string name="privacy_full_content">显示完整内容预览</string>
     <string name="toggle_network_access_title">网络访问与更新检查</string>
-    <string name="toggle_network_access_desc">允许应用检查 GitHub 上的更新。关闭 = 严格离线模式。</string>
+    <string name="toggle_network_access_desc">可选联网功能总开关（GitHub 更新、天气、歌词、VPN 位置）。关闭 = 纯离线模式。</string>
+    <string name="toggle_network_github_title">GitHub 更新与仓库信息</string>
+    <string name="toggle_network_github_desc">在“关于”和“更新”页面访问 api.github.com 以获取版本和贡献者信息。</string>
+    <string name="toggle_network_weather_title">天气预报与城市搜索</string>
+    <string name="toggle_network_weather_desc">访问 open-meteo.com（自动定位无权限时通过 ipwho.is）获取桌面天气。</string>
+    <string name="toggle_network_lyrics_title">在线歌词查询（需手动开启）</string>
+    <string name="toggle_network_lyrics_desc">展开音乐卡片时向 lrclib.net 发送曲名、歌手、专辑与时长。</string>
+    <string name="toggle_network_vpn_location_title">VPN 出口位置查询（需手动开启）</string>
+    <string name="toggle_network_vpn_location_desc">连接 VPN 时通过 VPN 隧道访问 ipwho.is（备用 ipapi.co）。</string>
     <string name="display_rules_title">交互规则</string>
     <string name="display_rules_desc">自定义自动展开、快捷动作按钮与镜像显示</string>
     <string name="toggle_auto_expand_title">新通知自动展开</string>
@@ -991,5 +999,13 @@
     <string name="status_bar_dynamic_desc">仅在 Smart Island 横向展开时隐藏图标。卡片在下方展开时，图标仍会显示。</string>
     <string name="status_bar_hide_desc">通过 Shizuku 隐藏选定的状态栏图标，为顶部的 Smart Island 留出空间。</string>
     <string name="toggle_music_lyrics_desc">在展开的音乐卡片中，于艺人名称下方显示歌词。</string>
-    <string name="toggle_music_lyrics_needs_network">开启上方的网络访问后，才能获取同步歌词。</string>
+    <string name="toggle_music_lyrics_needs_network">请先在上方开启网络访问与在线歌词查询以从 lrclib.net 获取同步歌词。</string>
+    <string name="event_note_vpn_network_checks">VPN：查询国家或城市需在“通知与隐私”的网络设置中开启 VPN 出口位置查询</string>
+    <string name="privacy_shield_icon_desc">隐私护盾</string>
+    <string name="privacy_shield_title">本地优先 · 零遥测</string>
+    <string name="privacy_shield_body">Smart Island 不包含任何统计分析或广告 SDK，绝不上传通知内容、API 密钥或通知历史。无障碍服务仅用于绘制灵动岛浮窗、识别窗口场景以及可选的音量键拦截。所有联网功能均受设置开关控制，仅限 GitHub 更新、天气以及您手动开启的在线歌词（lrclib.net）与 VPN 位置查询。</string>
+    <string name="network_consent_card_title">可选联网查询已默认关闭</string>
+    <string name="network_consent_card_body">在线同步歌词（lrclib.net）与 VPN 出口位置查询（ipwho.is / ipapi.co）默认关闭，需由您手动开启。通知与本地设置始终保留在本机。</string>
+    <string name="network_consent_keep_off">保持关闭</string>
+    <string name="network_consent_enable_optional">开启两项</string>
 </resources>

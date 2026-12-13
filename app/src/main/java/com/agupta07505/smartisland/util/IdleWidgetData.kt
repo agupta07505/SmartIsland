@@ -58,8 +58,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.Calendar
 import java.util.Locale
 
@@ -155,7 +153,7 @@ fun rememberIdleWidgetData(
         || IdleWidgetKind.Date in kinds || wantsAlarm)
     val wantsSpeed = active && IdleWidgetKind.NetSpeed in kinds
     val wantsWind = IdleWidgetKind.Wind in kinds
-    val wantsWeather = active && allowNetwork && (IdleWidgetKind.Weather in kinds || wantsWind)
+    val wantsWeather = active && (IdleWidgetKind.Weather in kinds || wantsWind)
     val wantsNotifications = active && IdleWidgetKind.Notifications in kinds
     val wantsMode = active && IdleWidgetKind.Modes in kinds
 
@@ -164,7 +162,7 @@ fun rememberIdleWidgetData(
     ClockBatteryAlarmEffect(context, data, wantsTime, wantsBattery, wantsAlarm)
     CalendarEffect(context, data, wantsCalendar = active && IdleWidgetKind.Date in kinds)
     NetSpeedEffect(context, data, wantsSpeed)
-    WeatherEffect(context, data, wantsWeather, wantsWind, weather)
+    WeatherEffect(context, data, wantsWeather, allowNetwork, wantsWind, weather)
     return data
 }
 
@@ -361,13 +359,14 @@ private fun WeatherEffect(
     context: Context,
     data: IdleWidgetData,
     wantsWeather: Boolean,
+    allowNetwork: Boolean,
     wantsWind: Boolean,
     weather: WeatherPrefs
 ) {
     val refreshNonce by IdleWeather.refreshNonce.collectAsState()
-    LaunchedEffect(wantsWeather, wantsWind, weather, refreshNonce) {
+    LaunchedEffect(wantsWeather, allowNetwork, wantsWind, weather, refreshNonce) {
         if (!wantsWeather) return@LaunchedEffect
-        keepWeatherFresh(context, data, wantsWind, weather)
+        keepWeatherFresh(context, data, allowNetwork, wantsWind, weather)
     }
 }
 
@@ -375,11 +374,13 @@ private fun WeatherEffect(
 private suspend fun keepWeatherFresh(
     context: Context,
     data: IdleWidgetData,
+    allowNetwork: Boolean,
     wantsWind: Boolean,
     weather: WeatherPrefs
 ) {
     // a reading fetched for another city or provider is not shown
     data.weather = IdleWeather.cachedFor(context, weather)
+    if (!allowNetwork) return
     while (true) {
         val latest = IdleWeather.cachedFor(context, weather)
         if (latest != null && latest.fetchedAtMs > (data.weather?.fetchedAtMs ?: 0L)) data.weather = latest
@@ -389,7 +390,7 @@ private suspend fun keepWeatherFresh(
         val missingData = (wantsWind && (shown?.windKmh ?: -1f) < 0f) ||
             (shown != null && WeatherDisplay.missingData(weather.pillMode, weather.effectiveReadouts(), shown))
         if (WeatherRefresh.shouldFetch(weather.refreshMs, shown != null, age, missingData)) {
-            val fresh = IdleWeather.fetch(context, weather)
+            val fresh = IdleWeather.fetch(context, weather, allowed = true)
             if (fresh != null) data.weather = fresh
         }
         val shownAge = System.currentTimeMillis() - (data.weather?.fetchedAtMs ?: 0L)
@@ -506,10 +507,15 @@ object IdleWeather {
     fun hasStoredPlace(context: Context): Boolean = storedGps(context, Long.MAX_VALUE) != null
             || storedIp(context, Long.MAX_VALUE) != null
 
-    suspend fun fetch(context: Context, prefs: WeatherPrefs = WeatherPrefs()): WeatherSnapshot? =
+    suspend fun fetch(
+        context: Context,
+        prefs: WeatherPrefs = WeatherPrefs(),
+        allowed: Boolean = NetworkGate.isAllowed(NetworkPurpose.WeatherForecast)
+    ): WeatherSnapshot? =
             withContext(Dispatchers.IO) {
+        if (!allowed) return@withContext null
         runSuspendCatching {
-            val place = resolvePlace(context, prefs)
+            val place = resolvePlace(context, prefs, allowed)
             if (place == null) {
                 AppLogRecorder.w(TAG, "No place for the weather (source ${prefs.source})")
                 return@runSuspendCatching null
@@ -519,14 +525,15 @@ object IdleWeather {
                 AppLogRecorder.w(TAG, "The custom weather provider has no valid https address")
                 return@runSuspendCatching null
             }
-            val json = httpGet(url) ?: return@runSuspendCatching null
+            val json = httpGet(url, allowed) ?: return@runSuspendCatching null
             val readouts = prefs.effectiveReadouts()
             var snapshot = WeatherParser.parseForecast(json, readouts, System.currentTimeMillis())
                 ?: return@runSuspendCatching null
             // Air quality is a second request to Open-Meteo's own service
             if (WeatherReadouts.AQI in readouts) {
                 val aqi = quietly {
-                    httpGet(WeatherConfig.airQualityUrl(place.first, place.second))?.let { WeatherParser.parseAqi(it) }
+                    httpGet(WeatherConfig.airQualityUrl(place.first, place.second), allowed)
+                        ?.let { WeatherParser.parseAqi(it) }
                 }
                 val extras = snapshot.extras
                 if (aqi != null && extras != null) snapshot = snapshot.copy(extras = extras.copy(aqi = aqi))
@@ -551,22 +558,26 @@ object IdleWeather {
     }
 
     /** City search for the manual source (Open-Meteo's geocoding service, no key). */
-    suspend fun searchCities(query: String): List<CityResult> = withContext(Dispatchers.IO) {
+    suspend fun searchCities(
+        query: String,
+        allowed: Boolean = NetworkGate.isAllowed(NetworkPurpose.WeatherForecast)
+    ): List<CityResult> = withContext(Dispatchers.IO) {
+        if (!allowed) return@withContext emptyList()
         val url = WeatherConfig.geocodingUrl(query, Locale.getDefault().language) ?: return@withContext emptyList()
-        runSuspendCatching { httpGet(url)?.let { WeatherConfig.parseCities(it) } ?: emptyList() }.getOrElse {
+        runSuspendCatching { httpGet(url, allowed)?.let { WeatherConfig.parseCities(it) } ?: emptyList() }.getOrElse {
             AppLogRecorder.w(TAG, "City search failed", it)
             emptyList()
         }
     }
 
-    private fun resolvePlace(context: Context, prefs: WeatherPrefs): Pair<Float, Float>? = when (prefs.source) {
+    private fun resolvePlace(context: Context, prefs: WeatherPrefs, allowed: Boolean): Pair<Float, Float>? = when (prefs.source) {
         WeatherConfig.SOURCE_MANUAL ->
             if (WeatherConfig.hasManualPlace(prefs)) prefs.manualLat to prefs.manualLon else null
         // No location reading and no internet place lookup
         WeatherConfig.SOURCE_LAST_KNOWN -> storedGps(context, Long.MAX_VALUE) ?: storedIp(context, Long.MAX_VALUE)
         else -> {
             captureLocation(context)
-            storedGps(context, GPS_MAX_AGE_MS) ?: ipPlace(context)
+            storedGps(context, GPS_MAX_AGE_MS) ?: ipPlace(context, allowed)
         }
     }
 
@@ -585,10 +596,10 @@ object IdleWeather {
         return p.getFloat("ip_lat", 0f) to p.getFloat("ip_lon", 0f)
     }
 
-    private fun ipPlace(context: Context): Pair<Float, Float>? {
+    private fun ipPlace(context: Context, allowed: Boolean): Pair<Float, Float>? {
         storedIp(context, IP_MAX_AGE_MS)?.let { return it }
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val body = httpGet("https://ipwho.is/") ?: return null
+        val body = httpGet("https://ipwho.is/", allowed) ?: return null
         val json = JSONObject(body)
         if (!json.optBoolean("success", true) || !json.has("latitude") || !json.has("longitude")) return null
         val lat = round1(json.optDouble("latitude"))
@@ -597,8 +608,8 @@ object IdleWeather {
         return lat to lon
     }
 
-    private fun httpGet(address: String): String? {
-        val conn = URL(address).openConnection() as HttpURLConnection
+    private fun httpGet(address: String, allowed: Boolean): String? {
+        val conn = NetworkGate.openConnection(address, NetworkPurpose.WeatherForecast, allowed) ?: return null
         conn.connectTimeout = 6000
         conn.readTimeout = 6000
         conn.requestMethod = "GET"

@@ -282,6 +282,22 @@ private fun SearchIndexBuilder.addNotificationRuleEntries() {
         listOf("internet", "online", "vpn location", "network checks", "release", "offline", "lyrics", "weather")
     )
     npToggle(
+        "network_github", R.string.toggle_network_github_title, R.string.toggle_network_github_desc,
+        listOf("github", "updates", "releases", "internet", "network")
+    )
+    npToggle(
+        "network_weather", R.string.toggle_network_weather_title, R.string.toggle_network_weather_desc,
+        listOf("weather", "open-meteo", "forecast", "aqi", "city search", "internet")
+    )
+    npToggle(
+        "network_lyrics", R.string.toggle_network_lyrics_title, R.string.toggle_network_lyrics_desc,
+        listOf("lyrics", "lrclib", "song", "metadata", "opt-in", "internet")
+    )
+    npToggle(
+        "network_vpn_location", R.string.toggle_network_vpn_location_title, R.string.toggle_network_vpn_location_desc,
+        listOf("vpn", "location", "ipwho", "ipapi", "city", "country", "opt-in", "internet")
+    )
+    npToggle(
         "transfer_speed", R.string.toggle_transfer_speed_title, R.string.toggle_transfer_speed_desc,
         listOf("download", "upload", "traffic", "estimate", "speed")
     )

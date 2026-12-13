@@ -10,6 +10,8 @@ package com.agupta07505.smartisland.ui.sections
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.location.LocationManager
@@ -423,7 +425,8 @@ private fun EventNotesList(
         val note = when {
             needsLocation -> stringResource(R.string.event_note_wifi_location_permission)
             needsLocationSwitch -> stringResource(R.string.event_note_wifi_location_services)
-            event == IslandEvent.VPN && !settings.allowNetworkChecks -> stringResource(R.string.event_note_vpn_network_checks)
+            event == IslandEvent.VPN && !NetworkGate.isAllowed(settings, NetworkPurpose.VpnLocation) ->
+                stringResource(R.string.event_note_vpn_network_checks)
             else -> null
         }
         if (note != null) {

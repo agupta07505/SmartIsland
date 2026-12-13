@@ -7,9 +7,10 @@
 -->
 <!--
   Android 12+ (API 31+). With no <include> element, everything is backed up or
-  transferred as before except the notification-history database, which stays on
-  this device for both cloud backup and device-to-device transfer. The journal,
-  WAL and SHM files are listed too because they can hold the same rows.
+  transferred as before except the notification-history database and the custom
+  weather API key preferences file, which stay on this device for both cloud
+  backup and device-to-device transfer. The journal, WAL and SHM files are
+  listed too because they can hold the same rows.
 -->
 <data-extraction-rules>
     <cloud-backup>
@@ -17,11 +18,13 @@
         <exclude domain="database" path="smart_island_notification_history.db-journal" />
         <exclude domain="database" path="smart_island_notification_history.db-wal" />
         <exclude domain="database" path="smart_island_notification_history.db-shm" />
+        <exclude domain="sharedpref" path="smart_island_weather_secret.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="database" path="smart_island_notification_history.db" />
         <exclude domain="database" path="smart_island_notification_history.db-journal" />
         <exclude domain="database" path="smart_island_notification_history.db-wal" />
         <exclude domain="database" path="smart_island_notification_history.db-shm" />
+        <exclude domain="sharedpref" path="smart_island_weather_secret.xml" />
     </device-transfer>
 </data-extraction-rules>

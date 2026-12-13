@@ -104,6 +104,8 @@ import com.agupta07505.smartisland.util.MediaOutput
 import com.agupta07505.smartisland.util.MediaOutputRules
 import com.agupta07505.smartisland.util.MediaOutputSwitcher
 import com.agupta07505.smartisland.util.MusicLyricsRepository
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
 import com.agupta07505.smartisland.util.runCatchingLogged
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -241,7 +243,7 @@ fun MusicExpanded(
     val syncedLyrics by rememberMusicLyrics(
         query = lyricsQuery,
         enabled = settings.showMusicLyrics,
-        networkAllowed = settings.allowNetworkChecks
+        networkAllowed = NetworkGate.isAllowed(settings, NetworkPurpose.MusicLyrics)
     )
 
     val notchFadeAlpha = LocalExpandedAlpha.current

@@ -60,6 +60,8 @@ import com.agupta07505.smartisland.ui.components.InfoDescriptionButton
 import com.agupta07505.smartisland.ui.components.MultiSelectChipGrid
 import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.util.IdleWeather
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -82,6 +84,7 @@ internal fun WeatherSettingsCard(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val prefs = settings.weatherPrefs()
+    val weatherNetAllowed = NetworkGate.isAllowed(settings, NetworkPurpose.WeatherForecast)
     var locationGranted by remember { mutableStateOf(IdleWeather.hasLocationPermission(context)) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         locationGranted = granted
@@ -95,7 +98,7 @@ internal fun WeatherSettingsCard(
                 text = stringResource(R.string.weather_cfg_title),
                 description = stringResource(R.string.weather_cfg_intro)
             )
-            if (!settings.allowNetworkChecks) Note(stringResource(R.string.idle_widgets_weather_needs_network))
+            if (!weatherNetAllowed) Note(stringResource(R.string.idle_widgets_weather_needs_network))
 
             Choices(
                 title = stringResource(R.string.weather_cfg_source_title),
@@ -113,7 +116,7 @@ internal fun WeatherSettingsCard(
                 onSelect = { scope.launch { repository.setWeatherLocationSource(it) } }
             )
             when (prefs.source) {
-                WeatherConfig.SOURCE_MANUAL -> ManualCity(prefs.manualCity, repository)
+                WeatherConfig.SOURCE_MANUAL -> ManualCity(prefs.manualCity, weatherNetAllowed, repository)
                 WeatherConfig.SOURCE_LAST_KNOWN -> {
                     if (!locationGranted) {
                         Note(stringResource(R.string.weather_cfg_last_needs_permission))
@@ -188,7 +191,7 @@ internal fun WeatherSettingsCard(
                 selected = prefs.refreshMinutes,
                 onSelect = { scope.launch { repository.setWeatherRefreshMinutes(it) } }
             )
-            RefreshNow(enabled = settings.allowNetworkChecks, prefs = prefs)
+            RefreshNow(enabled = weatherNetAllowed, prefs = prefs)
 
             Choices(
                 title = stringResource(R.string.weather_cfg_provider_title),
@@ -324,17 +327,17 @@ private fun PermissionButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun ManualCity(chosen: String, repository: SmartIslandSettingsRepository) {
+private fun ManualCity(chosen: String, networkAllowed: Boolean, repository: SmartIslandSettingsRepository) {
     val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<CityResult>>(emptyList()) }
     var state by remember { mutableStateOf(SearchState.Idle) }
 
     fun search() {
-        if (query.trim().length < WeatherConfig.MIN_SEARCH_LENGTH || state == SearchState.Searching) return
+        if (!networkAllowed || query.trim().length < WeatherConfig.MIN_SEARCH_LENGTH || state == SearchState.Searching) return
         state = SearchState.Searching
         scope.launch {
-            val found = IdleWeather.searchCities(query)
+            val found = IdleWeather.searchCities(query, allowed = networkAllowed)
             results = found
             state = if (found.isEmpty()) SearchState.NoResults else SearchState.Idle
         }
@@ -357,7 +360,7 @@ private fun ManualCity(chosen: String, repository: SmartIslandSettingsRepository
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { search() })
             )
-            Button(onClick = { search() }, enabled = query.trim().length >= WeatherConfig.MIN_SEARCH_LENGTH
+            Button(onClick = { search() }, enabled = networkAllowed && query.trim().length >= WeatherConfig.MIN_SEARCH_LENGTH
                 && state != SearchState.Searching) {
                 Text(stringResource(R.string.weather_cfg_city_search))
             }
@@ -402,7 +405,7 @@ private fun RefreshNow(enabled: Boolean, prefs: WeatherPrefs) {
             onClick = {
                 state = RefreshState.Working
                 scope.launch {
-                    val fresh = IdleWeather.fetch(context, prefs)
+                    val fresh = IdleWeather.fetch(context, prefs, allowed = enabled)
                     if (fresh != null) IdleWeather.notifyRefreshed()
                     state = if (fresh != null) RefreshState.Done else RefreshState.Failed
                 }

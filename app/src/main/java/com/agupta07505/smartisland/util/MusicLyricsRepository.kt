@@ -18,8 +18,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.coroutineContext
@@ -64,7 +62,7 @@ object MusicLyricsRepository {
         var resolved: List<LyricLine>? = null
         try {
             resolved = withContext(Dispatchers.IO) {
-                when (val outcome = fetchFromNetwork(query)) {
+                when (val outcome = fetchFromNetwork(query, networkAllowed)) {
                     is FetchOutcome.Synced -> {
                         synchronized(cacheLock) { cache.put(key, CacheEntry(outcome.lines)) }
                         outcome.lines
@@ -83,10 +81,10 @@ object MusicLyricsRepository {
         }
     }
 
-    private suspend fun fetchFromNetwork(query: TrackLyricsQuery): FetchOutcome {
+    private suspend fun fetchFromNetwork(query: TrackLyricsQuery, networkAllowed: Boolean): FetchOutcome {
         coroutineContext.ensureActive()
         val exactUrl = buildExactUrl(query)
-        val exact = httpGet(exactUrl)
+        val exact = httpGet(exactUrl, networkAllowed)
         if (exact is HttpResult.Success) {
             val obj = quietly { JSONObject(exact.body) }
             if (obj?.optBoolean("instrumental", false) == true) {
@@ -99,7 +97,7 @@ object MusicLyricsRepository {
 
         coroutineContext.ensureActive()
         val searchUrl = buildSearchUrl(query.cleanTitle, query.primaryArtist)
-        return when (val search = httpGet(searchUrl)) {
+        return when (val search = httpGet(searchUrl, networkAllowed)) {
             is HttpResult.Success -> {
                 val best = MusicLyricsMatcher.pickBestCandidate(search.body, query)
                 if (best != null) FetchOutcome.Synced(best) else FetchOutcome.DefinitiveMiss
@@ -130,9 +128,9 @@ object MusicLyricsRepository {
         data class Error(val transient: Boolean) : HttpResult
     }
 
-    private fun httpGet(address: String): HttpResult {
-        val conn = (URL(address).openConnection() as? HttpURLConnection)
-            ?: return HttpResult.Error(transient = true)
+    private fun httpGet(address: String, networkAllowed: Boolean): HttpResult {
+        val conn = NetworkGate.openConnection(address, NetworkPurpose.MusicLyrics, networkAllowed)
+            ?: return HttpResult.Error(transient = false)
         return try {
             conn.connectTimeout = TIMEOUT_MS
             conn.readTimeout = TIMEOUT_MS

@@ -7,12 +7,14 @@
 -->
 <!--
   Android 6 to 11 (API 23-30): auto backup. Everything is backed up as before
-  except the notification-history database, which stays on this device. The
-  journal, WAL and SHM files are listed too because they can hold the same rows.
+  except the notification-history database and the custom weather API key
+  preferences file, which stay on this device. The journal, WAL and SHM files
+  are listed too because they can hold the same rows.
 -->
 <full-backup-content>
     <exclude domain="database" path="smart_island_notification_history.db" />
     <exclude domain="database" path="smart_island_notification_history.db-journal" />
     <exclude domain="database" path="smart_island_notification_history.db-wal" />
     <exclude domain="database" path="smart_island_notification_history.db-shm" />
+    <exclude domain="sharedpref" path="smart_island_weather_secret.xml" />
 </full-backup-content>

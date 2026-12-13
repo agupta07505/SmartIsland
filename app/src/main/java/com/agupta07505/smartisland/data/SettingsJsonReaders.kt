@@ -254,6 +254,11 @@ internal fun SmartIslandSettings.readJsonAppBehaviour(r: BackupReader): SmartIsl
     copy(
         deviceType = obj.optString("deviceType", defaults.deviceType),
         allowNetworkChecks = obj.optBoolean("allowNetworkChecks", defaults.allowNetworkChecks),
+        networkGithubEnabled = obj.optBoolean("networkGithubEnabled", defaults.networkGithubEnabled),
+        networkWeatherEnabled = obj.optBoolean("networkWeatherEnabled", defaults.networkWeatherEnabled),
+        networkLyricsEnabled = obj.optBoolean("networkLyricsEnabled", defaults.networkLyricsEnabled),
+        networkVpnLocationEnabled = obj.optBoolean("networkVpnLocationEnabled", defaults.networkVpnLocationEnabled),
+        networkConsentPromptShown = obj.optBoolean("networkConsentPromptShown", defaults.networkConsentPromptShown),
         detectTransfersBySpeed = obj.optBoolean("detectTransfersBySpeed", defaults.detectTransfersBySpeed),
         enableNotificationHistory = obj.optBoolean("enableNotificationHistory", defaults.enableNotificationHistory),
         notificationHistoryRetentionHours = obj.optInt("notificationHistoryRetentionHours",

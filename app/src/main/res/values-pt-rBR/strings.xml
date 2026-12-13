@@ -199,7 +199,15 @@
     <string name="privacy_app_icon_only">Apenas Ícone de Aplicação (Privado)</string>
     <string name="privacy_full_content">Antevisão do Conteúdo Completo</string>
     <string name="toggle_network_access_title">Verificações de Acesso e Lançamento em Rede</string>
-    <string name="toggle_network_access_desc">Permite que o app verifique atualizações no GitHub. Desativado = offline estrito.</string>
+    <string name="toggle_network_access_desc">Chave geral para consultas opcionais na internet (GitHub, clima, letras, localização VPN). Desativado = offline.</string>
+    <string name="toggle_network_github_title">Atualizações e repositório do GitHub</string>
+    <string name="toggle_network_github_desc">Consulta api.github.com nas telas Sobre e Atualizações para versões e colaboradores.</string>
+    <string name="toggle_network_weather_title">Clima e busca de cidades</string>
+    <string name="toggle_network_weather_desc">Consulta open-meteo.com (e ipwho.is se a localização Automática estiver sem permissão).</string>
+    <string name="toggle_network_lyrics_title">Letras online (opcional)</string>
+    <string name="toggle_network_lyrics_desc">Envia título, artista, álbum e duração para lrclib.net ao expandir o cartão de música.</string>
+    <string name="toggle_network_vpn_location_title">Localização de saída VPN (opcional)</string>
+    <string name="toggle_network_vpn_location_desc">Consulta ipwho.is (alternativa ipapi.co) pelo túnel VPN quando a VPN conecta.</string>
     <string name="display_rules_title">Mostrar as Regras de &amp; Interação</string>
     <string name="display_rules_desc">Personalize expansão automática, botões de ação rápida e espelhamento de sombra</string>
     <string name="toggle_auto_expand_title">Expandir automaticamente a Nova Notificação</string>
@@ -991,5 +999,13 @@
     <string name="status_bar_dynamic_desc">Os ícones só ficam ocultos quando o Smart Island se alarga. Eles continuam visíveis quando os cartões abrem abaixo.</string>
     <string name="status_bar_hide_desc">Use o Shizuku para ocultar os ícones escolhidos da barra de status e liberar espaço para o Smart Island no topo.</string>
     <string name="toggle_music_lyrics_desc">Mostra a letra abaixo do artista no cartão de música expandido.</string>
-    <string name="toggle_music_lyrics_needs_network">Ative o acesso à rede acima para carregar letras sincronizadas.</string>
+    <string name="toggle_music_lyrics_needs_network">Ative o acesso à internet e Letras online acima para carregar letras do lrclib.net.</string>
+    <string name="event_note_vpn_network_checks">VPN: a consulta de país exige ativar Localização de saída VPN em Notificações e privacidade</string>
+    <string name="privacy_shield_icon_desc">Escudo de Privacidade</string>
+    <string name="privacy_shield_title">Local por padrão, zero telemetria</string>
+    <string name="privacy_shield_body">O Smart Island não contém SDKs de telemetria ou anúncios e nunca envia conteúdo de notificações, chaves de API ou histórico. A acessibilidade é usada apenas para desenhar a ilha, ler contexto da janela e atalhos opcionais das teclas de volume. Conexões opcionais seguem seus controles para GitHub, clima, letras opcionais (lrclib.net) e localização VPN opcional.</string>
+    <string name="network_consent_card_title">Consultas online agora são opcionais</string>
+    <string name="network_consent_card_body">Letras sincronizadas online (lrclib.net) e localização de saída VPN (ipwho.is / ipapi.co) ficam desativadas até você permitir. Suas notificações nunca saem do aparelho.</string>
+    <string name="network_consent_keep_off">Manter desativado</string>
+    <string name="network_consent_enable_optional">Ativar ambos</string>
 </resources>

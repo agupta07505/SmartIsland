@@ -206,7 +206,15 @@
     <string name="privacy_app_icon_only">App Icon Only (Private)</string>
     <string name="privacy_full_content">Full Content Preview</string>
     <string name="toggle_network_access_title">Allow Internet Access</string>
-    <string name="toggle_network_access_desc">Lets the app check for updates, song lyrics &amp; weather. Off = offline only.</string>
+    <string name="toggle_network_access_desc">Master switch for optional internet lookups (GitHub updates, weather, lyrics, VPN location). Off = offline only.</string>
+    <string name="toggle_network_github_title">GitHub Updates &amp; Repo Info</string>
+    <string name="toggle_network_github_desc">Contacts api.github.com on About &amp; Updates screens for release and contributor info.</string>
+    <string name="toggle_network_weather_title">Weather &amp; City Search</string>
+    <string name="toggle_network_weather_desc">Contacts open-meteo.com (and ipwho.is when Auto location has no permission) for idle weather.</string>
+    <string name="toggle_network_lyrics_title">Online Song Lyrics (Opt-in)</string>
+    <string name="toggle_network_lyrics_desc">Sends active track title, artist, album &amp; duration to lrclib.net when music card expands.</string>
+    <string name="toggle_network_vpn_location_title">VPN Exit Location (Opt-in)</string>
+    <string name="toggle_network_vpn_location_desc">Contacts ipwho.is (fallback ipapi.co) over your VPN tunnel when VPN connects.</string>
     <string name="display_rules_title">Display &amp; Interaction Rules</string>
     <string name="display_rules_desc">Auto-expand, quick actions and shade mirroring</string>
     <string name="toggle_auto_expand_title">Auto-Expand on New Notification</string>
@@ -1026,7 +1034,7 @@
     <string name="color_studio_other_events">Other events</string>
     <string name="event_note_wifi_location_permission">Wi-Fi: allow location permission to display the network name</string>
     <string name="event_note_wifi_location_services">Wi-Fi: turn on Location Services to display the network name</string>
-    <string name="event_note_vpn_network_checks">VPN: country lookup requires Internet Access in Notifications &amp; Privacy</string>
+    <string name="event_note_vpn_network_checks">VPN: country lookup requires enabling VPN Exit Location under Internet Access in Notifications &amp; Privacy</string>
     <string name="event_action_grant">Grant</string>
     <string name="event_action_turn_on">Turn on</string>
 
@@ -1135,7 +1143,7 @@
     <!-- Synced song lyrics -->
     <string name="toggle_music_lyrics_title">Synced Song Lyrics</string>
     <string name="toggle_music_lyrics_desc">Show lyrics below the artist in the expanded music card.</string>
-    <string name="toggle_music_lyrics_needs_network">Turn on Internet Access above to load synced lyrics.</string>
+    <string name="toggle_music_lyrics_needs_network">Turn on Internet Access &amp; Online Song Lyrics above to fetch synced lyrics from lrclib.net.</string>
 
     <!-- Dynamic status bar hiding (Beta) -->
     <string name="status_bar_dynamic_title">Dynamic icon hiding</string>
@@ -1155,4 +1163,13 @@
     <string name="status_bar_restore_title">Restore system defaults</string>
     <string name="status_bar_restore_progress">Restoring…</string>
     <string name="status_bar_restore_desc">Restore the status bar to its default state. This clears the hide settings and system icon choices changed by Smart Island.</string>
+
+    <!-- Honest privacy & consent disclosures -->
+    <string name="privacy_shield_icon_desc">Privacy Shield</string>
+    <string name="privacy_shield_title">Local-First, Zero Analytics</string>
+    <string name="privacy_shield_body">Smart Island includes zero telemetry or ad SDKs and never uploads notification content, API keys, or notification history. Accessibility access is used only to draw the overlay, inspect window context, and handle optional volume-key rules. Outbound network checks are strictly controlled in Settings for GitHub updates, Weather, opt-in Lyrics (lrclib.net), and opt-in VPN exit location.</string>
+    <string name="network_consent_card_title">Optional Internet Lookups Are Opt-In</string>
+    <string name="network_consent_card_body">Online synced lyrics (sends track title, artist, album, duration to lrclib.net) and VPN location lookups (contacts ipwho.is / ipapi.co) now stay off until you opt in. Notifications and local settings never leave your device.</string>
+    <string name="network_consent_keep_off">Keep Off</string>
+    <string name="network_consent_enable_optional">Enable Both</string>
 </resources>

@@ -199,7 +199,15 @@
     <string name="privacy_app_icon_only">アプリアイコンのみ(プライベート)</string>
     <string name="privacy_full_content">フルコンテンツプレビュー</string>
     <string name="toggle_network_access_title">ネットワークアクセスとリリースチェック</string>
-    <string name="toggle_network_access_desc">アプリがGitHubで更新を確認できるようにします。オフ = 完全オフライン。</string>
+    <string name="toggle_network_access_desc">GitHub更新・天気・歌詞・VPN位置情報などのオンライン機能のマスタースイッチ。オフ = 完全オフライン。</string>
+    <string name="toggle_network_github_title">GitHubの更新とリポジトリ情報</string>
+    <string name="toggle_network_github_desc">アプリ情報とアップデート画面で api.github.com にアクセスし、更新や貢献者を取得します。</string>
+    <string name="toggle_network_weather_title">天気予報と都市検索</string>
+    <string name="toggle_network_weather_desc">待機天気用に open-meteo.com（自動位置の権限がない場合は ipwho.is）へアクセスします。</string>
+    <string name="toggle_network_lyrics_title">オンライン歌詞検索（オプトイン）</string>
+    <string name="toggle_network_lyrics_desc">音楽カード展開時に曲名・アーティスト・アルバム・再生時間を lrclib.net に送信します。</string>
+    <string name="toggle_network_vpn_location_title">VPN接続先の国/都市（オプトイン）</string>
+    <string name="toggle_network_vpn_location_desc">VPN接続時にVPN経由で ipwho.is（予備 ipapi.co）へアクセスします。</string>
     <string name="display_rules_title">ディスプレイ&amp;インタラクションルール</string>
     <string name="display_rules_desc">自動拡張、クイックアクションボタン、シェードミラーリングをカスタマイズ</string>
     <string name="toggle_auto_expand_title">新規通知の自動展開</string>
@@ -991,5 +999,13 @@
     <string name="status_bar_dynamic_desc">Smart Island が横に広がっている間だけ、ステータスバーのアイコンを隠します。下にカードを開いたときは、アイコンを表示します。</string>
     <string name="status_bar_hide_desc">Shizuku を使って選択したステータスバーアイコンを隠し、画面上部の Smart Island に場所を空けます。</string>
     <string name="toggle_music_lyrics_desc">展開した音楽カードで、アーティスト名の下に歌詞を表示します。</string>
-    <string name="toggle_music_lyrics_needs_network">同期した歌詞を取得するには、上のネットワークアクセスをオンにしてください。</string>
+    <string name="toggle_music_lyrics_needs_network">lrclib.net から歌詞を取得するには、上のインターネットアクセスとオンライン歌詞検索をオンにしてください。</string>
+    <string name="event_note_vpn_network_checks">VPN: 国の確認には「通知とプライバシー」で「VPN接続先の国/都市」を有効にする必要があります</string>
+    <string name="privacy_shield_icon_desc">プライバシーシールド</string>
+    <string name="privacy_shield_title">ローカル優先・トラッキングなし</string>
+    <string name="privacy_shield_body">Smart Island には広告や解析SDKが含まれず、通知内容・APIキー・通知履歴を送信することはありません。ユーザー補助サービスはオーバーレイ表示、画面状況の確認、任意の音量キー操作のみに使用します。通信はGitHub更新、天気、任意設定の歌詞(lrclib.net)、VPN位置情報のみに限定されます。</string>
+    <string name="network_consent_card_title">オンライン検索はオプトインになりました</string>
+    <string name="network_consent_card_body">オンライン歌詞検索（lrclib.net）とVPN接続先確認（ipwho.is / ipapi.co）は既定でオフです。通知や設定は端末外に送信されません。</string>
+    <string name="network_consent_keep_off">オフのままにする</string>
+    <string name="network_consent_enable_optional">両方有効にする</string>
 </resources>

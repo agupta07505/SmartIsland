@@ -77,6 +77,8 @@ import com.agupta07505.smartisland.ui.components.ClickableRowItem
 import com.agupta07505.smartisland.ui.glass.Card
 import com.agupta07505.smartisland.util.GitHubApiService
 import com.agupta07505.smartisland.util.GitHubRepoStats
+import com.agupta07505.smartisland.util.NetworkGate
+import com.agupta07505.smartisland.util.NetworkPurpose
 import com.agupta07505.smartisland.util.runCatchingLogged
 
 private const val TAG = "AboutSection"
@@ -102,9 +104,10 @@ fun AboutSection(
     val currentVersion = remember(context) { getAppVersion(context) }
     var repoStats by remember { mutableStateOf<GitHubRepoStats?>(null) }
 
-    LaunchedEffect(settings.allowNetworkChecks) {
-        if (!settings.allowNetworkChecks) return@LaunchedEffect
-        GitHubApiService.getRepoStats().onSuccess { repoStats = it }
+    val githubAllowed = NetworkGate.isAllowed(settings, NetworkPurpose.GitHubUpdates)
+    LaunchedEffect(githubAllowed) {
+        if (!githubAllowed) return@LaunchedEffect
+        GitHubApiService.getRepoStats(allowed = githubAllowed).onSuccess { repoStats = it }
     }
 
     Column(
@@ -194,20 +197,20 @@ private fun PrivacyShieldCard() {
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Security,
-                    contentDescription = "Privacy Shield",
+                    contentDescription = stringResource(R.string.privacy_shield_icon_desc),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp)
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "100% On-Device & Zero Telemetry",
+                    text = stringResource(R.string.privacy_shield_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Smart Island does not collect, store, or transmit any user data, identifiers, or notification details. All operations and settings remain strictly on your device. Network queries are unauthenticated, read-only requests for GitHub repository updates.",
+                    text = stringResource(R.string.privacy_shield_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
