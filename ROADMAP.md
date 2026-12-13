@@ -1,6 +1,6 @@
 # Smart Island Product Roadmap
 
-Last updated: October 18, 2026
+Last updated: December 13, 2026
 
 ## Product direction
 
@@ -14,15 +14,18 @@ The roadmap follows three core principles:
 
 ---
 
-## Current baseline (v7.5.0)
+## Current baseline (v8.0.0 — "Proof")
 
 Smart Island currently provides:
 
 - A Compose-based floating overlay on Android 8+ (API 26 through API 36)
-- **Idle Widgets**: Cutout rotates through Live Clock, Date, Weather, Wind, Battery, Next Alarm, Net Speed, unread Notifications and Do Not Disturb / Modes widgets, with an hourly tick, Day Moments glyphs, smooth or LED tick styles, work / night / charging schedules, drag-to-reorder and pin-first
-- **Weather, Net Speed & Calendar Widgets**: Auto, manual or last-known location, Open-Meteo or a custom provider, rain, humidity, UV, sun, air quality and hourly rows; net speed with threshold, Wi-Fi or mobile filter and a daily usage counter; next calendar event on the date widget
+- **Privacy & Network Gate**: Centralized `NetworkGate` with separate user controls for GitHub update checks, Open-Meteo weather/city lookups, opt-in LRCLIB lyrics, and opt-in VPN exit-location lookups; custom weather API keys isolated in Android backup-excluded storage (`WeatherKeyStore`)
+- **Volume Progress & Ringer Mode Controls**: Circular volume progress ring, separate circular Ringer-Mode toggle (**Ring**, **Vibrate**, **Silent** with Do Not Disturb access prompt), interactive volume slider/mute card, and opt-in **Replace System Volume Panel** hardware key interception
+- **Idle Widgets & Service-Owned Data Counter**: Cutout rotates through Live Clock, Date, Weather, Wind, Battery, Next Alarm, Net Speed, unread Notifications and Do Not Disturb / Modes widgets; daily Wi-Fi/Mobile accounting runs in `DataUsageTracker` (exact via `NetworkStatsManager` with Usage Access, or reboot-aware approximate `TrafficStats` delta accounting otherwise)
+- **Per-App Rules & Micro-Sound Packs**: Granular per-app minimum notification importance, Smart Island haptic muting (distinct from app vibration), clamped custom expanded card height (`95–272 dp`), plus opt-in CC0 micro-sound packs (`Soft`, `Glass`, `Click`) silenced in Vibrate/Silent/DND
+- **Typed Shizuku UserService**: Privileged automation, permissions setup, diagnostics, and status-bar controls communicate over an allowlist-validated AIDL `UserService` (`ISmartIslandPrivilegedService`) with zero shell-reflection `newProcess` calls
 - **Face Unlock Animation**: Face scan and fingerprint animations over the cutout for face unlocks, finger unlocks and app lock prompts
-- **Per-Event Switches & Lock Screen Presets**: 32 events, each with its own on/off, auto-expand and hide-on-lock-screen switch, plus Show all, Messages only, Calls only and Off presets
+- **Per-Event Switches & Lock Screen Presets**: 41 events, each with its own on/off, auto-expand and hide-on-lock-screen switch, plus Show all, Messages only, Calls only and Off presets
 - **Quick-Launch Window & Utilities**: Apps, Recents and a 2x4 Utilities grid with resizable app widgets, a pinned apps picker, and floating windows through Android freeform or LMO Freeform
 - **Landscape Overhaul**: Independent portrait and landscape profiles, Landscape Lab, rotation veil and a split island with a beside picker
 - **Richer Notification Cards**: Reply drafts that survive interruptions, same-app sibling picker, expandable text, picture reader and selector, and silent notifications skipped when cycling
@@ -49,7 +52,7 @@ Smart Island currently provides:
 - **Landscape Mode Visibility Control**: Opt-in toggle to keep island active and repositioned in landscape orientation
 - **Island Background Opacity & Transparency Controls**: Continuous opacity adjustment (20% to 100%) with 4 quick presets (Solid, Dark, Glass, Clear)
 - **High-Performance Virtualized Notification History**: Ultra-fast `LazyColumn` log with `AppIconMemoryCache`, search bar, date grouping, and **Delete by App** bulk management
-- **14 Dynamic Island Modes**:
+- **16 Active Dynamic Island Modes** (`Notification`, `Timer`, `Stopwatch`, `IncomingCall`, `CallEnded`, `Music`, `Battery`, `LiveActivity`, `Navigation`, `DownloadUpload`, `Hotspot`, `Bluetooth`, `Flashlight`, `ScreenRecording`, `AudioRecording`, `Volume`):
   - `Notification` (with full-color app launcher icons, LRU caching, and **Inline Reply**)
   - `Timer` (live countdown, circular/linear progress bar, and pause/resume/stop controls)
   - `Stopwatch` (live millisecond ticker, lap counter, lap history list, and reset controls)
@@ -84,10 +87,23 @@ Smart Island currently provides:
 | **v6.0.0** | Aug 2026 | Ultra-Fluid Spring Physics, Tap-to-Open & Auto-Hide | Synchronized 520f spring physics, tap-to-open apps, inactivity auto-hide timer, landscape mode visibility, and flicker elimination *(Released)* |
 | **v7.0.0** | Sep 2026 | In-Pill Gestures, App Updates Hub, Selective Alerts & Design System | In-Pill gestures & media skip, App Updates & Downloads Hub (15,648+ downloads), selective app alerts modal, unified #D84315 theme, companion placement, iPhone notch mode, developer diagnostics, backup & restore, 13 new screenshots *(Released)* |
 | **v7.5.0** | Oct 2026 | Idle Widgets, Face Unlock, Quick Launch & Landscape | Idle widget rotation with weather, net speed and calendar, face unlock animation, per-event switches, quick-launch utilities, landscape overhaul, Material You and liquid glass theming *(Released)* |
-| **v8.0** | Q4 2026 | Custom Sounds & Per-App Rules | Customizable micro-sound packs for island animations and granular per-app rules for importance, vibration and card height |
-| **v8.1** | Q2 2027 | System Profiles, Floating Window Polish & Ecosystem | Contextual environment profiles (Gaming, Work, Theater, Sleep), advanced Shizuku automation, freeform docking presets, plugin extension architecture and local cross-device status sharing (Bluetooth LE / LAN) with zero cloud dependencies |
+| **v7.9.0** | Dec 2026 | Live Card, Localization & Diagnostics Polish | 5-language parity (`en`, `es`, `ja`, `pt-rBR`, `zh-rCN`), search/preset polish, stale-card sweep, offline Robolectric suite, baseline profile *(Released)* |
+| **v8.0.0 ("Proof")** | Dec 2026 | Privacy Gate, Volume Controls, Honest Data Counter, Per-App Rules, Sounds & Shizuku AIDL | `NetworkGate` & `WeatherKeyStore`, complete Volume Progress & Ringer circle + key replace, service-owned `DataUsageTracker`, per-app importance/haptics/height rules, CC0 sound packs, typed Shizuku `UserService` *(Ready for Release)* |
+| **v8.1** | Q2 2027 | System Profiles, Floating Window Polish & Ecosystem | Contextual environment profiles (Gaming, Work, Theater, Sleep), freeform docking presets, plugin extension architecture and local cross-device status sharing (Bluetooth LE / LAN) with zero cloud dependencies |
 
 *Dates are planning targets. A phase moves forward only after its release gates and automated CI suites are fully validated.*
+
+---
+
+### Released — v8.0.0 ("Proof"): Privacy Truth, Volume Controls, Data Counter, Per-App Rules, Sound Packs & Shizuku AIDL
+
+Prepared December 13, 2026 (`versionCode 11`).
+
+- **Privacy & Network Gate (`NetworkGate`, `WeatherKeyStore`)**: Central outbound gate with separate per-feature switches and one-time opt-in consent (`allowNetworkChecks` + feature gates), backup-excluded custom API key store, accurate Accessibility/`INTERNET` disclosures.
+- **Volume Progress & Ringer-Mode Circle**: Complete 5-locale UI, separate interactive Ringer-Mode circular badge + 3-chip selector, DND permission handling, and opt-in hardware Volume key panel replacement.
+- **Service-Owned Data Usage Tracker**: Exact daily totals via `NetworkStatsManager` when Usage Access is granted; reboot/reset/midnight/screen-off safe `TrafficStats` delta fallback labeled `~` when Usage Access is off.
+- **Per-App Rules & CC0 Sound Packs**: Minimum notification importance, island-only haptic mute, clamped custom expanded card height (`95–272 dp`), and optional CC0 `SoundPool` micro-sounds (off by default; silent in Vibrate, Silent, and DND modes).
+- **Typed Shizuku `UserService`**: Replaced reflective `Shizuku.newProcess` shell strings with allowlist-validated AIDL `ISmartIslandPrivilegedService`.
 
 ---
 
@@ -205,15 +221,6 @@ Released July 27, 2026.
 ---
 
 ## Future Roadmap Details
-
-### Phase 8.0 — Custom Sounds & Per-App Rules (Q4 2026)
-
-**Goal:** Add audio personality and finer per-app control on top of the idle widget and face unlock work.
-
-- **Custom Sound Packs**:
-  - Assign customizable micro-sound effects (subtle pop, bubble, mechanical click) to island expand and collapse animations.
-- **Per-App Rules**:
-  - Granular per-app rules for minimum notification importance, vibration suppression, and custom expanded card heights.
 
 ### Phase 8.1 — System Profiles, Floating Window Polish & Ecosystem (Q2 2027)
 

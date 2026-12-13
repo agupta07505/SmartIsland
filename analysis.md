@@ -1,6 +1,6 @@
 # Smart Island: Technical Analysis
 
-Reference for how the app is built, as of the dev branch (the 7.5.0 work). Source paths are relative to `app/src/main/java/com/agupta07505/smartisland/` unless stated.
+Reference for how the app is built, as of the **v8.0.0 ("Proof")** release preparation (`versionCode 11`, `dev` branch). Source paths are relative to `app/src/main/java/com/agupta07505/smartisland/` unless stated.
 
 ---
 
@@ -10,10 +10,10 @@ Smart Island is an Android app that draws a pill around the camera cutout and fi
 
 | | |
 | :--- | :--- |
-| **Code** | 326 Kotlin files, about 75k lines |
-| **Tests** | 172 JVM unit test files, 1 instrumented smoke test |
+| **Code** | 546 main Kotlin files (+ 1 AIDL interface), ~114k lines |
+| **Tests** | 117 JVM unit test files (2,505 `@Test` cases), 1 instrumented smoke test |
 | **Platform** | `minSdk 26`, `targetSdk` and `compileSdk 36`, Kotlin with JVM 17 |
-| **Localisation** | English, Chinese (`zh`, `zh-rCN`), Portuguese (`pt`, `pt-rBR`) |
+| **Localisation** | English, Spanish (`es`), Japanese (`ja`), Brazilian Portuguese (`pt-rBR`), Simplified Chinese (`zh-rCN`) |
 
 ---
 
@@ -103,7 +103,7 @@ Everything flows one way: sources write cards to the repository, the ViewModel c
 - **Touch pass-through:** a reflected insets listener limits touches to the pill when collapsed and to the full frame when expanded. Hidden API exemptions make this work across ROMs.
 - **Keyboard focus:** switches window flags while an inline reply is being typed, then restores pass-through.
 - **Accessibility windows:** tracks the notification shade, quick settings, lock screen and the foreground app, so the island hides, resizes or switches off for exempt apps.
-- **Owns these event sources:** system events, connectivity, wired devices, the network-speed fallback and the face unlock watcher.
+- **Owns these event sources:** system events, connectivity, wired devices, volume progress & ringer sync (`VolumeEventMonitor`), service-owned daily data usage tracking (`DataUsageTracker`), transfer speed monitor, and the face unlock watcher.
 - **Launches:** floating windows (Android freeform or LMO Freeform), the notification shade and the pinned apps and utilities.
 - **Recovery:** `SystemServiceRecovery` reconnects the listener and accessibility service after a force stop.
 
@@ -126,18 +126,20 @@ Everything flows one way: sources write cards to the repository, the ViewModel c
 | `VoipCallMonitor` (listener) | VoIP calls through the audio mode, with no extra permission |
 | `MediaSessionWatcher` (listener) | Playback snapshots for the music card |
 | `FaceUnlockWatcher`, `FaceUnlockCoordinator` | Face and fingerprint unlock phases |
-| `IdleWidgetData` (UI) | Live values for the idle widgets (weather, net speed, battery, alarm, calendar, DND) |
+| `IdleWidgetData` (UI) | Live throughput and UI projections for idle widgets (clock, battery, alarm, calendar, weather via `NetworkGate`, and daily totals read reactively from service-owned `DataUsageTracker`) |
+| `DataUsageTracker` (service) | Daily Wi-Fi/Mobile accounting (`NetworkStatsManager` with Usage Access; `TrafficStats` + `BOOT_COUNT` delta snapshots otherwise) |
+| `VolumeEventMonitor` (service) | Volume levels, circular progress, hardware key interception (`VolumeKeyRules`), and confirmed ringer-mode sync |
 | `TransferSpeedMonitor` | Network-speed fallback card for transfers without a notification |
 
 ---
 
 ## 6. State & Persistence
 
-- **Settings:** `SmartIslandSettings` (200+ fields) stored through `SmartIslandSettingsRepository` in DataStore, exposed as a `Flow`. `OrientationProfile` separates portrait and landscape values.
+- **Settings:** `SmartIslandSettings` (persisting **256 preference keys** in DataStore) stored through `SmartIslandSettingsRepository`, exposed as a `Flow`. `OrientationProfile` separates portrait and landscape values.
 - **Notifications:** `SmartIslandNotificationRepository` holds the live cards. It is injected through Hilt (`di/AppModule.kt`) and reached from services through an entry point (`di/SmartIslandRepositories.kt`).
 - **History:** `NotificationHistoryDbHelper` (SQLite, one table with time and package indexes) behind `NotificationHistoryRepository`.
-- **Other stores:** daily network usage (`NetUsageStore`) and custom fonts copied to `files/fonts`. Pinned apps and the utilities layout are saved inside the settings.
-- **Backup and restore:** JSON through the Storage Access Framework with bounds validation and a single atomic restore. Custom fonts and the weather API key are never included.
+- **Other stores:** daily network usage (`NetUsageStore`), isolated custom weather API secret (`WeatherKeyStore`, excluded from Android backup and device transfer), and custom fonts copied to `files/fonts`. Pinned apps and the utilities layout are saved inside the settings.
+- **Backup and restore:** JSON through the Storage Access Framework with bounds validation (`BACKUP_FORMAT_VERSION = 2`) and a single atomic restore. Custom fonts and the weather API key are never included.
 
 ---
 
@@ -174,7 +176,7 @@ One composable per mode: notification (inline reply, reader, picture selector), 
 
 ## 8. Pure Logic (`model/`)
 
-62 files hold rules with no Android types, which is why most of them have unit tests: idle widget order and schedules, hour tick and day moments, LED ticks, weather and net speed rules, lock screen presets, card priority and same-app grouping, pill presence and exit motion, split island motion, rotation veil, utility grid, launcher paging and swipe actions. Animation timings are kept in `util/IslandTimings` and `util/SwipeFeel`.
+104 files hold rules with no Android types, making them fast to cover with JVM unit tests: idle widget order and schedules, hour tick and day moments, LED ticks, weather and net speed rules, daily usage fallback math, volume key & ringer-mode state rules, lock screen presets, card priority and same-app grouping, pill presence and exit motion, split island motion, rotation veil, utility grid, launcher paging and swipe actions. Animation timings are kept in `util/IslandTimings` and `util/SwipeFeel`, and optional CC0 micro-sound packs are managed lazily by `util/IslandSoundEffects`.
 
 ---
 
@@ -182,14 +184,15 @@ One composable per mode: notification (inline reply, reader, picture selector), 
 
 - **`AppLogRecorder`:** in-memory ring buffer (3,000 entries) with a disk copy that survives the process being killed, crash recording and a main-thread watchdog. Exported as text through the Storage Access Framework.
 - **Diagnostics section:** records a missed call or notification, adds an environment snapshot (listener, overlay, battery, DND, audio mode), then exports the report.
-- **`ShizukuManager`:** detects Shizuku, Sui and forks, grants overlay, usage, battery and sensitive notification permissions, runs read-only shell commands, repairs the accessibility service and toggles the hotspot.
+- **`ShizukuManager` & `ShizukuUserService`:** detects Shizuku, Sui and forks and executes privileged operations through a typed, allowlist-validated AIDL interface (`ISmartIslandPrivilegedService`) hosted in Shizuku's `UserService` process (replacing reflective `newProcess` calls), with clean binder-death recovery.
+- **`NetworkGate`:** single egress chokepoint governing all outbound HTTP requests (`GitHubUpdates`, `WeatherForecast`, opt-in `MusicLyrics`, and opt-in `VpnLocation`).
 - **`OemDeviceRules` and `OemAutostartUtil`:** vendor-specific autostart and cutout rules for Xiaomi, Samsung, OnePlus, Oppo, Huawei, Vivo, Asus and Nubia.
 
 ---
 
 ## 10. Testing
 
-- `app/src/test`: 172 test files covering model rules, parsers, settings, repositories, layout and motion maths, gesture mapping and merge animation.
+- `app/src/test`: 117 test files (2,505 `@Test` methods) covering model rules, parsers, egress/privacy contracts, settings backup/compat, persisted preference keys, volume progress & key rules, data usage accounting, per-app rules & CC0 sound policy, typed Shizuku `UserService` states, repositories, layout and motion maths, gesture mapping and merge animation.
 - `app/src/androidTest`: `IslandOverlaySmokeTest`.
 - `baselineprofile`: `BaselineProfileGenerator`, run on a connected device because the overlay needs permissions a managed device cannot hold (`./gradlew :app:generateBaselineProfile`).
 

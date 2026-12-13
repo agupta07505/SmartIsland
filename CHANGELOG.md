@@ -4,9 +4,9 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
-## [8.0.0] - Unreleased ("Proof")
+## [8.0.0] - 2026-12-13 ("Proof")
 
-### Added & Fixed (In Progress)
+### Added & Fixed
 
 - **Network & Privacy Truthfulness (F1–F5)**:
   - Routed every outbound connection through `NetworkGate` with independent switches for GitHub updates, weather forecasts/city search, opt-in synced lyrics (`lrclib.net`), and opt-in VPN exit location (`ipwho.is` / `ipapi.co`).
@@ -16,6 +16,16 @@ The format is inspired by Keep a Changelog, and this project uses the GNU Genera
   - Completed Volume Progress across collapsed pill/pulse, detached companion circle, and expanded controls (`VolumeExpanded`) across all 5 supported languages (`en`, `es`, `ja`, `pt-rBR`, `zh-rCN`).
   - Added a visually separate interactive circular Ringer-Mode indicator (**Ring / Unmuted**, **Vibrate**, **Silent / Muted**) reflecting real `AudioManager.ringerMode` (distinct from media mute), with clear Do Not Disturb access prompts if Android blocks silent/ring-mute transitions.
   - Added opt-in **Replace System Volume Panel** (`default off`) with safe pass-through during calls/ringing, lock screen, screen off, camera apps, TalkBack, and excluded apps, and simplified redundant volume tracker branches.
+- **Service-Owned Daily Data Counter (F6)**:
+  - Moved daily Wi-Fi/Mobile accounting out of UI composables into service-owned `DataUsageTracker` inside `OverlayEventMonitors`.
+  - Queries system `NetworkStatsManager` (`querySummaryForDevice`) from local midnight when Usage Access is granted, and persists `TrafficStats` totals + `BOOT_COUNT` in `NetUsageStore` to track deltas across reboots, midnight rollovers, same-boot counter resets, screen-off periods, and card overlays, labeling fallback values subtly as approximate (`~`).
+- **Per-App Rules & Micro-Sound Packs (Roadmap v8.0)**:
+  - Added per-app rules for **Minimum Notification Importance** (enforced in `NotificationAdmission`), **Smart Island Haptic Suppression** (honestly labeled as stopping only Smart Island's own vibrations), and **Clamped Custom Expanded Card Height** (`95–272 dp`), all included in per-app reset and JSON backup/restore.
+  - Added optional **CC0 Micro-Sound Packs** (`Soft`, `Glass`, `Click`, default `Off`) for expand and collapse using lazy `SoundPool` audio, automatically silenced in Vibrate, Silent, and Do Not Disturb modes, and credited in `NOTICE.md`.
+- **Typed Shizuku UserService (F8)**:
+  - Removed hidden `Shizuku.newProcess` reflection and `sh -c` shell strings; replaced with typed AIDL `ISmartIslandPrivilegedService` and allowlist-validated `ShizukuUserService` with bounded retry/recovery when Shizuku is absent, denied, or dies mid-call.
+- **Release & Documentation Refresh (F9)**:
+  - Bumped release metadata to `versionCode = 11` / `versionName = "8.0.0"` and refreshed repository metrics and docs (`README.md`, `ROADMAP.md`, `5W2H.md`, `analysis.md`, `codebase_analysis_report.md`).
 
 ## [7.9.0] - 2026-12-11
 

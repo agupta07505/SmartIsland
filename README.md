@@ -71,7 +71,7 @@ Some details worth knowing:
 
 - The pill does a small **tick on the hour**, and sunrise, noon, sunset and midnight each get their own glyph.
 - **Weather** uses your location or a city you choose, Open-Meteo by default, or your own compatible service.
-- **Net speed** only shows when traffic is above a threshold you set, can be limited to Wi-Fi or mobile data, and keeps a **daily usage count**.
+- **Net speed** only shows when traffic is above a threshold you set, can be limited to Wi-Fi or mobile data, and tracks **daily Wi-Fi & mobile usage** in a background service monitor (system-exact via Android Usage Access, or labeled approximate `~` when falling back to `TrafficStats` deltas).
 - You can hide or show widgets during **work hours, at night or while charging**, drag them into your own order and **pin one to always come first**.
 - The tick can be smooth or drawn on a little **LED board** in red, amber, green or white.
 
@@ -81,7 +81,7 @@ When you unlock the phone, a **face scan animation** plays over the cutout, with
 
 ### Gestures
 
-The collapsed pill takes **swipes in all four directions**, so you can skip a track, cycle notifications or clear them without opening it. On an expanded card you can tap to open the app, swipe up to dismiss, **hold and swipe up to clear everything**, or swipe down for a **floating window** or the notification shade. Every direction can be remapped or turned off, and sensitivity and haptic strength are adjustable. There is a gesture guide with a small playground to try them.
+The collapsed pill takes **swipes in all four directions**, so you can skip a track, cycle notifications or clear them without opening it. On an expanded card you can tap to open the app, swipe up to dismiss, **hold and swipe up to clear everything**, or swipe down for a **floating window** or the notification shade. Every direction can be remapped or turned off, and sensitivity, haptic strength, and optional **CC0 expand/collapse micro-sound packs** (**Soft**, **Glass**, **Click**; off by default and silent in Vibrate, Silent, and Do Not Disturb modes) are adjustable. There is a gesture guide with a small playground to try them.
 
 ### Quick launch
 
@@ -101,7 +101,7 @@ The app is built with **Material 3**, so settings, switches and dialogs match th
 
 - **Cooldown** for apps that send bursts of alerts, and background sync pings are ignored.
 - **Do Not Disturb** and Android modes are respected.
-- **Per-app rules** for showing, sound or hiding, and an **Exclude apps** list that switches the island off in games or video.
+- **Per-app rules** for visibility, notification sound, minimum Android importance level, muting Smart Island's own haptic vibrations, and custom clamped expanded card height (`95–272 dp`), plus an **Exclude apps** list that switches the island off in games or video.
 - **Lock screen presets**: everything, messages only, calls only or off.
 - **Privacy dots** for camera, mic, location and screen sharing, like Android's own, and a tap shows which app.
 - A **local, searchable history** of past notifications that never leaves the phone.

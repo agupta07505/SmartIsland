@@ -1,6 +1,6 @@
 # Smart Island - Codebase & Architecture Analysis
 
-This document presents a comprehensive, technical deep-dive into the architecture, design, and implementation of the **Smart Island** Android application (reflecting the **v7.0.0** baseline).
+This document presents a comprehensive, technical deep-dive into the architecture, design, and implementation of the **Smart Island** Android application (updated for the **v8.0.0 "Proof"** baseline).
 
 ---
 
@@ -56,7 +56,7 @@ graph TD
   * **Clock Parsing (`TimerStopwatchParser`):** Automatically decodes clock alerts (Google Clock, Samsung Clock, Xiaomi/HyperOS, ColorOS, Huawei) into dedicated `IslandMode.Timer` or `IslandMode.Stopwatch` states.
   * **Intelligent Notification Cooldown & Anti-Spam (`NotificationCooldownManager`):** Monitors notification bursts using a 30-second sliding window. Throttles apps exceeding the spam threshold, buffers the latest alert, and releases it cleanly after the quiet cooldown period.
   * **Persistent SQLite Notification Storage:** Stores notification alerts into the local SQLite database via [NotificationHistoryRepository](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/data/NotificationHistoryRepository.kt) for in-app history search, category filtering, and audit.
-  * **Classification Logic:** Uses [NotificationFilter](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/util/NotificationFilter.kt) to filter out system-level package alerts, empty notifications, message sync background polling, and ongoing foreground tasks (unless they represent calls, music playback, progress tasks, or active timers). Categorizes notifications into one of the 13 `IslandMode` categories:
+  * **Classification Logic:** Uses [NotificationFilter](app/src/main/java/com/agupta07505/smartisland/util/NotificationFilter.kt) and [NotificationAdmission](app/src/main/java/com/agupta07505/smartisland/service/NotificationAdmission.kt) to filter system chatter, enforce per-app minimum importance, and classify notifications into the **16 active `IslandMode` variants** (`Notification`, `IncomingCall`, `CallEnded`, `Music`, `Battery`, `LiveActivity`, `Navigation`, `DownloadUpload`, `Hotspot`, `Bluetooth`, `Flashlight`, `ScreenRecording`, `AudioRecording`, `Timer`, `Stopwatch`, and `Volume`):
     * `Notification.CallStyle` / `Notification.CATEGORY_CALL` $\rightarrow$ `IslandMode.IncomingCall`
     * `Notification.CATEGORY_TRANSPORT` or notifications with media controllers/action labels $\rightarrow$ `IslandMode.Music`
     * Active timers & countdowns $\rightarrow$ `IslandMode.Timer`
@@ -189,5 +189,5 @@ The repository maintains an extensive test suite verifying logic boundaries:
   * Minimum SDK: 26 (Android 8.0)
   * Target SDK: 36 (Android 16)
   * Compile SDK: 36
-  * Version Code: `8`
-  * Version Name: `"7.0.0"`
+  * Version Code: `11`
+  * Version Name: `"8.0.0"`
