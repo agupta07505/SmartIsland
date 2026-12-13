@@ -868,6 +868,10 @@
     <string name="net_conn_none">Sem ligação</string>
     <string name="net_island_data_saver">Salvamento de dados ligado</string>
     <string name="net_island_today">%1$s hoje</string>
+    <string name="net_island_today_approx">~%1$s hoje</string>
+    <string name="net_cfg_usage_exact">O total diário usa o Acesso de uso do Android (medição exata do sistema, mesmo com a tela desligada).</string>
+    <string name="net_cfg_usage_approx">O total diário é aproximado (~) porque o Acesso de uso está desativado. Conceda a permissão para totais exatos.</string>
+    <string name="net_cfg_usage_grant">Conceder Acesso de uso</string>
     <string name="net_cfg_note_off">Desligado: o widget está sempre na rotação, mesmo quando a conexão está ociosa.</string>
     <string name="weather_cfg_rule_title">Mostrar o tempo</string>
     <string name="weather_cfg_rule_always">Sempre</string>

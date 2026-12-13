@@ -10,8 +10,12 @@ package com.agupta07505.smartisland.service
 import android.content.Context
 import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.data.SmartIslandSettings
+import com.agupta07505.smartisland.model.IdleWidgetKind
+import com.agupta07505.smartisland.model.IdleWidgets
 import com.agupta07505.smartisland.model.IslandEvent
+import com.agupta07505.smartisland.util.AndroidDataUsageEnvironment
 import com.agupta07505.smartisland.util.ConnectivityEventMonitor
+import com.agupta07505.smartisland.util.DataUsageTracker
 import com.agupta07505.smartisland.util.DeviceStateEventMonitor
 import com.agupta07505.smartisland.util.HotspotStateMonitor
 import com.agupta07505.smartisland.util.TransferSpeedMonitor
@@ -27,7 +31,8 @@ internal class OverlayEventMonitors(
     private val settings: () -> SmartIslandSettings,
     private val shadeOpen: StateFlow<Boolean>,
     private val isVolumeCardExpanded: () -> Boolean = { false },
-    private val isVolumeCardActive: () -> Boolean = { false }
+    private val isVolumeCardActive: () -> Boolean = { false },
+    private val isInteractive: () -> Boolean = { true }
 ) {
     private var connectivity: ConnectivityEventMonitor? = null
     private var wiredDevice: WiredDeviceEventMonitor? = null
@@ -35,6 +40,7 @@ internal class OverlayEventMonitors(
     private var hotspot: HotspotStateMonitor? = null
     private var transferSpeed: TransferSpeedMonitor? = null
     private var volume: VolumeEventMonitor? = null
+    private var dataUsage: DataUsageTracker? = null
 
     fun start() {
         connectivity = ConnectivityEventMonitor(
@@ -88,6 +94,30 @@ internal class OverlayEventMonitors(
                         s.isEventEnabled(IslandEvent.UPLOAD.id))
             }
         ).also { it.start() }
+
+        dataUsage = DataUsageTracker(
+            scope = scope,
+            env = AndroidDataUsageEnvironment(context),
+            enabledProvider = {
+                val s = settings()
+                s.enabled &&
+                    (s.idleWidgetsEnabled || s.idleWidgetsEnabledLandscape) &&
+                    IdleWidgetKind.NetSpeed in IdleWidgets.parse(s.idleWidgetIds)
+            },
+            interactiveProvider = isInteractive
+        ).also { it.start() }
+    }
+
+    fun onScreenOn() {
+        dataUsage?.onScreenOn()
+    }
+
+    fun onScreenOff() {
+        dataUsage?.onScreenOff()
+    }
+
+    fun onSettingsChanged() {
+        dataUsage?.onSettingsChanged()
     }
 
     fun onVolumeKeyPressed(keyCode: Int) {
@@ -110,5 +140,7 @@ internal class OverlayEventMonitors(
         transferSpeed = null
         volume?.stop()
         volume = null
+        dataUsage?.stop()
+        dataUsage = null
     }
 }

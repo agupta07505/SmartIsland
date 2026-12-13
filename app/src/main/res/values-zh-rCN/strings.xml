@@ -868,6 +868,10 @@
     <string name="net_conn_none">无连接</string>
     <string name="net_island_data_saver">流量节省已开启</string>
     <string name="net_island_today">今日%1$s</string>
+    <string name="net_island_today_approx">今日约%1$s</string>
+    <string name="net_cfg_usage_exact">今日用量使用 Android 使用情况访问权限（息屏期间也能获得系统级精确统计）。</string>
+    <string name="net_cfg_usage_approx">由于未授予使用情况访问权限，今日用量为约数。授权后可获得后台精确总用量。</string>
+    <string name="net_cfg_usage_grant">授予使用情况访问权限</string>
     <string name="net_cfg_note_off">关闭：小部件始终参与轮播，即使连接处于空闲。</string>
     <string name="weather_cfg_rule_title">天气显示规则</string>
     <string name="weather_cfg_rule_always">总是显示</string>

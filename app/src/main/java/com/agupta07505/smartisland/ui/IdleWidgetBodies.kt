@@ -406,10 +406,17 @@ internal fun SpeedIslandBody(frame: IdleWidgetFrame) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(imageVector = connectionIcon, contentDescription = null, tint = SOFT_WHITE,
                 modifier = Modifier.size(12.dp))
+            val todayLabelRes = if (data.usageApproximate) {
+                R.string.net_island_today_approx
+            } else {
+                R.string.net_island_today
+            }
             Text(
                 text = if (connection == NetConnection.None) connectionName
-                else connectionName + " \u00B7 " + stringResource(R.string.net_island_today,
-                    NetUsage.sizeText(NetUsage.bytesFor(data.usageToday, connection))),
+                else connectionName + " \u00B7 " + stringResource(
+                    todayLabelRes,
+                    NetUsage.sizeText(NetUsage.bytesFor(data.usageToday, connection))
+                ),
                 color = SOFT_WHITE,
                 fontSize = 10.sp,
                 maxLines = 1,

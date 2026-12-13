@@ -169,12 +169,14 @@ class SmartIslandOverlayService : AccessibilityService() {
                         faceUnlock.onScreenOn(isLockScreenActive)
                         statusBarReapplier.trigger("screen on")
                         statusBarReapplier.startWatcher()
+                        eventMonitors?.onScreenOn()
                         applyWindowLayout()
                     }
                     Intent.ACTION_SCREEN_OFF -> {
                         overlayOwners.pause()
                         viewModel.widgetIsland.close(snap = true)
                         statusBarReapplier.stopWatcher()
+                        eventMonitors?.onScreenOff()
                         // The shade closes with the screen; its window event may come late
                         shade.shadeOpen = false
                         viewModel.setShadeOpen(false)
@@ -670,6 +672,9 @@ class SmartIslandOverlayService : AccessibilityService() {
             },
             isVolumeCardActive = {
                 viewModel.visibleNotifications.value.any { it.mode == IslandMode.Volume }
+            },
+            isInteractive = {
+                (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive != false
             }
         ).also { it.start() }
     }
@@ -699,6 +704,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                     if (destroyed) return@collect
                     AppLogRecorder.applySetting(applicationContext, settings.recordLogs)
                     updateOverlaySession(settings.enabled)
+                    eventMonitors?.onSettingsChanged()
                 }
             }
         }

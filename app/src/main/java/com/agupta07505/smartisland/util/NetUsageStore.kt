@@ -12,6 +12,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.agupta07505.smartisland.model.DailyUsage
 import com.agupta07505.smartisland.model.NetConnection
+import com.agupta07505.smartisland.model.TrafficBaselineSnapshot
 
 /** Daily Wi-Fi / mobile counter of the net speed island, in its own small preferences file (a count, not a setting). */
 internal class NetUsageStore(context: Context) {
@@ -25,6 +26,24 @@ internal class NetUsageStore(context: Context) {
 
     fun save(usage: DailyUsage) {
         prefs.edit().putInt("day", usage.dayKey).putLong("wifi", usage.wifiBytes).putLong("mobile", usage.mobileBytes)
+            .apply()
+    }
+
+    fun loadSnapshot(): TrafficBaselineSnapshot = TrafficBaselineSnapshot(
+        usage = load(),
+        bootCount = prefs.getInt("boot_count", -1),
+        lastTotalBytes = prefs.getLong("last_total", -1L),
+        lastMobileBytes = prefs.getLong("last_mobile", -1L)
+    )
+
+    fun saveSnapshot(snapshot: TrafficBaselineSnapshot) {
+        prefs.edit()
+            .putInt("day", snapshot.usage.dayKey)
+            .putLong("wifi", snapshot.usage.wifiBytes)
+            .putLong("mobile", snapshot.usage.mobileBytes)
+            .putInt("boot_count", snapshot.bootCount)
+            .putLong("last_total", snapshot.lastTotalBytes)
+            .putLong("last_mobile", snapshot.lastMobileBytes)
             .apply()
     }
 }

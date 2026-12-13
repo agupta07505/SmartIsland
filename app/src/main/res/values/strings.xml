@@ -878,6 +878,10 @@
     <string name="net_conn_none">No connection</string>
     <string name="net_island_data_saver">Data Saver on</string>
     <string name="net_island_today">%1$s today</string>
+    <string name="net_island_today_approx">~%1$s today</string>
+    <string name="net_cfg_usage_exact">Daily total uses Android Usage Access (system-accurate even while the screen is off).</string>
+    <string name="net_cfg_usage_approx">Daily total is approximate (~) because Usage Access is off. Grant Usage Access for system-accurate background totals.</string>
+    <string name="net_cfg_usage_grant">Grant Usage Access</string>
     <string name="net_cfg_note_off">Off: always in the rotation, even when idle.</string>
     <string name="weather_cfg_rule_title">Show the weather</string>
     <string name="weather_cfg_rule_always">Always</string>

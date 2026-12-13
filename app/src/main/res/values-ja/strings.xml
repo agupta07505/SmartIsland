@@ -868,6 +868,10 @@
     <string name="net_conn_none">接続なし</string>
     <string name="net_island_data_saver">データセーバー</string>
     <string name="net_island_today">%1$s 今日</string>
+    <string name="net_island_today_approx">約%1$s 今日</string>
+    <string name="net_cfg_usage_exact">今日の合計は Android の使用状況へのアクセスを利用しています（画面オフ時も含めシステム精度）。</string>
+    <string name="net_cfg_usage_approx">使用状況へのアクセスがオフのため、今日の合計は概算（約）です。正確な計測にはアクセスを許可してください。</string>
+    <string name="net_cfg_usage_grant">使用状況へのアクセスを許可</string>
     <string name="net_cfg_note_off">オフ:接続がアイドルであっても、ウィジェットは常に回転しています.</string>
     <string name="weather_cfg_rule_title">天気を見る</string>
     <string name="weather_cfg_rule_always">常に</string>

@@ -40,7 +40,6 @@ import com.agupta07505.smartisland.model.DailyUsage
 import com.agupta07505.smartisland.model.IdleWidgetKind
 import com.agupta07505.smartisland.model.ModeStatus
 import com.agupta07505.smartisland.model.NetConnection
-import com.agupta07505.smartisland.model.NetUsage
 import com.agupta07505.smartisland.model.NotificationCounts
 import com.agupta07505.smartisland.model.NotificationSummary
 import com.agupta07505.smartisland.model.WeatherConfig
@@ -58,7 +57,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.util.Calendar
 import java.util.Locale
 
 class IdleWidgetData internal constructor() {
@@ -105,6 +103,8 @@ class IdleWidgetData internal constructor() {
     var connection by mutableStateOf(NetConnection.None)
         internal set
     var usageToday by mutableStateOf(DailyUsage())
+        internal set
+    var usageApproximate by mutableStateOf(false)
         internal set
 
     /** Next calendar event within 24 hours, for the date widget. */
@@ -270,6 +270,11 @@ private fun CalendarEffect(context: Context, data: IdleWidgetData, wantsCalendar
 @Composable
 @NonRestartableComposable
 private fun NetSpeedEffect(context: Context, data: IdleWidgetData, wantsSpeed: Boolean) {
+    val reading by DataUsageState.reading.collectAsState()
+    LaunchedEffect(reading) {
+        data.usageToday = reading.usage
+        data.usageApproximate = reading.isApproximate
+    }
     LaunchedEffect(wantsSpeed) {
         if (!wantsSpeed) {
             data.speedBytesPerSecond = 0L
@@ -279,77 +284,43 @@ private fun NetSpeedEffect(context: Context, data: IdleWidgetData, wantsSpeed: B
             data.dataSaver = false
             return@LaunchedEffect
         }
+        DataUsageState.requestRefresh(context)
         sampleNetSpeed(context, data)
     }
 }
 
-private fun todayDayKey(): Int = Calendar.getInstance().let {
-    NetUsage.dayKey(it.get(Calendar.YEAR), it.get(Calendar.MONTH), it.get(Calendar.DAY_OF_MONTH))
-}
-
-private fun mobileTrafficTotal(): Long {
-    val r = TrafficStats.getMobileRxBytes()
-    val t = TrafficStats.getMobileTxBytes()
-    return if (r == TrafficStats.UNSUPPORTED.toLong() || t == TrafficStats.UNSUPPORTED.toLong()) -1L else r + t
-}
-
-/** Samples traffic every [SPEED_SAMPLE_MS] until cancelled, the daily counter is saved when this stops. */
+/** Samples live upload/download throughput every [SPEED_SAMPLE_MS]; daily accounting lives in [DataUsageTracker]. */
 private suspend fun sampleNetSpeed(context: Context, data: IdleWidgetData) {
-    val store = NetUsageStore(context)
-    var usage = NetUsage.rolled(store.load(), todayDayKey())
-    data.usageToday = usage
     data.connection = NetConnectionReader.read(context)
     data.dataSaver = DataSaverReader.isOn(context)
     var lastRx = TrafficStats.getTotalRxBytes()
     var lastTx = TrafficStats.getTotalTxBytes()
-    var lastMobile = mobileTrafficTotal()
     var lastAt = SystemClock.elapsedRealtime()
-    var unsaved = 0
-    try {
-        while (true) {
-            delay(SPEED_SAMPLE_MS)
-            val rx = TrafficStats.getTotalRxBytes()
-            val tx = TrafficStats.getTotalTxBytes()
-            val mobile = mobileTrafficTotal()
-            val at = SystemClock.elapsedRealtime()
-            val seconds = (at - lastAt).coerceAtLeast(1L) / 1000.0
-            val connection = NetConnectionReader.read(context)
-            if (connection != data.connection) data.connection = connection
-            val saver = DataSaverReader.isOn(context)
-            if (saver != data.dataSaver) data.dataSaver = saver
-            if (rx == TrafficStats.UNSUPPORTED.toLong() || tx == TrafficStats.UNSUPPORTED.toLong()) {
-                data.speedBytesPerSecond = 0L
-                data.downBytesPerSecond = 0L
-                data.upBytesPerSecond = 0L
-            } else {
-                val down = ((rx - lastRx).coerceAtLeast(0L) / seconds).toLong()
-                val up = ((tx - lastTx).coerceAtLeast(0L) / seconds).toLong()
-                data.speedIsUpload = up > down
-                data.downBytesPerSecond = down
-                data.upBytesPerSecond = up
-                data.speedBytesPerSecond = maxOf(down, up)
-                val total = (rx - lastRx).coerceAtLeast(0L) + (tx - lastTx).coerceAtLeast(0L)
-                val mobileDelta = if (mobile >= 0L && lastMobile >= 0L) mobile - lastMobile else 0L
-                val (wifiDelta, mobileShare) = NetUsage.split(total, mobileDelta)
-                val next = NetUsage.add(usage, todayDayKey(), wifiDelta, mobileShare)
-                if (next != usage) {
-                    usage = next
-                    data.usageToday = usage
-                    unsaved++
-                }
-                // Written every half minute (and when this stops)
-                if (unsaved >= USAGE_SAVE_EVERY) {
-                    store.save(usage)
-                    unsaved = 0
-                }
-            }
-            lastRx = rx
-            lastTx = tx
-            lastMobile = mobile
-            lastAt = at
+    while (true) {
+        delay(SPEED_SAMPLE_MS)
+        val rx = TrafficStats.getTotalRxBytes()
+        val tx = TrafficStats.getTotalTxBytes()
+        val at = SystemClock.elapsedRealtime()
+        val seconds = (at - lastAt).coerceAtLeast(1L) / 1000.0
+        val connection = NetConnectionReader.read(context)
+        if (connection != data.connection) data.connection = connection
+        val saver = DataSaverReader.isOn(context)
+        if (saver != data.dataSaver) data.dataSaver = saver
+        if (rx == TrafficStats.UNSUPPORTED.toLong() || tx == TrafficStats.UNSUPPORTED.toLong()) {
+            data.speedBytesPerSecond = 0L
+            data.downBytesPerSecond = 0L
+            data.upBytesPerSecond = 0L
+        } else {
+            val down = ((rx - lastRx).coerceAtLeast(0L) / seconds).toLong()
+            val up = ((tx - lastTx).coerceAtLeast(0L) / seconds).toLong()
+            data.speedIsUpload = up > down
+            data.downBytesPerSecond = down
+            data.upBytesPerSecond = up
+            data.speedBytesPerSecond = maxOf(down, up)
         }
-    } finally {
-        if (unsaved > 0) store.save(usage)
+        lastRx = rx
+        lastTx = tx
+        lastAt = at
     }
 }
 
@@ -403,7 +374,6 @@ private const val SPEED_SAMPLE_MS = 2000L
 
 private const val CALENDAR_POLL_MS = 60_000L
 
-private const val USAGE_SAVE_EVERY = 15
 private const val MODE_POLL_MS = 5000L
 
 internal fun readBattery(context: Context, data: IdleWidgetData, intent: Intent) {
