@@ -16,6 +16,8 @@ import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
 import com.agupta07505.smartisland.model.TransferKind
 import com.agupta07505.smartisland.model.TransferState
+import com.agupta07505.smartisland.service.NotificationCardReader
+import com.agupta07505.smartisland.service.NotificationClockReader
 import com.agupta07505.smartisland.util.SpeedTracker.Phase
 import io.mockk.every
 import io.mockk.mockk
@@ -494,7 +496,8 @@ class TimerStopwatchParserTest {
         extras: Bundle,
         actions: List<String>? = null,
         flags: Int = 0,
-        category: String? = null
+        category: String? = null,
+        channelId: String? = null
     ): Notification {
         val notification = mockk<Notification>()
         notification.extras = extras
@@ -505,6 +508,9 @@ class TimerStopwatchParserTest {
         notification.`when` = 0L
         notification.tickerText = null
         notification.category = category
+        if (channelId != null) {
+            every { notification.channelId } returns channelId
+        }
         return notification
     }
 
@@ -548,6 +554,57 @@ class TimerStopwatchParserTest {
 
         assertTrue(TimerStopwatchParser.isTimer(sbn))
         assertFalse(TimerStopwatchParser.isStopwatch(sbn))
+    }
+
+    @Test
+    fun samsungClockTimerDetectedByChannelWhenLocalized() {
+        val extras = extrasOf(title = "타이머", chronometer = true)
+        val notification = notificationOf(
+            extras = extras,
+            flags = Notification.FLAG_ONGOING_EVENT,
+            channelId = "notification_channel_timer"
+        )
+        val sbn = postedBy("com.sec.android.app.clockpackage", notification)
+
+        assertTrue(TimerStopwatchParser.isTimer(sbn))
+        assertFalse(TimerStopwatchParser.isStopwatch(sbn))
+    }
+
+    @Test
+    fun samsungClockViewButtonsAndClockParsing() {
+        assertEquals(0L, NotificationViewInspector.clockOnly("-00:05"))
+        assertEquals(295L, NotificationViewInspector.clockOnly("04:55"))
+        assertNull(NotificationViewInspector.clockOnly(""))
+
+        val notification = notificationOf(extrasOf(title = "Timer"), flags = Notification.FLAG_ONGOING_EVENT)
+        val sbn = postedBy("com.sec.android.app.clockpackage", notification)
+        val viewInfo = NotificationViewInspector.Result(
+            chronometerElapsedMs = null,
+            buttons = listOf(
+                IslandNotificationAction("Resume", null, viaView = true),
+                IslandNotificationAction("Cancel", null, viaView = true)
+            ),
+            shownTimeSeconds = 120L
+        )
+        val actions = NotificationCardReader.resolveActions(
+            sbn = sbn,
+            mode = IslandMode.Timer,
+            baseActions = emptyList(),
+            viewInfo = viewInfo,
+            isShadeFixCard = false
+        )
+        assertEquals(listOf("Resume", "Cancel"), actions.map { it.title })
+
+        val clocks = NotificationClockReader()
+        assertTrue(
+            clocks.isTimerPausedPost(
+                sbn = sbn,
+                notification = notification,
+                mode = IslandMode.Timer,
+                actions = actions,
+                isShadeFixCard = false
+            )
+        )
     }
 
     @Test

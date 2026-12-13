@@ -398,19 +398,24 @@ class NotificationSuppressionReasonTest {
     private fun message(
         pkg: String,
         flags: Int = 0,
-        category: String = Notification.CATEGORY_MESSAGE,
+        category: String? = Notification.CATEGORY_MESSAGE,
         template: String? = null,
-        tag: String? = null
+        tag: String? = null,
+        title: String? = "Alice",
+        text: String? = "Hello",
+        hasMediaSession: Boolean = false
     ): StatusBarNotification {
         val notif = mockk<Notification>()
         notif.flags = flags
         notif.category = category
         val extras = mockk<Bundle>(relaxed = true)
-        every { extras.getCharSequence(Notification.EXTRA_TITLE) } returns "Alice"
-        every { extras.getCharSequence(Notification.EXTRA_TEXT) } returns "Hello"
+        every { extras.getCharSequence(Notification.EXTRA_TITLE) } returns title
+        every { extras.getCharSequence(Notification.EXTRA_TEXT) } returns text
         every { extras.getCharSequence(Notification.EXTRA_BIG_TEXT) } returns null
+        every { extras.getCharSequence(Notification.EXTRA_SUB_TEXT) } returns null
+        every { extras.getCharSequence(Notification.EXTRA_INFO_TEXT) } returns null
         every { extras.getString(Notification.EXTRA_TEMPLATE) } returns template
-        every { extras.containsKey(Notification.EXTRA_MEDIA_SESSION) } returns false
+        every { extras.containsKey(Notification.EXTRA_MEDIA_SESSION) } returns hasMediaSession
         every { extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0) } returns 0
         every { extras.getInt(Notification.EXTRA_PROGRESS, 0) } returns 0
         every { extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false) } returns false
@@ -481,5 +486,36 @@ class NotificationSuppressionReasonTest {
             )
         )
         assertFalse(NotificationFilter.isCallNotification(message("com.whatsapp").notification))
+    }
+
+    @Test
+    fun samsungMusicAndMediaStyleRecognisedAndAllowed() {
+        val mediaStyleSbn = message(
+            pkg = "com.sec.android.app.music",
+            flags = Notification.FLAG_ONGOING_EVENT,
+            category = Notification.CATEGORY_SERVICE,
+            template = "android.app.Notification\$MediaStyle",
+            title = null,
+            text = null
+        )
+        assertEquals(IslandMode.Music, mediaStyleSbn.notification.toIslandMode(mediaStyleSbn))
+        assertNull(NotificationFilter.suppressionReason(mediaStyleSbn, pm()))
+
+        val decoratedSbn = message(
+            pkg = "com.sec.android.app.music",
+            template = "android.app.Notification\$DecoratedMediaCustomViewStyle"
+        )
+        assertEquals(IslandMode.Music, decoratedSbn.notification.toIslandMode(decoratedSbn))
+
+        val ongoingSamsungMusic = message(
+            pkg = "com.sec.android.app.music",
+            flags = Notification.FLAG_ONGOING_EVENT,
+            category = Notification.CATEGORY_SERVICE,
+            template = null,
+            title = "Track Name",
+            text = "Artist"
+        )
+        assertEquals(IslandMode.Music, ongoingSamsungMusic.notification.toIslandMode(ongoingSamsungMusic))
+        assertNull(NotificationFilter.suppressionReason(ongoingSamsungMusic, pm()))
     }
 }

@@ -74,8 +74,9 @@ object NotificationViewInspector {
                 chronoBase = result.chronometerBaseMs
                 chronoCountDown = result.chronometerCountDown
             }
-            if (shown == null && result.shownTimeSeconds != null) {
-                shown = result.shownTimeSeconds
+            val nextShown = result.shownTimeSeconds
+            if (nextShown != null && (shown == null || (shown == 0L && nextShown > 0L))) {
+                shown = nextShown
                 shownFromChrono = result.shownFromChronometer
             }
             if (buttons.isEmpty()) {
@@ -83,7 +84,7 @@ object NotificationViewInspector {
                 buttonViews = kept
                 hidden = result.hiddenButtons
             }
-            if ((elapsed != null || countdown != null || shown != null) && buttons.isNotEmpty()) break
+            if ((elapsed != null || countdown != null || (shown != null && shown > 0L)) && buttons.isNotEmpty()) break
         }
         // only the layout whose buttons the island shows is kept for pressing
         if (buttonViews.isEmpty()) {
@@ -139,9 +140,10 @@ object NotificationViewInspector {
             if (c.isCountDown) (c.base - SystemClock.elapsedRealtime()).takeIf { it > 0 } else null
         }
         val chronoText = chronometer?.let { clockOnly(it.text?.toString()) }
-        val shown = chronoText ?: otherClockText
+        val useChronoText = chronoText != null && (chronoText > 0L || otherClockText == null)
+        val shown = if (useChronoText) chronoText else otherClockText
         return Result(
-            elapsed, buttons, countdown, shown, chronoText != null, hidden,
+            elapsed, buttons, countdown, shown, useChronoText, hidden,
             chronometerBaseMs = chronometer?.base,
             chronometerCountDown = chronometer?.isCountDown == true
         ) to kept
@@ -170,9 +172,10 @@ object NotificationViewInspector {
         return v.contentDescription?.toString()?.takeIf { it.isNotBlank() } ?: idName(v)
     }
 
-    private fun clockOnly(text: String?): Long? {
+    internal fun clockOnly(text: String?): Long? {
         val t = text?.trim().orEmpty()
         if (t.isEmpty() || t.length > 9 || !CLOCK_ONLY.matches(t)) return null
+        if (t.startsWith("-")) return 0L
         return TimerStopwatchParser.parseClockTimeToSeconds(t)
     }
 

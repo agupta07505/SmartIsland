@@ -36,10 +36,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -60,7 +60,7 @@ jobs:
           git diff --stat -- app/src/test/resources || true
 
       - name: Upload golden file
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: settings-defaults-golden
           path: app/src/test/resources/settings_defaults.golden
@@ -72,7 +72,7 @@ jobs:
 
       - name: Upload test reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: settings-golden-test-reports
           path: app/build/reports/tests/testDebugUnitTest/

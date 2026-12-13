@@ -90,7 +90,7 @@ internal object NotificationCardReader {
         mode: IslandMode,
         isShadeFixCard: Boolean
     ): NotificationViewInspector.Result? {
-        val usesCustomViews = mode == IslandMode.Stopwatch || isShadeFixCard ||
+        val usesCustomViews = mode == IslandMode.Timer || mode == IslandMode.Stopwatch || isShadeFixCard ||
             mode == IslandMode.ScreenRecording || mode == IslandMode.AudioRecording
         return if (usesCustomViews) {
             runCatchingLogged(TAG, "Custom notification views could not be read") {
@@ -108,6 +108,7 @@ internal object NotificationCardReader {
         viewInfo: NotificationViewInspector.Result?,
         isShadeFixCard: Boolean
     ): List<IslandNotificationAction> {
+        val isClockCard = mode == IslandMode.Timer || mode == IslandMode.Stopwatch
         return if (
             viewInfo != null && viewInfo.buttons.isNotEmpty() &&
             (mode == IslandMode.ScreenRecording || mode == IslandMode.AudioRecording) &&
@@ -121,7 +122,14 @@ internal object NotificationCardReader {
             }
         ) {
             baseActions.filter { it.pendingIntent != null } + viewInfo.buttons
-        } else if (isShadeFixCard) {
+        } else if (
+            isShadeFixCard ||
+            (isClockCard && viewInfo != null && viewInfo.buttons.isNotEmpty() &&
+                baseActions.none {
+                    it.pendingIntent != null &&
+                        classifyAction(it.title) in arrayOf(ActionRole.Pause, ActionRole.Resume)
+                })
+        ) {
             ShadeActions.mirror(
                 baseActions,
                 viewInfo?.buttons.orEmpty(),

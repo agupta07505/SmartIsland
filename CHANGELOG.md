@@ -4,6 +4,13 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [7.9.2] - 2026-12-13
+
+### Fixed
+- Fixed Samsung Clock timer showing `00:00` by inspecting custom `RemoteViews` countdown timers and button actions for OEM clocks and detecting channel-based localized timers.
+- Fixed Samsung Music detection by recognizing `MediaStyle` / `DecoratedMediaCustomViewStyle` and ongoing Samsung Music notifications, and creating session-backed music cards from active playing `MediaSession`s.
+- Bumped application version to `v7.9.2` (`versionCode = 12`).
+
 ## [7.9.1] - 2026-12-13
 
 ### Fixed

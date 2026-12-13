@@ -206,6 +206,77 @@ class MediaCardPatchTest {
         assertSame(before, repo.notifications.value)
         assertNull(repo.notifications.value.single().largeIcon)
     }
+
+    @Test
+    fun mediaSessionFallbackRulesRespectStateAndDismissal() {
+        val playingSnap = MediaSnapshot("com.sec.android.app.music", "Song A", "Artist", null, 180_000L, 1_000L, isPlaying = true)
+        assertTrue(
+            MediaSessionFallbackRules.shouldCreateFallbackCard(
+                snapshot = playingSnap,
+                existingNotifications = emptyList(),
+                dismissedTitle = null,
+                ownPackage = "com.agupta07505.smartisland",
+                serviceEnabled = true,
+                musicDisabledEverywhere = false,
+                disabledPackages = emptySet()
+            )
+        )
+        // Dormant / paused sessions without an existing card must not spawn cards
+        assertFalse(
+            MediaSessionFallbackRules.shouldCreateFallbackCard(
+                snapshot = playingSnap.copy(isPlaying = false),
+                existingNotifications = emptyList(),
+                dismissedTitle = null,
+                ownPackage = "com.agupta07505.smartisland",
+                serviceEnabled = true,
+                musicDisabledEverywhere = false,
+                disabledPackages = emptySet()
+            )
+        )
+        // Do not recreate if a notification-backed Music card already exists for that package
+        assertFalse(
+            MediaSessionFallbackRules.shouldCreateFallbackCard(
+                snapshot = playingSnap,
+                existingNotifications = listOf(card().copy(packageName = "com.sec.android.app.music")),
+                dismissedTitle = null,
+                ownPackage = "com.agupta07505.smartisland",
+                serviceEnabled = true,
+                musicDisabledEverywhere = false,
+                disabledPackages = emptySet()
+            )
+        )
+        // Do not respawn dismissed song, but allow next song
+        assertFalse(
+            MediaSessionFallbackRules.shouldCreateFallbackCard(
+                snapshot = playingSnap,
+                existingNotifications = emptyList(),
+                dismissedTitle = "Song A",
+                ownPackage = "com.agupta07505.smartisland",
+                serviceEnabled = true,
+                musicDisabledEverywhere = false,
+                disabledPackages = emptySet()
+            )
+        )
+        assertTrue(
+            MediaSessionFallbackRules.shouldCreateFallbackCard(
+                snapshot = playingSnap.copy(title = "Song B"),
+                existingNotifications = emptyList(),
+                dismissedTitle = "Song A",
+                ownPackage = "com.agupta07505.smartisland",
+                serviceEnabled = true,
+                musicDisabledEverywhere = false,
+                disabledPackages = emptySet()
+            )
+        )
+
+        val sessionCard = card().copy(
+            key = MediaSessionFallbackRules.sessionCardKey("com.sec.android.app.music"),
+            packageName = "com.sec.android.app.music"
+        )
+        assertFalse(MediaSessionFallbackRules.shouldRemoveSessionCard(sessionCard, playingSnap.copy(isPlaying = false, isSessionInactive = false)))
+        assertTrue(MediaSessionFallbackRules.shouldRemoveSessionCard(sessionCard, playingSnap.copy(isPlaying = false, isSessionInactive = true)))
+        assertFalse(MediaSessionFallbackRules.shouldRemoveSessionCard(card().copy(packageName = "com.sec.android.app.music"), playingSnap.copy(isPlaying = false, isSessionInactive = true)))
+    }
 }
 
 class MediaOutputSwitcherTest {

@@ -128,6 +128,7 @@
     <string name="color_screen_recording">屏幕录制</string>
     <string name="color_timer_countdown">计时器与倒计时</string>
     <string name="color_stopwatch_laps">秒表计次</string>
+    <string name="color_volume">音量进度</string>
     <string name="color_pill_background">药丸背景色</string>
     <string name="color_pill_background_desc">智能岛容器的基础背景色</string>
     <string name="color_hex_input">十六进制色值</string>

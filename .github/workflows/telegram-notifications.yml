@@ -23,7 +23,7 @@ jobs:
 
     steps:
       - name: Send Telegram notification
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

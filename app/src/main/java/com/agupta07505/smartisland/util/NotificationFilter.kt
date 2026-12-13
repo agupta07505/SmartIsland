@@ -76,7 +76,7 @@ object NotificationFilter {
                 return "system-level-package-list"
             }
             if (packageName in disabledNotificationPackages) return "app-disabled-in-settings"
-            if (isSystemLevelCategory(notification,
+            if (mode != IslandMode.Music && isSystemLevelCategory(notification,
                 isTransfer)) return "system-level-category(${notification.category})"
             if (!transferFromAllowedSystem && !ownDemo && isSystemLevelPackage(
                 packageName, packageManager
@@ -109,7 +109,7 @@ object NotificationFilter {
         val isCallWithPerson = mode == IslandMode.IncomingCall && CallStyleExtras.callerName(notification) != null
         if (!hasStyledContent && !isCallWithPerson && title.isNullOrBlank() && text.isNullOrBlank()
             && mode != IslandMode.Stopwatch && mode != IslandMode.Timer && mode != IslandMode.ScreenRecording
-            && mode != IslandMode.AudioRecording) return "empty-title-and-text"
+            && mode != IslandMode.AudioRecording && mode != IslandMode.Music) return "empty-title-and-text"
 
         // The island manages the torch itself through CameraManager.TorchCallback
         val titleText = "$title $text".lowercase()
@@ -230,6 +230,11 @@ object NotificationFilter {
     }
 }
 
+private val OEM_MEDIA_PACKAGES = setOf(
+    "com.sec.android.app.music",
+    "com.samsung.android.app.music"
+)
+
 fun Notification.toIslandMode(
     sbn: StatusBarNotification? = null,
     liveActivitiesEnabled: Boolean = true,
@@ -316,8 +321,12 @@ fun Notification.toIslandMode(
 
     // A media player wins over transfer scoring: video and popup players keep a progress bar plus Pause / Stop buttons
     // that would read as "Downloading"
+    val template = extras?.getString(Notification.EXTRA_TEMPLATE).orEmpty()
+    val isMediaStyle = template.endsWith("MediaStyle") ||
+        template.endsWith("DecoratedMediaCustomViewStyle")
     val isMediaPlayer = category == Notification.CATEGORY_TRANSPORT ||
         extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true ||
+        isMediaStyle ||
         MediaTransportDetector.hasTransportButtons(actions.orEmpty().map { it.title?.toString().orEmpty() })
     if (isMediaPlayer) {
         return IslandMode.Music
@@ -332,7 +341,9 @@ fun Notification.toIslandMode(
     }
 
     val hasMediaSession = extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
-    if (category == Notification.CATEGORY_TRANSPORT || hasMediaSession) {
+    val isOngoingOemMedia = (flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE)) != 0 &&
+        packageName.lowercase() in OEM_MEDIA_PACKAGES && progressMax <= 0
+    if (category == Notification.CATEGORY_TRANSPORT || hasMediaSession || isOngoingOemMedia) {
         return IslandMode.Music
     }
 
