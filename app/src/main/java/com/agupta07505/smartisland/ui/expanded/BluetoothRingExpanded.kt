@@ -49,6 +49,8 @@ import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.UtilityActions
 import kotlinx.coroutines.delay
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /** Bluetooth device card in the Pixel ring glance look. */
 @Composable
@@ -61,7 +63,7 @@ internal fun BluetoothRingExpanded(
     val context = LocalContext.current
     val palette = LocalIslandPalette.current
     val accent = Color(settings.bluetoothColor)
-    val deviceName = notification?.title?.ifBlank { null } ?: "Bluetooth device"
+    val deviceName = notification?.title?.ifBlank { null } ?: stringResource(R.string.color_bluetooth_device)
     val showBattery = settings.showBluetoothBattery && batteryLevel != null
 
     var turnedOff by remember(notification?.key) { mutableStateOf(false) }
@@ -105,7 +107,7 @@ internal fun BluetoothRingExpanded(
             }
             Icon(
                 imageVector = if (turnedOff) Icons.Rounded.BluetoothDisabled else Icons.Rounded.BluetoothConnected,
-                contentDescription = "Bluetooth",
+                contentDescription = stringResource(R.string.utility_bluetooth),
                 tint = if (turnedOff) palette.textSecondary else palette.text,
                 modifier = Modifier.size(24.dp)
             )
@@ -125,7 +127,7 @@ internal fun BluetoothRingExpanded(
                 softWrap = false
             )
             Text(
-                text = if (turnedOff) "Bluetooth turned off" else deviceName,
+                text = if (turnedOff) stringResource(R.string.bt_turned_off) else deviceName,
                 color = palette.textSecondary,
                 fontSize = 13.sp,
                 lineHeight = 16.sp,
@@ -148,7 +150,7 @@ internal fun BluetoothRingExpanded(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.PowerSettingsNew,
-                    contentDescription = "Turn off Bluetooth",
+                    contentDescription = stringResource(R.string.cd_bt_turn_off),
                     tint = palette.text,
                     modifier = Modifier.size(20.dp)
                 )

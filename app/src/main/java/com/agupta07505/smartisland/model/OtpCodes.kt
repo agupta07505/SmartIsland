@@ -20,12 +20,12 @@ object OtpCodes {
     private val KEYWORD = Regex(
         "otp|one[- ]?time|verification|verify|security code|authentication|auth code|login code|log-in code|" +
             "sign-?in code|passcode|confirmation code|2fa|two-factor|code is|your code|" +
-            "c[oó]digo de|codice di|code de|bestätigungscode|验证码|驗證碼|認証コード|確認コード|인증",
+            "c[oó]digo de|codice di|code de|bestätigungscode|验证码|驗證碼|認証コード|確認コード|인증|doğrulama kodu|onay kodu|güvenlik kodu|giriş kodu|tek kullanımlık|tek seferlik",
         RegexOption.IGNORE_CASE
     )
 
     private val LABELED = Regex(
-        "(?:otp|code|pin|passcode|password|c[oó]digo|codice|kode|验证码|驗證碼|コード|인증번호)" +
+        "(?:otp|code|pin|passcode|password|c[oó]digo|codice|kode|kod(?:u|unuz)?|şifre(?:niz)?|parola(?:nız)?|验证码|驗證碼|コード|인증번호)" +
             "(?:\\s+(?:is|es|è|est|ist|are))?\\s*[:：\\-–]?\\s*" +
             "((?:G-)?\\d{3,4}[- ]\\d{2,4}|\\d{4,8})(?![\\w%]|[.,:/-]\\d)",
         RegexOption.IGNORE_CASE
@@ -41,10 +41,10 @@ object OtpCodes {
     private val DIGITS = 4..8
 
     private val COPY_WORDS = listOf(
-        "copy", "copiar", "copia", "copier", "kopieren", "kopiëren", "复制", "複製", "コピー", "복사", "कॉपी"
+        "copy", "copiar", "copia", "copier", "kopieren", "kopiëren", "kopyala", "复制", "複製", "コピー", "복사", "कॉपी"
     )
     private val CODE_WORDS = listOf(
-        "code", "otp", "pin", "password", "passcode", "código", "codigo", "codice", "kode",
+        "code", "otp", "pin", "password", "passcode", "código", "codigo", "codice", "kode", "kod", "şifre", "parola",
         "验证码", "驗證碼", "コード", "코드", "कोड"
     )
     private val NOT_A_CODE = listOf("link", "url", "enlace", "lien", "リンク", "链接", "鏈接")

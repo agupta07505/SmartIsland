@@ -179,13 +179,13 @@ object TransferDetector {
         "file_operation", "fileoperation", "file_ops", "copy", "install"
     )
     private val PAUSE_LABELS = listOf(
-        "pause", "pausar", "pausieren", "mettre en pause", "приостановить", "暂停", "一時停止", "일시중지"
+        "pause", "pausar", "pausieren", "mettre en pause", "приостановить", "暂停", "一時停止", "일시중지", "duraklat"
     )
     private val RESUME_LABELS = listOf(
-        "resume", "reanudar", "retomar", "reprendre", "fortsetzen", "возобновить", "继续", "再開", "다시 시작", "retry", "try again"
+        "resume", "reanudar", "retomar", "reprendre", "fortsetzen", "возобновить", "继续", "再開", "다시 시작", "retry", "try again", "devam", "yeniden dene"
     )
     private val CANCEL_LABELS = listOf(
-        "cancel", "cancelar", "annuler", "abbrechen", "отмена", "取消", "キャンセル", "취소", "stop"
+        "cancel", "cancelar", "annuler", "abbrechen", "отмена", "取消", "キャンセル", "취소", "stop", "iptal", "durdur"
     )
     private val FAILED_WORDS = listOf(
         "failed", "couldn't", "could not", "unsuccessful", "interrupted", "error",

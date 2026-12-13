@@ -21,11 +21,11 @@ object RecordingClock {
 
     private val RESUME_WORDS = listOf(
         "resume", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar",
-        "继续", "再開", "возобновить"
+        "继续", "再開", "возобновить", "devam", "sürdür", "başlat"
     )
-    private val PAUSE_WORDS = listOf("pause", "pausa", "pausar", "pausieren", "暂停", "一時停止", "пауза")
+    private val PAUSE_WORDS = listOf("pause", "pausa", "pausar", "pausieren", "暂停", "一時停止", "пауза", "duraklat")
     private val PAUSED_TEXT = listOf(
-        "paused", "pausado", "pausada", "en pause", "pausiert", "in pausa", "已暂停", "一時停止中", "приостановлен"
+        "paused", "pausado", "pausada", "en pause", "pausiert", "in pausa", "已暂停", "一時停止中", "приостановлен", "duraklat"
     )
 
     /** First "mm:ss" or "h:mm:ss" found in the given texts, in milliseconds. */

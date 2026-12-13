@@ -285,7 +285,7 @@ internal fun WindIslandBody(frame: IdleWidgetFrame) {
                 softWrap = false
             )
             Text(
-                text = listOfNotNull("Wind", direction).joinToString(" \u00B7 "),
+                text = listOfNotNull(stringResource(R.string.wind_label), direction).joinToString(" \u00B7 "),
                 color = SOFT_WHITE,
                 fontSize = 11.sp,
                 maxLines = 1
@@ -297,7 +297,7 @@ internal fun WindIslandBody(frame: IdleWidgetFrame) {
 @Composable
 internal fun BatteryIslandBody(frame: IdleWidgetFrame, metric: String) {
     val data = frame.data
-    val toFull = if (data.chargeTimeRemainingMs > 0L) WidgetIslandContent.durationText(data.chargeTimeRemainingMs) + " to full" else null
+    val toFull = if (data.chargeTimeRemainingMs > 0L) stringResource(R.string.battery_time_to_full, WidgetIslandContent.durationText(data.chargeTimeRemainingMs)) else null
     val power = if (metric == WidgetIslandContent.BATTERY_VOLT) {
         data.batteryVoltageMv.takeIf { it > 0 }?.let { WidgetIslandContent.voltsText(it) }
     } else {
@@ -471,7 +471,7 @@ internal fun NotificationsIslandBody(frame: IdleWidgetFrame) {
         }
         if (rows.moreApps > 0) {
             Text(
-                text = "+${rows.moreNotifications} more",
+                text = stringResource(R.string.idle_more_notifications, rows.moreNotifications),
                 color = SOFT_WHITE,
                 fontSize = 10.sp,
                 maxLines = 1,

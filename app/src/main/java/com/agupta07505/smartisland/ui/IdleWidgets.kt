@@ -66,6 +66,8 @@ import com.agupta07505.smartisland.util.rememberIdleWidgetData
 import kotlinx.coroutines.delay
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /**
  * Idle widgets on the collapsed cutout while no event is on the island (Layout > Idle widgets). Portrait pill: icon
@@ -175,7 +177,7 @@ private fun PauseToggle(paused: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            contentDescription = if (paused) "Resume widget switching" else "Pause widget switching",
+            contentDescription = if (paused) stringResource(R.string.cd_widget_resume) else stringResource(R.string.cd_widget_pause),
             tint = Color.White,
             modifier = Modifier.size(18.dp)
         )

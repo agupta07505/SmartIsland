@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.ui.localizedLabel
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupCard
 import androidx.compose.animation.AnimatedVisibility
@@ -414,7 +415,7 @@ private fun ForegroundEventList(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = event.label,
+                            text = localizedLabel(event.label),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
@@ -496,7 +497,7 @@ private fun LockScreenEventList(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = event.label,
+                            text = localizedLabel(event.label),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)

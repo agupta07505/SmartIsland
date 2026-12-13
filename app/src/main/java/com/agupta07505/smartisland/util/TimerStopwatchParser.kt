@@ -79,7 +79,7 @@ object TimerStopwatchParser {
 
     private val RESUME_KEYWORDS = listOf(
         "resume", "start", "play", "continue", "unpause",
-        "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить"
+        "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить", "devam", "sürdür", "başlat"
     )
 
     private val PAUSE_KEYWORDS = listOf(
@@ -87,7 +87,7 @@ object TimerStopwatchParser {
     )
 
     private val PAUSED_KEYWORDS = listOf(
-        "paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено"
+        "paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено", "duraklat"
     )
 
     private val ZERO_TIME_PATTERN = Pattern.compile("\\b0+[:.]00(?::00)?\\b")

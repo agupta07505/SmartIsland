@@ -39,6 +39,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 data class AppNotificationSummary(
     val packageName: String,
@@ -98,8 +100,10 @@ fun NotificationHistorySection(
         filterEntries(historyEntries, selectedFilterPackage, searchQuery)
     }
 
-    val groupedByDay = remember(filteredEntries) {
-        groupEntriesByDay(filteredEntries)
+    val todayLabel = stringResource(R.string.date_today)
+    val yesterdayLabel = stringResource(R.string.date_yesterday)
+    val groupedByDay = remember(filteredEntries, todayLabel, yesterdayLabel) {
+        groupEntriesByDay(filteredEntries, todayLabel, yesterdayLabel)
     }
 
     HistoryDialogs(
@@ -265,7 +269,7 @@ private fun filterEntries(
     return list
 }
 
-private fun groupEntriesByDay(entries: List<NotificationHistoryEntry>): Map<String, List<NotificationHistoryEntry>> {
+private fun groupEntriesByDay(entries: List<NotificationHistoryEntry>, todayLabel: String, yesterdayLabel: String): Map<String, List<NotificationHistoryEntry>> {
     val result = linkedMapOf<String, MutableList<NotificationHistoryEntry>>()
     val calToday = Calendar.getInstance()
     val calYesterday = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
@@ -275,8 +279,8 @@ private fun groupEntriesByDay(entries: List<NotificationHistoryEntry>): Map<Stri
     for (entry in entries) {
         calEntry.timeInMillis = entry.postTimeMillis
         val header = when {
-            isSameDay(calToday, calEntry) -> "Today"
-            isSameDay(calYesterday, calEntry) -> "Yesterday"
+            isSameDay(calToday, calEntry) -> todayLabel
+            isSameDay(calYesterday, calEntry) -> yesterdayLabel
             else -> fullDateFormat.format(Date(entry.postTimeMillis))
         }
         val list = result.getOrPut(header) { mutableListOf() }

@@ -120,8 +120,8 @@ fun BatteryExpanded(
         BatteryVisual.Saver -> stringResource(R.string.expanded_battery_saver)
         BatteryVisual.Low -> stringResource(R.string.expanded_battery_low)
         BatteryVisual.PluggedIn -> stringResource(R.string.expanded_battery_charging)
-        BatteryVisual.PluggedOut -> "Unplugged"
-        BatteryVisual.Full -> "Fully Charged"
+        BatteryVisual.PluggedOut -> stringResource(R.string.state_word_unplugged)
+        BatteryVisual.Full -> stringResource(R.string.battery_fully_charged)
     }
     val icon: ImageVector = when (visual) {
         BatteryVisual.Low -> Icons.Rounded.BatteryAlert
@@ -201,15 +201,15 @@ private fun rememberLiveBattery(context: Context): IdleWidgetData {
 private fun rememberBatteryTimeText(context: Context, pct: Float, visual: BatteryVisual): String {
     val timeText = remember(pct, visual) {
         if (visual == BatteryVisual.PluggedIn) {
-            "Charger connected"
+            context.getString(R.string.battery_charger_connected)
         } else if (visual == BatteryVisual.PluggedOut) {
-            "Running on battery"
+            context.getString(R.string.battery_running)
         } else if (visual == BatteryVisual.Full) {
-            "Battery full"
+            context.getString(R.string.battery_full)
         } else if (visual == BatteryVisual.Saver) {
-            "Power Saver active"
+            context.getString(R.string.battery_saver_active)
         } else if (visual == BatteryVisual.Low) {
-            "Connect charger"
+            context.getString(R.string.battery_connect_charger)
         } else {
             val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
             val remainingMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -223,12 +223,12 @@ private fun rememberBatteryTimeText(context: Context, pct: Float, visual: Batter
                 val totalMins = remainingMs / 60000L
                 val h = totalMins / 60L
                 val m = totalMins % 60L
-                if (h > 0) "${h} h ${m} m until full" else "${m} m until full"
+                if (h > 0) context.getString(R.string.battery_hm_until_full, h, m) else context.getString(R.string.battery_m_until_full, m)
             } else {
                 val totalMins = ((100f - pct) * 1.5f).toInt()
                 val h = totalMins / 60
                 val m = totalMins % 60
-                if (h > 0) "${h} h ${m} m until full" else "${m} m until full"
+                if (h > 0) context.getString(R.string.battery_hm_until_full, h, m) else context.getString(R.string.battery_m_until_full, m)
             }
         }
     }

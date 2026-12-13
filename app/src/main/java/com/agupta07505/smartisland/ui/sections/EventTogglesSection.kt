@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.ui.localizedLabel
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -232,9 +233,9 @@ private fun EventGroupCard(
 
     val onCount = events.count { isOn(it) }
     CollapsibleCard(
-        title = group,
+        title = localizedLabel(group),
         stateKey = "events_${if (landscape) "land" else "port"}_$group",
-        summary = "$onCount of ${events.size} on",
+        summary = stringResource(R.string.events_on_count, onCount, events.size),
         icon = iconFor(events.first()),
         initiallyExpanded = groupIndex == 0,
         searchKeyPrefix = "event.$group.",
@@ -373,7 +374,7 @@ private fun EventTileRows(
         ) {
             rowEvents.forEach { event ->
                 EventTile(
-                    title = event.shortLabel,
+                    title = localizedLabel(event.shortLabel),
                     icon = iconFor(event),
                     checked = isOn(event),
                     autoExpand = if (event.canSwitchAutoExpand) {
@@ -438,7 +439,7 @@ private fun EventNotesList(
                     if (needsLocation) {
                         onRequestLocation()
                     } else {
-                        runCatchingLogged("EventTogglesSection", "Could not open the location settings") {
+                        runCatchingLogged("EventTogglesSection", context.getString(R.string.location_settings_cannot_open)) {
                             context.startActivity(
                                 Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -521,7 +522,7 @@ private fun EventTile(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "$title settings",
+                    contentDescription = stringResource(R.string.cd_item_settings, title),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (checked) 0.85f else 0.55f),
                     modifier = Modifier.size(16.dp)
                 )

@@ -69,6 +69,8 @@ import com.agupta07505.smartisland.ui.search.searchAnchor
 import com.agupta07505.smartisland.util.runCatchingLogged
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 internal fun TonalIconBadge(
@@ -301,7 +303,7 @@ internal fun AppSearchField(
     modifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
-    clearContentDescription: String = "Clear"
+    clearContentDescription: String = stringResource(R.string.btn_clear_events)
 ) {
     val isGlass = LocalLiquidGlass.current
     OutlinedTextField(

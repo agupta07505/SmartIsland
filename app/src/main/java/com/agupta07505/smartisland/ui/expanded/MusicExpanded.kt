@@ -568,7 +568,7 @@ private fun BoxScope.MusicArtworkBackdrop(artworkImage: ImageBitmap, notchFadeAl
     }
     Image(
         bitmap = artworkImage,
-        contentDescription = "Album artwork background",
+        contentDescription = stringResource(R.string.cd_album_bg),
         contentScale = ContentScale.Crop,
             filterQuality = FilterQuality.High,
         modifier = Modifier.matchParentSize()
@@ -655,7 +655,7 @@ private fun MusicTitleRow(
         MusicCover(cover, palette)
         Column(Modifier.weight(1f)) {
             Text(
-                notification?.title?.takeIf { it.isNotBlank() } ?: "Song",
+                notification?.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.media_song),
                 color = palette.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -668,7 +668,7 @@ private fun MusicTitleRow(
             ) {
                 if (isExplicit) ExplicitBadge(palette.textSecondary)
                 Text(
-                    notification?.text?.takeIf { it.isNotBlank() } ?: notification?.appName ?: "Artist",
+                    notification?.text?.takeIf { it.isNotBlank() } ?: notification?.appName ?: stringResource(R.string.media_artist),
                     color = palette.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -753,7 +753,7 @@ private fun MusicControlsRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (controls.hasPrevious) {
-            MediaShadeIconButton(Icons.Rounded.SkipPrevious, "Previous", onClick = {
+            MediaShadeIconButton(Icons.Rounded.SkipPrevious, stringResource(R.string.media_previous), onClick = {
                 resetTimer()
                 if (controller != null) {
                     runCatchingLogged(TAG, "Failed to skipToPrevious") {
@@ -777,7 +777,7 @@ private fun MusicControlsRow(
             resetTimer = resetTimer
         )
         if (controls.hasNext) {
-            MediaShadeIconButton(Icons.Rounded.SkipNext, "Next", onClick = {
+            MediaShadeIconButton(Icons.Rounded.SkipNext, stringResource(R.string.media_next), onClick = {
                 resetTimer()
                 if (controller != null) {
                     runCatchingLogged(TAG, "Failed to skipToNext") {

@@ -62,6 +62,8 @@ import com.agupta07505.smartisland.util.TimerClock
 import com.agupta07505.smartisland.util.TimerStopwatchParser
 import kotlinx.coroutines.delay
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 internal fun ScreenRecordingCollapsedGlyph(settings: SmartIslandSettings = SmartIslandSettings.Default,
@@ -136,9 +138,9 @@ internal fun TimerCollapsedGlyph(notification: IslandNotification?,
     val timerColor = Color(settings.timerColor)
     val isPaused = remember(notification?.key, notification?.actionIntents, notification?.text, notification?.title) {
         val resumeKeywords =
-            listOf("resume", "start", "play", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить")
+            listOf("resume", "start", "play", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить", "devam", "sürdür", "başlat")
         val pausedKeywords =
-            listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено")
+            listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено", "duraklat")
         val actions = notification?.actionIntents.orEmpty()
         actions.any { act ->
             val t = act.title.lowercase()
@@ -179,7 +181,7 @@ internal fun TimerCollapsedGlyph(notification: IslandNotification?,
         }
         Icon(
             imageVector = Icons.Rounded.HourglassBottom,
-            contentDescription = "Timer",
+            contentDescription = stringResource(R.string.utility_timer),
             tint = timerColor,
             modifier = Modifier
                 .size((sizeDp * (13f / 22f)).dp)
@@ -216,7 +218,7 @@ internal fun StopwatchCollapsedGlyph(notification: IslandNotification?,
         )
         Icon(
             imageVector = Icons.Rounded.AvTimer,
-            contentDescription = "Stopwatch",
+            contentDescription = stringResource(R.string.utility_stopwatch),
             tint = stopwatchColor,
             modifier = Modifier.size((sizeDp * (12f / 22f)).dp)
         )
@@ -228,9 +230,9 @@ internal fun TimerCountdown(notification: IslandNotification?, color: Color) {
     val isMiuiRom = OemDeviceRules.isMiuiOrHyperOs()
     val isPaused = remember(notification?.key, notification?.actionIntents, notification?.text, notification?.title) {
         val resumeKeywords =
-            listOf("resume", "start", "play", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить")
+            listOf("resume", "start", "play", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить", "devam", "sürdür", "başlat")
         val pausedKeywords =
-            listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено")
+            listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено", "duraklat")
         val actions = notification?.actionIntents.orEmpty()
         actions.any { act ->
             val t = act.title.lowercase()

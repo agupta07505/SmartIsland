@@ -384,7 +384,7 @@ private fun RestoreBackupDialog(
 ) {
     val dateStr = metadata?.let {
         SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(it.timestamp))
-    } ?: "Unknown"
+    } ?: stringResource(R.string.unknown_value)
 
     ConfirmDialog(
         icon = {

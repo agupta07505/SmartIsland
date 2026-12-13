@@ -61,6 +61,8 @@ import com.agupta07505.smartisland.ui.glass.Card
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 internal fun HistoryDayHeader(dateHeader: String, count: Int) {
@@ -209,7 +211,7 @@ private fun HistoryItemHeader(
         ) {
             Icon(
                 Icons.Rounded.Delete,
-                contentDescription = "Delete entry",
+                contentDescription = stringResource(R.string.cd_delete_entry),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.size(16.dp)
             )
@@ -247,7 +249,7 @@ private fun HistoryItemBody(
 
     if (entry.text.length > 120 || entry.title.length > 80) {
         Text(
-            text = if (isExpanded) "Show less" else "Show more",
+            text = if (isExpanded) stringResource(R.string.show_less) else stringResource(R.string.show_more),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
@@ -300,7 +302,7 @@ private fun HistoryItemButtons(
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     context.startActivity(launchIntent)
                 } else {
-                    context.showToast("App not installed")
+                    context.showToast(context.getString(R.string.history_app_not_installed))
                 }
             },
             shape = RoundedCornerShape(8.dp),
@@ -309,7 +311,7 @@ private fun HistoryItemButtons(
         ) {
             Icon(Icons.AutoMirrored.Rounded.Launch, contentDescription = null, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Open App", fontSize = 11.sp)
+            Text(stringResource(R.string.swipe_action_open_app_title), fontSize = 11.sp)
         }
 
         OutlinedButton(
@@ -321,7 +323,7 @@ private fun HistoryItemButtons(
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 val clip = ClipData.newPlainText("SmartIsland Notification", fullText)
                 clipboard?.setPrimaryClip(clip)
-                context.showToast("Notification text copied")
+                context.showToast(context.getString(R.string.history_text_copied))
             },
             shape = RoundedCornerShape(8.dp),
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
@@ -329,7 +331,7 @@ private fun HistoryItemButtons(
         ) {
             Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Copy", fontSize = 11.sp)
+            Text(stringResource(R.string.selection_copy), fontSize = 11.sp)
         }
     }
 }

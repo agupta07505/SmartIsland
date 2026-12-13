@@ -36,6 +36,7 @@ import com.agupta07505.smartisland.util.GitHubContributor
 import com.agupta07505.smartisland.util.GitHubReleaseItem
 import com.agupta07505.smartisland.util.runCatchingLogged
 import kotlinx.coroutines.launch
+import com.agupta07505.smartisland.R
 
 private const val TAG = "UpdatesAndDownloads"
 
@@ -137,7 +138,7 @@ fun UpdatesAndDownloadsSection(
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))
                 runCatchingLogged(TAG, "Failed to open APK URL") {
                     context.startActivity(intent)
-                } ?: context.showToast("Cannot open download link")
+                } ?: context.showToast(context.getString(R.string.download_link_cannot_open))
             }
         )
 

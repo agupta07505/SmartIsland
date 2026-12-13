@@ -43,6 +43,8 @@ import com.agupta07505.smartisland.model.CardSteps
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.NotificationMedia
 import com.agupta07505.smartisland.ui.bounceClick
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 // row height (the picture fills it) and widest picture in the preview step
 internal val PREVIEW_ROW_HEIGHT = 96.dp
@@ -171,7 +173,7 @@ internal fun ExpandedMediaViewer(
         ) {
             Icon(
                 imageVector = Icons.Rounded.KeyboardArrowUp,
-                contentDescription = "Close picture",
+                contentDescription = stringResource(R.string.cd_close_picture),
                 tint = Color.White,
                 modifier = Modifier.size(22.dp)
             )

@@ -115,12 +115,12 @@ object CallStyleExtras {
 
     private val CONNECTING_PHRASES = listOf(
         "calling", "dialing", "dialling", "connecting", "ringing", "outgoing call", "outgoing",
-        "calling now", "llamando", "marcando", "chamando", "呼叫中", "正在呼叫", "拨号中", "発信中", "вызов"
+        "calling now", "llamando", "marcando", "chamando", "呼叫中", "正在呼叫", "拨号中", "発信中", "вызов", "aranıyor", "çalıyor"
     )
 
     private val INCOMING_WORDS = listOf(
         "incoming", "ringing", "is calling", "calling you", "llamada entrante", "appel entrant",
-        "eingehender anruf", "来电", "着信", "входящий"
+        "eingehender anruf", "来电", "着信", "входящий", "gelen arama", "sizi arıyor"
     )
 
     fun callerName(n: Notification): String? =

@@ -34,6 +34,8 @@ import com.agupta07505.smartisland.ui.rememberRecordingSeconds
 import com.agupta07505.smartisland.util.OemDeviceRules
 import com.agupta07505.smartisland.util.TimerStopwatchParser
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun StopwatchExpanded(
@@ -72,7 +74,7 @@ private fun StopwatchExpandedMiui(
 ) {
     val stopwatchColor = Color(settings.stopwatchColor)
 
-    val resumeKeywords = remember { listOf("resume", "start", "play", "unpause", "weiter", "reanudar") }
+    val resumeKeywords = remember { listOf("resume", "start", "play", "unpause", "weiter", "reanudar", "devam", "sürdür", "başlat") }
     val pauseKeywords = remember { listOf("pause", "pausa", "pausar", "sospendi", "रोकें", "暂停") }
 
     val startTime = notification?.timeMillis ?: remember { System.currentTimeMillis() }
@@ -173,7 +175,7 @@ private fun StopwatchExpandedMiui(
 
     RingGlanceRow(
         glyph = Icons.Rounded.AvTimer,
-        glyphDescription = "Stopwatch",
+        glyphDescription = stringResource(R.string.utility_stopwatch),
         fraction = (elapsedSeconds % 60L).toFloat() / 60f,
         accent = stopwatchColor,
         big = displayTime,
@@ -197,13 +199,14 @@ private fun StopwatchExpandedMiui(
     )
 }
 
+@Composable
 private fun miuiStopwatchSubtitle(isPaused: Boolean, lapCount: Int, notification: IslandNotification?): String {
     val notifText = notification?.text.orEmpty()
     val notifTitle = notification?.title.orEmpty()
     return if (isPaused) {
-        "Paused"
+        stringResource(R.string.state_paused)
     } else if (lapCount > 1) {
-        "Lap $lapCount"
+        stringResource(R.string.stopwatch_lap, lapCount)
     } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true)
         && !notifText.contains("00:")) {
         notifText
@@ -211,7 +214,7 @@ private fun miuiStopwatchSubtitle(isPaused: Boolean, lapCount: Int, notification
         && !notifTitle.contains("00:")) {
         notifTitle
     } else {
-        "Stopwatch Active"
+        stringResource(R.string.stopwatch_active)
     }
 }
 
@@ -274,7 +277,7 @@ private fun MiuiStopwatchButtons(
     )
     RingGlanceButton(
         glyph = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-        description = if (isPaused) "Resume" else "Pause",
+        description = if (isPaused) stringResource(R.string.media_resume) else stringResource(R.string.media_pause),
         onClick = {
             val currentNotification = notification
             val action = pauseAction
@@ -289,7 +292,7 @@ private fun MiuiStopwatchButtons(
     )
     RingGlanceButton(
         glyph = Icons.Rounded.Refresh,
-        description = "Reset",
+        description = stringResource(R.string.stopwatch_reset),
         onClick = {
             if (resetAction?.pendingIntent != null && notification != null) {
                 triggerAction(context, notification.packageName, resetAction.pendingIntent, resetAction.title,
@@ -331,7 +334,7 @@ private fun StopwatchExpandedCurrent(
     val notifText = notification?.text.orEmpty()
     val notifTitle = notification?.title.orEmpty()
     val subtitle = if (isPaused) {
-        "Paused"
+        stringResource(R.string.state_paused)
     } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true)
         && !notifText.contains("00:")) {
         notifText
@@ -339,7 +342,7 @@ private fun StopwatchExpandedCurrent(
         && !notifTitle.contains("00:")) {
         notifTitle
     } else {
-        "Stopwatch Active"
+        stringResource(R.string.stopwatch_active)
     }
 
     // Each button is only shown when the stopwatch app offers it
@@ -357,7 +360,7 @@ private fun StopwatchExpandedCurrent(
 
     RingGlanceRow(
         glyph = Icons.Rounded.AvTimer,
-        glyphDescription = "Stopwatch",
+        glyphDescription = stringResource(R.string.utility_stopwatch),
         // 1 turn of the ring per minute
         fraction = (elapsedSeconds % 60L).toFloat() / 60f,
         accent = stopwatchColor,

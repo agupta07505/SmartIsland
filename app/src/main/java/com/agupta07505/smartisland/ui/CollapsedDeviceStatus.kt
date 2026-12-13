@@ -69,6 +69,7 @@ import com.agupta07505.smartisland.ui.expanded.isConnectionLost
 import com.agupta07505.smartisland.ui.expanded.isWiredCategory
 import kotlinx.coroutines.delay
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
 
 @Composable
 internal fun HotspotCollapsedGlyph(notification: IslandNotification?,
@@ -84,7 +85,7 @@ internal fun HotspotCollapsedGlyph(notification: IslandNotification?,
     ) {
         Icon(
             imageVector = Icons.Rounded.WifiTethering,
-            contentDescription = "Hotspot",
+            contentDescription = stringResource(R.string.utility_hotspot),
             tint = hotspotColor,
             modifier = Modifier.size((sizeDp * (15f / 22f)).dp)
         )
@@ -185,7 +186,7 @@ internal fun ConnectionCollapsedGlyph(notification: IslandNotification?, setting
         ) { shown ->
             SlashableIcon(
                 imageVector = shown,
-                contentDescription = "Connection",
+                contentDescription = stringResource(R.string.cd_connection),
                 tint = accent,
                 slashed = StateWords.slashed(notification?.category),
                 slashAmount = slash,
@@ -232,7 +233,7 @@ fun BluetoothCollapsedRight(
     if (!settings.showBluetoothBattery || batteryLevel == null) {
         Image(
             painter = painterResource(id = R.drawable.ic_bluetooth_device),
-            contentDescription = "Bluetooth Device",
+            contentDescription = stringResource(R.string.color_bluetooth_device),
             modifier = Modifier
                 .size(settings.pillGlyphDp(20f).dp)
                 .clip(CircleShape)
@@ -273,7 +274,7 @@ fun BluetoothCollapsedRight(
                     }
                     Icon(
                         imageVector = batteryIcon,
-                        contentDescription = "Battery",
+                        contentDescription = stringResource(R.string.sbi_battery),
                         tint = batteryColor,
                         modifier = Modifier.size(13.dp)
                     )
@@ -295,7 +296,7 @@ fun BluetoothCollapsedRight(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Headphones,
-                        contentDescription = "Earbuds",
+                        contentDescription = stringResource(R.string.cd_earbuds),
                         tint = Color(settings.bluetoothColor),
                         modifier = Modifier.size((badgeDp * (13f / 20f)).dp)
                     )
@@ -358,7 +359,7 @@ internal fun VolumeCollapsedGlyph(notification: IslandNotification?, settings: S
         MorphSwap(icon, direction = direction) { shown ->
             Icon(
                 imageVector = shown,
-                contentDescription = "Volume",
+                contentDescription = stringResource(R.string.cd_volume),
                 tint = accent,
                 modifier = Modifier.size((sizeDp * (14f / 22f)).dp)
             )

@@ -70,6 +70,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 private const val PICKER_SWAP_MS = 50
 
@@ -695,7 +697,7 @@ internal fun SecondaryBubbleContent(
             ) {
                 Icon(
                     Icons.Rounded.FlashlightOn,
-                    contentDescription = "Flashlight",
+                    contentDescription = stringResource(R.string.utility_flashlight),
                     tint = Color(settings.flashlightColor),
                     modifier = Modifier.size(12.dp)
                 )

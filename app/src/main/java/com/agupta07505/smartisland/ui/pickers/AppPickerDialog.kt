@@ -136,7 +136,7 @@ fun AppPickerDialog(
             TextButton(
                 onClick = onDismiss
             ) {
-                Text("Done", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.idle_select_done), fontWeight = FontWeight.Bold)
             }
         }
     )
@@ -150,7 +150,7 @@ private fun PickerTitle(settings: SmartIslandSettings) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Select Pinned Apps",
+            text = stringResource(R.string.picker_select_pinned),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface

@@ -39,6 +39,8 @@ import com.agupta07505.smartisland.util.OemDeviceRules
 import com.agupta07505.smartisland.util.TimerClock
 import com.agupta07505.smartisland.util.TimerStopwatchParser
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun TimerExpanded(
@@ -78,13 +80,13 @@ private fun TimerExpandedMiui(
     val timerColor = Color(settings.timerColor)
 
     val resumeKeywords = remember {
-        listOf("resume", "start", "play", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить")
+        listOf("resume", "start", "play", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить", "devam", "sürdür", "başlat")
     }
     val pauseKeywords = remember {
         listOf("pause", "pausa", "pausar", "sospendi", "interrompi", "onderbreek", "stoppa", "रोकें", "暂停", "一時停止", "пауза")
     }
     val pausedKeywords = remember {
-        listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено")
+        listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено", "duraklat")
     }
     val destructiveKeywords = remember {
         listOf("stop", "reset", "cancel", "delete", "dismiss", "clear", "annuler", "abbrechen", "eliminar", "borrar")
@@ -186,7 +188,7 @@ private fun TimerExpandedMiui(
 
     RingGlanceRow(
         glyph = Icons.Rounded.HourglassBottom,
-        glyphDescription = "Timer",
+        glyphDescription = stringResource(R.string.utility_timer),
         fraction = fraction,
         accent = timerColor,
         big = displayTime,
@@ -218,7 +220,7 @@ private fun MiuiTimerButtons(
     val context = LocalContext.current
     RingGlanceButton(
         glyph = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-        description = if (isPaused) "Resume" else "Pause",
+        description = if (isPaused) stringResource(R.string.media_resume) else stringResource(R.string.media_pause),
         onClick = {
             val currentNotification = notification
             val action = pauseAction
@@ -226,7 +228,7 @@ private fun MiuiTimerButtons(
 
             if (currentNotification == null || action == null || pendingIntent == null) {
                 AppLogRecorder.w("TimerExpanded", "no Clock pause/resume action available")
-                Toast.makeText(context, "Clock Pause/Resume action unavailable", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.timer_action_unavailable), Toast.LENGTH_SHORT).show()
             } else {
                 triggerAction(context, currentNotification.packageName, pendingIntent, action.title,
                     currentNotification.contentIntent)
@@ -235,7 +237,7 @@ private fun MiuiTimerButtons(
     )
     RingGlanceButton(
         glyph = Icons.Rounded.Stop,
-        description = "Stop",
+        description = stringResource(R.string.rec_stop),
         tint = Color(0xFFEF4444),
         onClick = {
             if (stopAction?.pendingIntent != null && notification != null) {
@@ -286,7 +288,7 @@ private fun TimerExpandedCurrent(
     val timerColor = Color(settings.timerColor)
 
     val pausedKeywords = remember {
-        listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено")
+        listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено", "duraklat")
     }
 
     // the notification is the source of truth
@@ -334,7 +336,7 @@ private fun TimerExpandedCurrent(
         }
     }
 
-    // "Time's up!" only after the real deadline; the last second reads 00:00
+    // stringResource(R.string.timer_times_up) only after the real deadline; the last second reads 00:00
     var timeUp by remember(notification?.key, targetTime, isPaused) { mutableStateOf(false) }
 
     LaunchedEffect(notification?.key, targetTime, isPaused) {
@@ -389,7 +391,7 @@ private fun TimerExpandedCurrent(
 
     RingGlanceRow(
         glyph = Icons.Rounded.HourglassBottom,
-        glyphDescription = "Timer",
+        glyphDescription = stringResource(R.string.utility_timer),
         fraction = fraction,
         accent = timerColor,
         big = displayTime,
@@ -504,11 +506,12 @@ private fun startRemainingSec(notification: IslandNotification?, exact: Boolean,
     return rem
 }
 
+@Composable
 private fun timerSubtitleFor(showTimeUp: Boolean, isPaused: Boolean, notification: IslandNotification?): String {
     return if (showTimeUp) {
-        "Time's up!"
+        stringResource(R.string.timer_times_up)
     } else if (isPaused) {
-        "Paused"
+        stringResource(R.string.state_paused)
     } else {
         val notifTitle = notification?.title.orEmpty()
         val notifText = notification?.text.orEmpty()
@@ -519,7 +522,7 @@ private fun timerSubtitleFor(showTimeUp: Boolean, isPaused: Boolean, notificatio
             && !notifText.matches(ClockOnlyRegex)) {
             notifText
         } else {
-            "Timer Active"
+            stringResource(R.string.timer_active)
         }
     }
 }

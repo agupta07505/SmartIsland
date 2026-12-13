@@ -114,7 +114,7 @@ internal fun HistoryMasterCard(
                     Column {
                         SettingsGroupTitle(stringResource(R.string.history_title))
                          Text(
-                             text = if (enabled) "Saving history • Private on device" else "Disabled",
+                             text = if (enabled) stringResource(R.string.history_saving) else stringResource(R.string.history_disabled),
                              style = MaterialTheme.typography.bodySmall,
                              color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                          )
@@ -308,19 +308,19 @@ private fun RetentionRow(
             ) {
                 Icon(
                     Icons.Rounded.FilterList,
-                    contentDescription = "Auto-delete period",
+                    contentDescription = stringResource(R.string.cd_auto_delete_period),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = when (retentionHours) {
-                        24 -> "24 Hours"
-                        72 -> "3 Days"
-                        168 -> "7 Days"
-                        720 -> "30 Days"
-                        -1 -> "Forever"
-                        else -> "3 Days"
+                        24 -> stringResource(R.string.retention_short_24h)
+                        72 -> stringResource(R.string.retention_short_3d)
+                        168 -> stringResource(R.string.retention_short_7d)
+                        720 -> stringResource(R.string.retention_short_30d)
+                        -1 -> stringResource(R.string.retention_short_forever)
+                        else -> stringResource(R.string.retention_short_3d)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium
@@ -347,7 +347,7 @@ private fun RetentionRow(
                             {
                                 Icon(
                                     Icons.Rounded.Check,
-                                    contentDescription = "Selected",
+                                    contentDescription = stringResource(R.string.cd_selected),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -466,7 +466,7 @@ private fun ActiveFilterBadge(appName: String, onClear: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Filter: $appName",
+                text = stringResource(R.string.history_filter, appName),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -475,7 +475,7 @@ private fun ActiveFilterBadge(appName: String, onClear: () -> Unit) {
                 onClick = onClear,
                 modifier = Modifier.size(20.dp)
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = "Clear app filter",
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear_app_filter),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
             }
         }
@@ -500,9 +500,9 @@ private fun HistorySummaryRow(
         Text(
             text = if (selectedPackage != null) {
                 val activeName = appSummaries.find { it.packageName == selectedPackage }?.appName ?: selectedPackage
-                "$activeName: $filteredCount logs"
+                stringResource(R.string.history_app_logs, activeName, filteredCount)
             } else {
-                "$filteredCount saved"
+                stringResource(R.string.history_saved_count, filteredCount)
             },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
