@@ -242,6 +242,9 @@ internal fun CollapsedGlyphContent(
         IslandMode.Bluetooth -> {
             ConnectionCollapsedGlyph(notification = notification, settings = settings)
         }
+        IslandMode.Volume -> {
+            VolumeCollapsedGlyph(notification = notification, settings = settings)
+        }
         IslandMode.Flashlight -> {
             val sizeDp = settings.pillGlyphDp(22f)
             Box(
@@ -350,6 +353,9 @@ internal fun CollapsedValueContent(
         }
         IslandMode.Bluetooth -> {
             BluetoothCollapsedRight(notification = notification, settings = settings)
+        }
+        IslandMode.Volume -> {
+            VolumeCollapsedRight(notification = notification, settings = settings)
         }
         IslandMode.Flashlight -> {
             Text(

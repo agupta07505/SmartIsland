@@ -682,6 +682,9 @@ internal fun SecondaryBubbleContent(
         IslandMode.Bluetooth -> {
             ConnectionCollapsedGlyph(notification = notification, settings = settings)
         }
+        IslandMode.Volume -> {
+            VolumeCollapsedGlyph(notification = notification, settings = settings)
+        }
         IslandMode.Flashlight -> {
             Box(
                 modifier = Modifier

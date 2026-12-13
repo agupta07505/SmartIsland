@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.IntOffset
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.RingerMorph
+import com.agupta07505.smartisland.model.VolumeStates
 import com.agupta07505.smartisland.util.SystemAnimScale
 
 /**
@@ -38,8 +39,9 @@ import com.agupta07505.smartisland.util.SystemAnimScale
  */
 internal const val PULSE_MORPH_MS = 260
 
-/** Whether [this] card can be one half of an opposite pair, the system cards of the battery and the connections. */
-internal fun IslandNotification.canMorph(): Boolean = mode == IslandMode.Battery || mode == IslandMode.Bluetooth
+/** Whether [this] card can be one half of an opposite pair or multi-step morph (battery, connections, volume). */
+internal fun IslandNotification.canMorph(): Boolean =
+    mode == IslandMode.Battery || mode == IslandMode.Bluetooth || mode == IslandMode.Volume
 
 /** The animation of 1 morph step, a snap when the system animations are off. */
 @Composable
@@ -58,7 +60,13 @@ internal fun morphColor(target: Color): Color =
 @Composable
 internal fun rememberMorphDirection(category: String?): Int {
     val last = remember { arrayOf(category) }
-    val direction = RingerMorph.direction(last[0], category)
+    val prev = last[0]
+    val direction = if (prev == category) {
+        0
+    } else {
+        VolumeStates.parseCategory(category)?.direction?.sign
+            ?: RingerMorph.direction(prev, category)
+    }
     SideEffect { last[0] = category }
     return direction
 }

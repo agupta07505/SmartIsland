@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AirplanemodeActive
 import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.Backup
@@ -135,6 +136,7 @@ internal fun iconFor(event: IslandEvent): ImageVector = when (event) {
     IslandEvent.SILENT -> Icons.Rounded.VolumeOff
     IslandEvent.DND -> Icons.Rounded.DoNotDisturbOn
     IslandEvent.MODE -> Icons.Rounded.DirectionsCar
+    IslandEvent.VOLUME -> Icons.AutoMirrored.Rounded.VolumeUp
     IslandEvent.CALL -> Icons.Rounded.Call
     IslandEvent.CALL_ENDED -> Icons.Rounded.CallEnd
     IslandEvent.MUSIC -> Icons.Rounded.MusicNote

@@ -225,11 +225,13 @@ private fun ClockBatteryAlarmEffect(
         if (!wantsTime && !wantsBattery && !wantsAlarm) return@DisposableEffect onDispose { }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, intent: Intent?) {
-                when (intent?.action) {
-                    Intent.ACTION_TIME_TICK, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED ->
-                        data.nowMs = System.currentTimeMillis()
-                    Intent.ACTION_BATTERY_CHANGED -> readBattery(context, data, intent)
-                    AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED -> data.nextAlarmMs = nextAlarmMs(context)
+                runCatchingLogged("IdleWidgetData", "Idle widget broadcast failed") {
+                    when (intent?.action) {
+                        Intent.ACTION_TIME_TICK, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED ->
+                            data.nowMs = System.currentTimeMillis()
+                        Intent.ACTION_BATTERY_CHANGED -> readBattery(context, data, intent)
+                        AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED -> data.nextAlarmMs = nextAlarmMs(context)
+                    }
                 }
             }
         }
@@ -244,11 +246,16 @@ private fun ClockBatteryAlarmEffect(
         }
         // Whatever the clock showed while the widgets were off is stale
         data.nowMs = System.currentTimeMillis()
-        if (wantsAlarm) data.nextAlarmMs = nextAlarmMs(context)
+        if (wantsAlarm) {
+            data.nextAlarmMs = runCatchingLogged("IdleWidgetData", "Reading next alarm failed") { nextAlarmMs(context) } ?: 0L
+        }
         // a sticky broadcast (the battery one) answers the registration itself
-        val sticky = ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
-        if (wantsBattery && sticky != null && sticky.action == Intent.ACTION_BATTERY_CHANGED) readBattery(context, data,
-            sticky)
+        val sticky = runCatchingLogged("IdleWidgetData", "Could not register the idle receiver") {
+            ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        }
+        if (wantsBattery && sticky != null && sticky.action == Intent.ACTION_BATTERY_CHANGED) {
+            runCatchingLogged("IdleWidgetData", "Reading initial battery state failed") { readBattery(context, data, sticky) }
+        }
         onDispose { runCatchingLogged("IdleWidgetData", "Could not unregister the battery receiver") { context.unregisterReceiver(receiver) } }
     }
 }
@@ -262,8 +269,10 @@ private fun CalendarEffect(context: Context, data: IdleWidgetData, wantsCalendar
             return@LaunchedEffect
         }
         while (true) {
-            val event = withContext(Dispatchers.IO) { CalendarReader.nextEvent(context, System.currentTimeMillis()) }
-            if (event != data.nextEvent) data.nextEvent = event
+            runSuspendCatchingLogged("IdleWidgetData", "Calendar query failed") {
+                val event = withContext(Dispatchers.IO) { CalendarReader.nextEvent(context, System.currentTimeMillis()) }
+                if (event != data.nextEvent) data.nextEvent = event
+            }
             delay(CALENDAR_POLL_MS)
         }
     }

@@ -136,6 +136,7 @@ object PulsePeak {
         IslandMode.Hotspot ->
             ValueKind.Text to PulseValueText.hotspot(HotspotText.parseDeviceCountOrNull(card.title, card.text))
         IslandMode.Bluetooth -> bluetoothLevel(card)?.let { ValueKind.Reading to "$it%" } ?: (ValueKind.Icon to "")
+        IslandMode.Volume -> ValueKind.Text to "${VolumeStates.percentOf(card)}%"
         else -> ValueKind.Text to card.text
     }
 
@@ -143,7 +144,7 @@ object PulsePeak {
         IslandEvent.PLUGGED_IN, IslandEvent.PLUGGED_OUT, IslandEvent.FULLY_CHARGED, IslandEvent.LOW_BATTERY,
         IslandEvent.BLUETOOTH, IslandEvent.MUSIC, IslandEvent.NAVIGATION, IslandEvent.LIVE_ACTIVITY,
         IslandEvent.DOWNLOAD, IslandEvent.UPLOAD, IslandEvent.BACKUP, IslandEvent.FILE_COPY_MOVE,
-        IslandEvent.FILE_DELETE, IslandEvent.APP_INSTALL, IslandEvent.TIMER -> true
+        IslandEvent.FILE_DELETE, IslandEvent.APP_INSTALL, IslandEvent.TIMER, IslandEvent.VOLUME -> true
         else -> false
     }
 
@@ -159,6 +160,7 @@ object PulsePeak {
             }
             IslandMode.Timer -> TimerRings.fraction(card, nowMs = nowMs)
             IslandMode.Navigation -> null
+            IslandMode.Volume -> VolumeStates.fractionOf(card)
             else -> percentOf(card)?.let { it / 100f }
         }
     }

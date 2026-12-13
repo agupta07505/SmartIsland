@@ -154,7 +154,8 @@ internal fun SmoothCircularRingProgress(
     val ringAlpha = LocalGlyphRingAlpha.current
     Canvas(modifier = modifier.graphicsLayer { alpha = ringAlpha() }) {
         val strokeWidth = strokeWidthDp.dp.toPx()
-        val diameter = size.minDimension - strokeWidth
+        val diameter = (size.minDimension - strokeWidth).coerceAtLeast(0f)
+        if (diameter <= 0f) return@Canvas
         val topLeftOffset = Offset(strokeWidth / 2f, strokeWidth / 2f)
         val arcSize = Size(diameter, diameter)
 

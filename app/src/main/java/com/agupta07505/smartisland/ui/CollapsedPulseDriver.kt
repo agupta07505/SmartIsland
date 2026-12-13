@@ -197,6 +197,9 @@ internal class CollapsedPulseDriver(
         }
     }
 
-    private fun IslandNotification.contentToken() =
-        if (mode == IslandMode.Music) Pair(title, text).hashCode() else Triple(timeMillis, title, text).hashCode()
+    private fun IslandNotification.contentToken() = when (mode) {
+        IslandMode.Music -> Pair(title, text).hashCode()
+        IslandMode.Volume -> listOf(timeMillis, title, text, progress, progressMax, category).hashCode()
+        else -> Triple(timeMillis, title, text).hashCode()
+    }
 }

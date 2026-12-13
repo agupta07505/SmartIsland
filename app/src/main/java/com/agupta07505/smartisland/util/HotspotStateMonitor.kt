@@ -44,33 +44,43 @@ class HotspotStateMonitor(
         if (receiver != null) return
         val r = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, intent: Intent?) {
-                broadcastSeen = true
-                when (intent?.getIntExtra(EXTRA_AP_STATE, -1)) {
-                    AP_ENABLED -> setOn(true)
-                    AP_DISABLED, AP_FAILED -> setOn(false)
+                runCatchingLogged(TAG, "Hotspot broadcast handling failed") {
+                    broadcastSeen = true
+                    when (intent?.getIntExtra(EXTRA_AP_STATE, -1)) {
+                        AP_ENABLED -> setOn(true)
+                        AP_DISABLED, AP_FAILED -> setOn(false)
+                    }
                 }
             }
         }
         try {
             ContextCompat.registerReceiver(context, r, IntentFilter(ACTION_AP_STATE), ContextCompat.RECEIVER_EXPORTED)
+            receiver = r
         } catch (e: Exception) {
             AppLogRecorder.e(TAG, "register AP-state receiver failed", e)
         }
-        receiver = r
-        HotspotSettingsAutomation.onCount = { count -> scope.launch { updateClients(count) } }
+        HotspotSettingsAutomation.onCount = { count ->
+            scope.launch { runSuspendCatchingLogged(TAG, "Hotspot client count update failed") { updateClients(count) } }
+        }
         HotspotSettingsAutomation.onToggled = {
             scope.launch {
-                delay(TOGGLE_RECHECK_MS)
-                setOn(withContext(Dispatchers.IO) { tetherInterfaceUp() })
+                runSuspendCatchingLogged(TAG, "Hotspot toggle recheck failed") {
+                    delay(TOGGLE_RECHECK_MS)
+                    setOn(withContext(Dispatchers.IO) { tetherInterfaceUp() })
+                }
             }
         }
         pollJob = scope.launch {
-            setOn(withContext(Dispatchers.IO) { tetherInterfaceUp() }, startup = true)
+            runSuspendCatchingLogged(TAG, "Hotspot startup check failed") {
+                setOn(withContext(Dispatchers.IO) { tetherInterfaceUp() }, startup = true)
+            }
             while (true) {
                 delay(POLL_MS)
-                if (!broadcastSeen) setOn(withContext(Dispatchers.IO) { tetherInterfaceUp() })
-                reconcile(startup = false)
-                if (on) HotspotClients.read()?.let { updateClients(it) }
+                runSuspendCatchingLogged(TAG, "Hotspot poll iteration failed") {
+                    if (!broadcastSeen) setOn(withContext(Dispatchers.IO) { tetherInterfaceUp() })
+                    reconcile(startup = false)
+                    if (on) HotspotClients.read()?.let { updateClients(it) }
+                }
             }
         }
     }
@@ -99,7 +109,13 @@ class HotspotStateMonitor(
             clients = null
         }
         reconcile(startup)
-        if (value) scope.launch { HotspotClients.read()?.let { updateClients(it) } }
+        if (value) {
+            scope.launch {
+                runSuspendCatchingLogged(TAG, "Hotspot client read failed") {
+                    HotspotClients.read()?.let { updateClients(it) }
+                }
+            }
+        }
     }
 
     private fun updateClients(count: Int?) {

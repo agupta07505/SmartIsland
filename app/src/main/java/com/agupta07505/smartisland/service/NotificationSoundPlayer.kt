@@ -27,6 +27,7 @@ import com.agupta07505.smartisland.util.AppEventRules
 import com.agupta07505.smartisland.util.AppLogRecorder
 import com.agupta07505.smartisland.util.runCatchingLogged
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -125,7 +126,11 @@ internal class NotificationSoundPlayer(
     private val ranking: () -> RankingMap?,
     private val blockedByDoNotDisturb: (StatusBarNotification, CapturedNotificationRanking?) -> Boolean
 ) {
-    private val playScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    private val playExceptionHandler = CoroutineExceptionHandler { _, error ->
+        AppLogRecorder.e(TAG, "Unhandled sound playback failure", error)
+    }
+
+    private val playScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1) + playExceptionHandler)
     private val lastPlayedByKey = ConcurrentHashMap<String, Long>()
     private val lastPlayedByApp = ConcurrentHashMap<String, Long>()
     private val activePlayers: MutableSet<MediaPlayer> = Collections.synchronizedSet(LinkedHashSet())

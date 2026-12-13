@@ -16,6 +16,8 @@ object IslandTimings {
 
     const val CONNECTIVITY_CARD_MS = 2_500L
 
+    const val VOLUME_CARD_MS = 2_200L
+
     const val DISCONNECT_CARD_MS = 3_200L
 
     /** Finished transfer (download, backup, copy, ...) lingers this long. */

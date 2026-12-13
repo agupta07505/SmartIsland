@@ -105,6 +105,7 @@ import com.agupta07505.smartisland.util.MediaOutputRules
 import com.agupta07505.smartisland.util.MediaOutputSwitcher
 import com.agupta07505.smartisland.util.MusicLyricsRepository
 import com.agupta07505.smartisland.util.runCatchingLogged
+import com.agupta07505.smartisland.util.runSuspendCatchingLogged
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -203,10 +204,16 @@ fun MusicExpanded(
                 mediaMetadata = metadata
             }
         }
-        playbackState = controller.playbackState
-        mediaMetadata = controller.metadata
-        controller.registerCallback(callback)
-        onDispose { controller.unregisterCallback(callback) }
+        runCatchingLogged(TAG, "MediaController callback registration failed") {
+            playbackState = controller.playbackState
+            mediaMetadata = controller.metadata
+            controller.registerCallback(callback)
+        }
+        onDispose {
+            runCatchingLogged(TAG, "MediaController callback unregistration failed") {
+                controller.unregisterCallback(callback)
+            }
+        }
     }
     val mediaOutput = rememberMediaOutput(controller)
     val outputScope = rememberCoroutineScope()
@@ -415,10 +422,12 @@ private fun rememberMusicLyrics(
             value = null
             return@produceState
         }
-        val cached = MusicLyricsRepository.cached(query)
+        val cached = runCatchingLogged(TAG, "Music lyrics cache lookup failed") { MusicLyricsRepository.cached(query) }
         value = cached
         if (cached != null) return@produceState
-        value = MusicLyricsRepository.getSyncedLyrics(query, networkAllowed)
+        value = runSuspendCatchingLogged(TAG, "Music lyrics lookup failed") {
+            MusicLyricsRepository.getSyncedLyrics(query, networkAllowed)
+        }
     }
 }
 

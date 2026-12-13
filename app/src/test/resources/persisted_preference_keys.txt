@@ -157,6 +157,7 @@ long screen_recording_color
 long stopwatch_color
 long timer_color
 long transfer_color
+long volume_color
 string anim_speed_landscape
 string anim_speed_portrait
 string app_face_id_style

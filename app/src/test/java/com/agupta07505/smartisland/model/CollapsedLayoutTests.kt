@@ -188,4 +188,15 @@ class CollapsedSlotPlanTest {
         assertEquals(cameraBandFor(112f, null, 0f), none.band)
         assertEquals(SlotSide.Both, none.side)
     }
+
+    @Test fun narrowCentredPillKeepsGlyphOnLeftWithoutSwapping() {
+        for (offset in listOf(-3.5f, -0.5f, -0.001f, 0f, 0.001f, 0.5f, 3.5f)) {
+            for (width in 180 downTo 76) {
+                val w = width.toFloat()
+                val plan = CollapsedSlots.plan(w, w / 2f + offset, 24f)
+                assertEquals("w=$w offset=$offset", SlotSide.Both, plan.side)
+                assertTrue("w=$w offset=$offset glyph=${plan.glyphStartDp}", plan.glyphStartDp in 0f..SLOT_START_PADDING_DP)
+            }
+        }
+    }
 }

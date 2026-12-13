@@ -216,6 +216,8 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
             SmartIslandSettings.Default.timerColor)
     suspend fun setStopwatchColor(value: Long) = putColor(SettingsKeys.StopwatchColor, value,
             SmartIslandSettings.Default.stopwatchColor)
+    suspend fun setVolumeColor(value: Long) = putColor(SettingsKeys.VolumeColor, value,
+            SmartIslandSettings.Default.volumeColor)
     /** Gives [eventId] a colour of its own; an unknown event or a zero colour changes nothing. */
     suspend fun setEventColor(eventId: String, value: Long) = editSafely {
         val next = EventColors.decode(it[SettingsKeys.EventColors]).toMutableMap()

@@ -15,6 +15,7 @@ import com.agupta07505.smartisland.util.ConnectivityEventMonitor
 import com.agupta07505.smartisland.util.DeviceStateEventMonitor
 import com.agupta07505.smartisland.util.HotspotStateMonitor
 import com.agupta07505.smartisland.util.TransferSpeedMonitor
+import com.agupta07505.smartisland.util.VolumeEventMonitor
 import com.agupta07505.smartisland.util.WiredDeviceEventMonitor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -24,13 +25,15 @@ internal class OverlayEventMonitors(
     private val scope: CoroutineScope,
     private val repository: INotificationRepository,
     private val settings: () -> SmartIslandSettings,
-    private val shadeOpen: StateFlow<Boolean>
+    private val shadeOpen: StateFlow<Boolean>,
+    private val isVolumeCardExpanded: () -> Boolean = { false }
 ) {
     private var connectivity: ConnectivityEventMonitor? = null
     private var wiredDevice: WiredDeviceEventMonitor? = null
     private var deviceState: DeviceStateEventMonitor? = null
     private var hotspot: HotspotStateMonitor? = null
     private var transferSpeed: TransferSpeedMonitor? = null
+    private var volume: VolumeEventMonitor? = null
 
     fun start() {
         connectivity = ConnectivityEventMonitor(
@@ -63,6 +66,15 @@ internal class OverlayEventMonitors(
             shadeOpen = shadeOpen
         ).also { it.start() }
 
+        volume = VolumeEventMonitor(
+            context = context,
+            scope = scope,
+            repository = repository,
+            settingsProvider = settings,
+            shadeOpen = shadeOpen,
+            isVolumeCardExpanded = isVolumeCardExpanded
+        ).also { it.start() }
+
         transferSpeed = TransferSpeedMonitor(
             context = context,
             scope = scope,
@@ -76,6 +88,10 @@ internal class OverlayEventMonitors(
         ).also { it.start() }
     }
 
+    fun onVolumeKeyPressed(keyCode: Int) {
+        volume?.onVolumeKeyPressed(keyCode)
+    }
+
     fun stop() {
         connectivity?.stop()
         connectivity = null
@@ -87,5 +103,7 @@ internal class OverlayEventMonitors(
         hotspot = null
         transferSpeed?.stop()
         transferSpeed = null
+        volume?.stop()
+        volume = null
     }
 }

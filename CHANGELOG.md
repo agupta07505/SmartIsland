@@ -4,6 +4,13 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [7.9.1] - 2026-12-13
+
+### Fixed
+- Guarded background monitors, synced lyrics fetches, overlay internal insets reflection, tile service coroutines, and broadcast receivers against unexpected runtime exceptions.
+- Fixed collapsed pill icon position swapping between left and right when reducing the pill width around a centered camera cutout.
+- Bumped application version to `v7.9.1` (`versionCode = 11`).
+
 ## [7.9.0] - 2026-12-11
 
 ### Highlights (v7.9.0)

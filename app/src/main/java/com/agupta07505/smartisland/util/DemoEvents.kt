@@ -21,8 +21,12 @@ import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
 import com.agupta07505.smartisland.model.IslandTimings
 import com.agupta07505.smartisland.model.ModeKind
+import com.agupta07505.smartisland.model.VolumeDirection
+import com.agupta07505.smartisland.model.VolumeStates
+import com.agupta07505.smartisland.model.VolumeStream
 import com.agupta07505.smartisland.model.ModeStatus
 import com.agupta07505.smartisland.model.TransferKind
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,7 +38,11 @@ import java.util.concurrent.ConcurrentHashMap
 object DemoEvents {
     const val KEY_PREFIX = "demo_"
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val exceptionHandler = CoroutineExceptionHandler { _, error ->
+        AppLogRecorder.e("DemoEvents", "Demo event coroutine failed", error)
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main + exceptionHandler)
     private val dismissJobs = ConcurrentHashMap<String, Job>()
 
     /** Events with a sample card. Face ID is an animation, so it is listed but returns none. */
@@ -63,9 +71,11 @@ object DemoEvents {
         val lifetime = lifetimeMs(event, batteryWarningMs)
         if (lifetime > 0L) {
             dismissJobs[card.key] = scope.launch {
-                delay(lifetime)
-                repo.removeNotification(card.key)
-                dismissJobs.remove(card.key)
+                runSuspendCatchingLogged("DemoEvents", "Demo card auto-dismiss failed") {
+                    delay(lifetime)
+                    repo.removeNotification(card.key)
+                    dismissJobs.remove(card.key)
+                }
             }
         }
     }
@@ -97,6 +107,7 @@ object DemoEvents {
             IslandTimings.CONNECTIVITY_CARD_MS
         IslandEvent.WIFI_DISCONNECTED, IslandEvent.VPN_DISCONNECTED,
         IslandEvent.USB_DISCONNECTED, IslandEvent.HEADPHONES_DISCONNECTED -> IslandTimings.DISCONNECT_CARD_MS
+        IslandEvent.VOLUME -> IslandTimings.VOLUME_CARD_MS
         else -> 0L
     }
 
@@ -186,6 +197,23 @@ private class DemoCards(private val key: String, private val now: Long, private 
             title = "Hotspot on", text = "2 devices connected",
             actionIntents = listOf(button("Turn off")),
             mode = IslandMode.Hotspot, timeMillis = now
+        )
+        IslandEvent.VOLUME -> IslandNotification(
+            key = key,
+            packageName = "com.android.systemui",
+            appName = "System",
+            title = VolumeStream.Music.pulseTitle,
+            text = "67%",
+            category = VolumeStates.encodeCategory(
+                stream = VolumeStream.Music,
+                direction = VolumeDirection.Up,
+                previousPercent = 53,
+                muted = false
+            ),
+            progress = 10,
+            progressMax = 15,
+            mode = IslandMode.Volume,
+            timeMillis = now
         )
         else -> null
     }
