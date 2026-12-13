@@ -225,7 +225,7 @@ private fun ClockBatteryAlarmEffect(
         if (!wantsTime && !wantsBattery && !wantsAlarm) return@DisposableEffect onDispose { }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, intent: Intent?) {
-                runCatchingLogged(TAG, "Idle widget broadcast failed") {
+                runCatchingLogged("IdleWidgetData", "Idle widget broadcast failed") {
                     when (intent?.action) {
                         Intent.ACTION_TIME_TICK, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED ->
                             data.nowMs = System.currentTimeMillis()
@@ -247,14 +247,14 @@ private fun ClockBatteryAlarmEffect(
         // Whatever the clock showed while the widgets were off is stale
         data.nowMs = System.currentTimeMillis()
         if (wantsAlarm) {
-            data.nextAlarmMs = runCatchingLogged(TAG, "Reading next alarm failed") { nextAlarmMs(context) } ?: 0L
+            data.nextAlarmMs = runCatchingLogged("IdleWidgetData", "Reading next alarm failed") { nextAlarmMs(context) } ?: 0L
         }
         // a sticky broadcast (the battery one) answers the registration itself
-        val sticky = runCatchingLogged(TAG, "Could not register the idle receiver") {
+        val sticky = runCatchingLogged("IdleWidgetData", "Could not register the idle receiver") {
             ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         }
         if (wantsBattery && sticky != null && sticky.action == Intent.ACTION_BATTERY_CHANGED) {
-            runCatchingLogged(TAG, "Reading initial battery state failed") { readBattery(context, data, sticky) }
+            runCatchingLogged("IdleWidgetData", "Reading initial battery state failed") { readBattery(context, data, sticky) }
         }
         onDispose { runCatchingLogged("IdleWidgetData", "Could not unregister the battery receiver") { context.unregisterReceiver(receiver) } }
     }
@@ -269,7 +269,7 @@ private fun CalendarEffect(context: Context, data: IdleWidgetData, wantsCalendar
             return@LaunchedEffect
         }
         while (true) {
-            runSuspendCatchingLogged(TAG, "Calendar query failed") {
+            runSuspendCatchingLogged("IdleWidgetData", "Calendar query failed") {
                 val event = withContext(Dispatchers.IO) { CalendarReader.nextEvent(context, System.currentTimeMillis()) }
                 if (event != data.nextEvent) data.nextEvent = event
             }
