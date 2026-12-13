@@ -83,7 +83,10 @@ import com.agupta07505.smartisland.model.WeatherRules
 import com.agupta07505.smartisland.model.WidgetIslandContent
 import com.agupta07505.smartisland.model.WidgetIslandTimer
 import com.agupta07505.smartisland.util.AnimationSpeed
+import com.agupta07505.smartisland.util.AppPackageIntCodec
+import com.agupta07505.smartisland.util.AppsRules
 import com.agupta07505.smartisland.util.HapticStrength
+import com.agupta07505.smartisland.util.SoundPack
 import org.json.JSONObject
 
 internal class BackupReader(val obj: JSONObject) {
@@ -198,6 +201,13 @@ internal fun SmartIslandSettings.readJsonShortcutsAndNotificationRules(r: Backup
         disabledNotificationPackages = safeStringSet("disabledNotificationPackages",
             defaults.disabledNotificationPackages),
         disabledSoundPackages = safeStringSet("disabledSoundPackages", defaults.disabledSoundPackages),
+        mutedHapticPackages = safeStringSet("mutedHapticPackages", defaults.mutedHapticPackages),
+        appMinImportance = AppPackageIntCodec.fromJson(
+            obj.optJSONObject("appMinImportance"), AppsRules::normalizeMinImportance
+        ),
+        appCustomHeights = AppPackageIntCodec.fromJson(
+            obj.optJSONObject("appCustomHeights"), AppsRules::normalizeCustomHeightDp
+        ),
         disabledEvents = safeStringSet("disabledEvents", defaults.disabledEvents)
     )
 }
@@ -592,6 +602,8 @@ internal fun SmartIslandSettings.readJsonMotionAndInput(r: BackupReader): SmartI
         autoExpandDuringDnd = obj.optBoolean("showDuringDnd", defaults.autoExpandDuringDnd),
         hapticStrength = obj.optString("hapticStrength", defaults.hapticStrength)
             .takeIf { it in HapticStrength.VALID_IDS } ?: defaults.hapticStrength,
+        soundPack = obj.optString("soundPack", defaults.soundPack)
+            .takeIf { it in SoundPack.VALID_IDS } ?: defaults.soundPack,
         gestureSensitivity = obj.optString("gestureSensitivity", defaults.gestureSensitivity)
             .takeIf { it in GestureSensitivity.VALID_IDS } ?: defaults.gestureSensitivity,
         floatingWindowEnabled = obj.optBoolean("floatingWindowEnabled", defaults.floatingWindowEnabled),

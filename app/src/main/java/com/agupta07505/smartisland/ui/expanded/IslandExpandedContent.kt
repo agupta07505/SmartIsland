@@ -54,6 +54,7 @@ import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PickerSwap
 import com.agupta07505.smartisland.model.StepDrag
 import com.agupta07505.smartisland.model.TorchCardSize
+import com.agupta07505.smartisland.util.AppsRules
 import kotlin.math.roundToInt
 
 class CardHeightCache {
@@ -125,7 +126,7 @@ fun IslandExpandedContent(
     Column(modifier = modifier.fillMaxWidth().wrapContentHeight()) {
 
         val pageHeight = rememberPagerHeight(
-            pager, pageHeights, cardStepsAccess, mediaOpenKey, sideBySidePicker, siblingPickerOpen
+            pager, pageHeights, cardStepsAccess, mediaOpenKey, sideBySidePicker, siblingPickerOpen, settings
         )
         val currentPage = pageHeight.page
         val currentNotification = pageHeight.notification
@@ -389,6 +390,18 @@ internal fun clampCardHeightForMode(mode: IslandMode?, height: Dp): Dp = when (m
     IslandMode.Stopwatch -> height.coerceIn(72.dp, 130.dp)
     IslandMode.Volume -> height.coerceIn(72.dp, 200.dp)
     else -> height.coerceIn(80.dp, 160.dp)
+}
+
+internal fun clampCardHeightForNotification(
+    notif: IslandNotification?,
+    settings: SmartIslandSettings,
+    measuredHeight: Dp
+): Dp {
+    if (notif?.mode == IslandMode.Notification) {
+        val customDp = settings.appCustomHeights[notif.packageName]
+        if (customDp != null) return AppsRules.clampCustomHeightDp(customDp).dp
+    }
+    return clampCardHeightForMode(notif?.mode, measuredHeight)
 }
 
 internal fun cardAccentColor(notification: IslandNotification, settings: SmartIslandSettings): Color =

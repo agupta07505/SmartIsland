@@ -460,7 +460,7 @@ private fun SplitCardIsland(
                         minHeight = 0, maxHeight = Constraints.Infinity
                     )
                 )
-                val islandH = clampCardHeightForMode(splitCard.mode, placeable.height.toDp())
+                val islandH = clampCardHeightForNotification(splitCard, settings, placeable.height.toDp())
                     .roundToPx().coerceAtMost(capPx).coerceAtLeast(1)
                 layout(w, islandH) { placeable.place(0, 0) }
             }

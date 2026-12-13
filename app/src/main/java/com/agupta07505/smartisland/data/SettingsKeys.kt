@@ -257,6 +257,10 @@ internal object SettingsKeys {
     // stored under the name it had when it was a show/hide switch
     val AutoExpandDuringDnd = booleanPreferencesKey("show_during_dnd")
     val HapticStrength = stringPreferencesKey("haptic_strength")
+    val SoundPack = stringPreferencesKey("sound_pack")
+    val MutedHapticPackages = stringSetPreferencesKey("muted_haptic_packages")
+    val AppMinImportance = stringSetPreferencesKey("app_min_importance")
+    val AppCustomHeights = stringSetPreferencesKey("app_custom_heights")
     val GestureSensitivityId = stringPreferencesKey("gesture_sensitivity")
     val FloatingWindowEnabled = booleanPreferencesKey("floating_window_enabled")
     val FloatingWindowMode = stringPreferencesKey("floating_window_mode")

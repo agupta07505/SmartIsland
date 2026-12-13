@@ -43,7 +43,10 @@ import com.agupta07505.smartisland.util.AppAutoExpand
 import com.agupta07505.smartisland.util.AppLogRecorder
 import com.agupta07505.smartisland.util.BulkAppAction
 import com.agupta07505.smartisland.util.CameraCutoutDetector
+import com.agupta07505.smartisland.util.AppPackageIntCodec
+import com.agupta07505.smartisland.util.AppsRules
 import com.agupta07505.smartisland.util.HapticStrength
+import com.agupta07505.smartisland.util.SoundPack
 import com.agupta07505.smartisland.util.NetworkGate
 import com.agupta07505.smartisland.util.WeatherKeyStore
 import com.agupta07505.smartisland.util.runSuspendCatching
@@ -330,6 +333,8 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setAutoExpandDuringDnd(value: Boolean) = put(SettingsKeys.AutoExpandDuringDnd, value)
     suspend fun setHapticStrength(value: String) = putChoice(SettingsKeys.HapticStrength, value,
             HapticStrength.VALID_IDS, SmartIslandSettings.Default.hapticStrength)
+    suspend fun setSoundPack(value: String) = putChoice(SettingsKeys.SoundPack, value,
+            SoundPack.VALID_IDS, SmartIslandSettings.Default.soundPack)
     suspend fun setFloatingWindowEnabled(value: Boolean) = put(SettingsKeys.FloatingWindowEnabled, value)
     suspend fun setFloatingWindowMode(value: String) = putChoice(SettingsKeys.FloatingWindowMode, value,
             FloatingWindowMode.VALID_IDS, SmartIslandSettings.Default.floatingWindowMode)
@@ -426,18 +431,58 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setAppCooldownBypass(packageName: String, bypass: Boolean) =
             togglePackage(SettingsKeys.NotificationCooldownExcludedPackages, packageName, bypass)
 
+    suspend fun setAppHapticMuted(packageName: String, muted: Boolean) =
+            togglePackage(SettingsKeys.MutedHapticPackages, packageName, muted)
+
+    suspend fun setAppMinImportance(packageName: String, minImportance: Int) =
+            updatePackageIntRule(
+                SettingsKeys.AppMinImportance,
+                packageName,
+                AppsRules.normalizeMinImportance(minImportance),
+                AppsRules::normalizeMinImportance
+            )
+
+    suspend fun setAppCustomHeightDp(packageName: String, heightDp: Int?) =
+            updatePackageIntRule(
+                SettingsKeys.AppCustomHeights,
+                packageName,
+                heightDp?.let(AppsRules::clampCustomHeightDp),
+                AppsRules::normalizeCustomHeightDp
+            )
+
+    private suspend fun updatePackageIntRule(
+        key: Preferences.Key<Set<String>>,
+        packageName: String,
+        value: Int?,
+        normalize: (Int) -> Int?
+    ) = editSafely { prefs ->
+        if (!validPackage(packageName)) return@editSafely
+        val current = AppPackageIntCodec.decode(prefs[key], normalize).toMutableMap()
+        if (value == null) current.remove(packageName) else current[packageName] = value
+        prefs[key] = AppPackageIntCodec.encode(current, normalize)
+    }
+
     suspend fun resetApps(packages: Collection<String>) = editSafely { prefs ->
         val targets = packages.filter { pkg -> validPackage(pkg) }.toSet()
         if (targets.isEmpty()) return@editSafely
         listOf(
             SettingsKeys.DisabledNotificationPackages,
             SettingsKeys.DisabledSoundPackages,
+            SettingsKeys.MutedHapticPackages,
             SettingsKeys.NotificationCooldownExcludedPackages,
             SettingsKeys.NoExpandPackages,
             SettingsKeys.NoAutoExpandPackages,
             SettingsKeys.AutoExpandPackages,
             SettingsKeys.HideOnLockScreenPackages
         ).forEach { key -> prefs[key] = (prefs[key] ?: emptySet()) - targets }
+        listOf(
+            SettingsKeys.AppMinImportance to AppsRules::normalizeMinImportance,
+            SettingsKeys.AppCustomHeights to AppsRules::normalizeCustomHeightDp
+        ).forEach { (key, normalize) ->
+            val updated = AppPackageIntCodec.decode(prefs[key], normalize).toMutableMap()
+            targets.forEach { updated.remove(it) }
+            prefs[key] = AppPackageIntCodec.encode(updated, normalize)
+        }
     }
 
     suspend fun applyToApps(packages: Collection<String>, action: BulkAppAction) {

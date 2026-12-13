@@ -28,7 +28,10 @@ import com.agupta07505.smartisland.model.WeatherRules
 import com.agupta07505.smartisland.model.WidgetIslandContent
 import com.agupta07505.smartisland.model.WidgetIslandTimer
 import com.agupta07505.smartisland.util.AnimationSpeed
+import com.agupta07505.smartisland.util.AppPackageIntCodec
+import com.agupta07505.smartisland.util.AppsRules
 import com.agupta07505.smartisland.util.HapticStrength
+import com.agupta07505.smartisland.util.SoundPack
 import kotlin.math.roundToInt
 
 private val migrationOnlyKeys = setOf(
@@ -225,6 +228,14 @@ private fun SmartIslandSettings.readNotificationRules(prefs: Preferences): Smart
             ?: defaults.disabledNotificationPackages,
         disabledSoundPackages = prefs[SettingsKeys.DisabledSoundPackages]?.validPackages()
             ?: defaults.disabledSoundPackages,
+        mutedHapticPackages = prefs[SettingsKeys.MutedHapticPackages]?.validPackages()
+            ?: defaults.mutedHapticPackages,
+        appMinImportance = AppPackageIntCodec.decode(
+            prefs[SettingsKeys.AppMinImportance], AppsRules::normalizeMinImportance
+        ),
+        appCustomHeights = AppPackageIntCodec.decode(
+            prefs[SettingsKeys.AppCustomHeights], AppsRules::normalizeCustomHeightDp
+        ),
         disabledEvents = prefs[SettingsKeys.DisabledEvents]
             ?.filter { it.isNotBlank() && it.length <= 64 }
             ?.toSet()
@@ -414,6 +425,8 @@ private fun SmartIslandSettings.readGestures(prefs: Preferences): SmartIslandSet
         longPressAction = prefs[SettingsKeys.LongPressAction] ?: defaults.longPressAction,
         hapticStrength = prefs[SettingsKeys.HapticStrength]
             ?.takeIf { it in HapticStrength.VALID_IDS } ?: defaults.hapticStrength,
+        soundPack = prefs[SettingsKeys.SoundPack]
+            ?.takeIf { it in SoundPack.VALID_IDS } ?: defaults.soundPack,
         gestureSensitivity = prefs[SettingsKeys.GestureSensitivityId]
             ?.takeIf { it in GestureSensitivity.VALID_IDS } ?: defaults.gestureSensitivity
     )

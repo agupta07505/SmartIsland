@@ -27,7 +27,10 @@ import com.agupta07505.smartisland.model.WeatherRules
 import com.agupta07505.smartisland.model.WidgetIslandContent
 import com.agupta07505.smartisland.model.WidgetIslandTimer
 import com.agupta07505.smartisland.util.AnimationSpeed
+import com.agupta07505.smartisland.util.AppPackageIntCodec
+import com.agupta07505.smartisland.util.AppsRules
 import com.agupta07505.smartisland.util.HapticStrength
+import com.agupta07505.smartisland.util.SoundPack
 
 /** Weather API key is not written, backups never hold it. */
 internal fun writeSettings(prefs: MutablePreferences, settings: SmartIslandSettings) {
@@ -152,6 +155,13 @@ private fun SmartIslandSettings.writeNotificationRules(prefs: MutablePreferences
     prefs[SettingsKeys.NavigationEnabled] = navigationEnabled
     prefs[SettingsKeys.DisabledNotificationPackages] = disabledNotificationPackages.validPackages()
     prefs[SettingsKeys.DisabledSoundPackages] = disabledSoundPackages
+    prefs[SettingsKeys.MutedHapticPackages] = mutedHapticPackages.validPackages()
+    prefs[SettingsKeys.AppMinImportance] = AppPackageIntCodec.encode(
+        appMinImportance, AppsRules::normalizeMinImportance
+    )
+    prefs[SettingsKeys.AppCustomHeights] = AppPackageIntCodec.encode(
+        appCustomHeights, AppsRules::normalizeCustomHeightDp
+    )
     prefs[SettingsKeys.DisabledEvents] = disabledEvents.validPackages()
     prefs[SettingsKeys.DisabledEventsLandscape] = disabledEventsLandscape.validPackages()
     prefs[SettingsKeys.HideAllOnLockScreen] = hideAllOnLockScreen
@@ -290,6 +300,8 @@ private fun SmartIslandSettings.writeGestures(prefs: MutablePreferences) {
     prefs[SettingsKeys.LongPressAction] = longPressAction
     prefs[SettingsKeys.HapticStrength] = hapticStrength
         .takeIf { it in HapticStrength.VALID_IDS } ?: SmartIslandSettings.Default.hapticStrength
+    prefs[SettingsKeys.SoundPack] = soundPack
+        .takeIf { it in SoundPack.VALID_IDS } ?: SmartIslandSettings.Default.soundPack
     prefs[SettingsKeys.GestureSensitivityId] = gestureSensitivity
         .takeIf { it in GestureSensitivity.VALID_IDS } ?: SmartIslandSettings.Default.gestureSensitivity
 }

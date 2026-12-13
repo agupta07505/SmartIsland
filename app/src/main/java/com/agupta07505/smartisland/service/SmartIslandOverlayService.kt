@@ -69,6 +69,7 @@ import com.agupta07505.smartisland.util.FullscreenProbeRunner
 import com.agupta07505.smartisland.util.HotspotSettingsAutomation
 import com.agupta07505.smartisland.util.InAppStopwatch
 import com.agupta07505.smartisland.util.InAppTimer
+import com.agupta07505.smartisland.util.IslandSoundEffects
 import com.agupta07505.smartisland.util.ShadeDetector
 import com.agupta07505.smartisland.util.SilentActionGuard
 import com.agupta07505.smartisland.util.StatusBarHider
@@ -950,6 +951,7 @@ class SmartIslandOverlayService : AccessibilityService() {
             screenStateReceiverRegistered = false
         }
         torch.stop()
+        IslandSoundEffects.release()
 
         eventMonitors?.stop()
         eventMonitors = null

@@ -61,6 +61,10 @@ fun GesturesSection(
             }
 
             SettingsCard {
+                SoundPackRow(settings = settings, repository = repository)
+            }
+
+            SettingsCard {
                 FloatingWindowRow(settings = settings, repository = repository)
             }
         }

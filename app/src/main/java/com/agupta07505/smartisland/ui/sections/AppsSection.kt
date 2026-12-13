@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import android.app.NotificationManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -48,6 +50,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -94,6 +97,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /** Apps that can post island notifications, sorted by name. */
 @Composable
@@ -359,6 +363,9 @@ private fun tagLabel(tag: AppTag): Int = when (tag) {
     AppTag.NoAutoExpand -> R.string.apps_tag_no_auto_expand
     AppTag.HiddenOnLock -> R.string.apps_tag_hidden_on_lock
     AppTag.NoCooldown -> R.string.apps_tag_no_cooldown
+    AppTag.HapticMuted -> R.string.apps_tag_haptic_muted
+    AppTag.MinImportance -> R.string.apps_tag_min_importance
+    AppTag.CustomHeight -> R.string.apps_tag_custom_height
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -641,6 +648,27 @@ private fun AppSheet(
                 checked = flags.noCooldown,
                 onCheckedChange = { scope.launch { repository.setAppCooldownBypass(app.packageName, it) } }
             )
+            ToggleRowItem(
+                title = stringResource(R.string.option_app_mute_haptic),
+                subtitle = stringResource(R.string.option_app_mute_haptic_desc),
+                icon = Icons.Rounded.Vibration,
+                checked = flags.hapticMuted,
+                onCheckedChange = { scope.launch { repository.setAppHapticMuted(app.packageName, it) } }
+            )
+
+            AppSheetMinImportance(
+                app = app,
+                flags = flags,
+                repository = repository,
+                scope = scope
+            )
+
+            AppSheetCustomHeight(
+                app = app,
+                flags = flags,
+                repository = repository,
+                scope = scope
+            )
 
             AppSheetActions(flags = flags, onReset = onReset, onDismiss = onDismiss)
         }
@@ -742,6 +770,100 @@ private fun AppSheetAutoExpand(
             ),
             selected = flags.autoExpand,
             onSelect = { choice -> scope.launch { repository.setAppAutoExpand(app.packageName, choice) } }
+        )
+    }
+}
+
+@Composable
+private fun AppSheetMinImportance(
+    app: LaunchableApp,
+    flags: AppFlags,
+    repository: SmartIslandSettingsRepository,
+    scope: CoroutineScope
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.option_app_min_importance),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            text = stringResource(R.string.option_app_min_importance_desc),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            lineHeight = 14.sp
+        )
+        SegmentedOptionBar(
+            options = listOf(
+                AppsRules.APP_IMPORTANCE_UNSET to stringResource(R.string.app_importance_any),
+                NotificationManager.IMPORTANCE_LOW to stringResource(R.string.app_importance_low),
+                NotificationManager.IMPORTANCE_DEFAULT to stringResource(R.string.app_importance_default),
+                NotificationManager.IMPORTANCE_HIGH to stringResource(R.string.app_importance_high)
+            ),
+            selected = flags.minImportance,
+            onSelect = { level -> scope.launch { repository.setAppMinImportance(app.packageName, level) } }
+        )
+    }
+}
+
+@Composable
+private fun AppSheetCustomHeight(
+    app: LaunchableApp,
+    flags: AppFlags,
+    repository: SmartIslandSettingsRepository,
+    scope: CoroutineScope
+) {
+    val activeHeight = flags.customHeightDp
+    var sliderDp by remember(app.packageName, activeHeight) {
+        mutableIntStateOf(activeHeight ?: AppsRules.DEFAULT_APP_CUSTOM_HEIGHT_DP)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = stringResource(R.string.option_app_custom_height),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f)
+            )
+            if (activeHeight != null) {
+                TextButton(onClick = { scope.launch { repository.setAppCustomHeightDp(app.packageName, null) } }) {
+                    Text(stringResource(R.string.option_app_custom_height_auto))
+                }
+            }
+            Text(
+                text = if (activeHeight == null) {
+                    stringResource(R.string.option_app_custom_height_auto)
+                } else {
+                    stringResource(R.string.option_app_custom_height_dp, sliderDp)
+                },
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Text(
+            text = stringResource(
+                R.string.option_app_custom_height_desc,
+                AppsRules.MIN_APP_CARD_HEIGHT_DP,
+                AppsRules.MAX_APP_CARD_HEIGHT_DP
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            lineHeight = 14.sp
+        )
+        Slider(
+            value = sliderDp.toFloat(),
+            onValueChange = { raw ->
+                sliderDp = AppsRules.clampCustomHeightDp(raw.roundToInt())
+            },
+            onValueChangeFinished = {
+                scope.launch { repository.setAppCustomHeightDp(app.packageName, sliderDp) }
+            },
+            valueRange = AppsRules.MIN_APP_CARD_HEIGHT_DP.toFloat()..AppsRules.MAX_APP_CARD_HEIGHT_DP.toFloat()
         )
     }
 }

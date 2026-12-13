@@ -34,6 +34,7 @@ import com.agupta07505.smartisland.model.WidgetIslandTimer
 import com.agupta07505.smartisland.util.AnimationSpeed
 import com.agupta07505.smartisland.util.CustomFonts
 import com.agupta07505.smartisland.util.HapticStrength
+import com.agupta07505.smartisland.util.SoundPack
 import com.agupta07505.smartisland.util.StatusBarPlan
 import com.agupta07505.smartisland.util.quietly
 import org.json.JSONObject
@@ -87,6 +88,12 @@ data class SmartIslandSettings(
     val navigationEnabled: Boolean = true,
     val disabledNotificationPackages: Set<String> = emptySet(),
     val disabledSoundPackages: Set<String> = emptySet(),
+    /** Packages whose notifications suppress Smart Island's own haptics (cannot silence the app's own vibration). */
+    val mutedHapticPackages: Set<String> = emptySet(),
+    /** Optional minimum Android importance per package (`packageName -> importance`), see [AppsRules]. */
+    val appMinImportance: Map<String, Int> = emptyMap(),
+    /** Optional clamped custom expanded card height in dp per package (`packageName -> heightDp`). */
+    val appCustomHeights: Map<String, Int> = emptyMap(),
     val disabledEvents: Set<String> = emptySet(),
     val hideWhenIdle: Boolean = false,
     val autoHidePill: Boolean = false,
@@ -306,6 +313,8 @@ data class SmartIslandSettings(
     /** Let cards open the island by themselves while Do Not Disturb is on. Off: they only show in the pill. */
     val autoExpandDuringDnd: Boolean = false,
     val hapticStrength: String = HapticStrength.ID_NORMAL,
+    /** [SoundPack] id for expand/collapse micro-sounds (`"off"` by default). */
+    val soundPack: String = SoundPack.ID_OFF,
     val floatingWindowEnabled: Boolean = true,
     /** [com.agupta07505.smartisland.model.FloatingWindowMode] id */
     val floatingWindowMode: String = FloatingWindowMode.ID_SYSTEM,

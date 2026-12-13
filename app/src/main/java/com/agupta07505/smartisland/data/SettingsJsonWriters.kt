@@ -8,6 +8,8 @@
 package com.agupta07505.smartisland.data
 
 import com.agupta07505.smartisland.model.EventColors
+import com.agupta07505.smartisland.util.AppPackageIntCodec
+import com.agupta07505.smartisland.util.AppsRules
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -72,6 +74,19 @@ settingsObj.put("disabledNotificationPackages", disabledNotifArray)
 val disabledSoundArray = JSONArray()
 disabledSoundPackages.forEach { disabledSoundArray.put(it) }
 settingsObj.put("disabledSoundPackages", disabledSoundArray)
+
+val mutedHapticArray = JSONArray()
+mutedHapticPackages.forEach { mutedHapticArray.put(it) }
+settingsObj.put("mutedHapticPackages", mutedHapticArray)
+
+settingsObj.put(
+    "appMinImportance",
+    AppPackageIntCodec.toJson(appMinImportance, AppsRules::normalizeMinImportance)
+)
+settingsObj.put(
+    "appCustomHeights",
+    AppPackageIntCodec.toJson(appCustomHeights, AppsRules::normalizeCustomHeightDp)
+)
 
 val disabledEventsArray = JSONArray()
 disabledEvents.forEach { disabledEventsArray.put(it) }
@@ -303,6 +318,7 @@ settingsObj.put("mergeStyleLandscape", mergeStyleLandscape)
 // keeps the old key so backups stay readable by older versions
 settingsObj.put("showDuringDnd", autoExpandDuringDnd)
 settingsObj.put("hapticStrength", hapticStrength)
+settingsObj.put("soundPack", soundPack)
 settingsObj.put("gestureSensitivity", gestureSensitivity)
 settingsObj.put("floatingWindowEnabled", floatingWindowEnabled)
 settingsObj.put("floatingWindowMode", floatingWindowMode)

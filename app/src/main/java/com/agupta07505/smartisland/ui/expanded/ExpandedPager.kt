@@ -192,7 +192,8 @@ internal fun rememberPagerHeight(
     cardStepsAccess: CardStepsAccess,
     mediaOpenKey: String?,
     sideBySidePicker: Boolean,
-    siblingPickerOpen: Boolean
+    siblingPickerOpen: Boolean,
+    settings: SmartIslandSettings = SmartIslandSettings.Default
 ): PagerHeight {
     val pagerState = pager.state
     val pageCards = pager.pageCards
@@ -213,7 +214,7 @@ internal fun rememberPagerHeight(
             return when {
                 notif.key == mediaOpenKey -> if (shownSteps.pictureHalf) PICTURE_MID_HEIGHT else EXPANDED_MEDIA_HEIGHT
                 !sideBySidePicker && shownSteps.depth == CardDepth.Selector -> PICTURE_MID_HEIGHT
-                else -> clampCardHeightForMode(notif.mode, height)
+                else -> clampCardHeightForNotification(notif, settings, height)
             }
         }
         return clampCardHeightForMode(notif?.mode, height)
@@ -224,6 +225,9 @@ internal fun rememberPagerHeight(
     val lastMeasuredDp = remember { mutableMapOf<String, Float>() }
     lastMeasuredDp.keys.retainAll(pageCards.indices.mapNotNull { cardAt(it)?.key }.toSet())
     fun heightOrHold(notif: IslandNotification?): Dp {
+        if (notif != null && notif.mode == IslandMode.Notification && settings.appCustomHeights.containsKey(notif.packageName)) {
+            return clampHeightForMode(notif, defaultEstimatedHeightForMode(notif.mode))
+        }
         val raw = notif?.let { pageHeights[it.key] }
         if (raw != null) return clampHeightForMode(notif, raw)
         val estimate = defaultEstimatedHeightForMode(notif?.mode)

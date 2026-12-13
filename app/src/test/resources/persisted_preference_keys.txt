@@ -211,6 +211,7 @@ string saved_edge_flat_look
 string saved_edge_round_look
 string saved_notch_layout
 string shortcut_order
+string sound_pack
 string swipe_down_action
 string swipe_down_collapsed_action
 string swipe_hold_up_action
@@ -236,6 +237,9 @@ stringSet disabled_events
 stringSet disabled_events_landscape
 stringSet disabled_notification_packages
 stringSet disabled_sound_packages
+stringSet app_custom_heights
+stringSet app_min_importance
+stringSet muted_haptic_packages
 stringSet hide_on_lock_screen_events
 stringSet hide_on_lock_screen_packages
 stringSet island_exempt_apps

@@ -61,6 +61,7 @@ import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.CardDepth
 import com.agupta07505.smartisland.model.CardLinks
 import com.agupta07505.smartisland.model.CardSteps
+import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
 import com.agupta07505.smartisland.model.LinkKind
@@ -69,6 +70,7 @@ import com.agupta07505.smartisland.model.OtpCodes
 import com.agupta07505.smartisland.model.opensReplyBox
 import com.agupta07505.smartisland.ui.LocalSwapActionsAlpha
 import com.agupta07505.smartisland.ui.bounceClick
+import com.agupta07505.smartisland.util.AppsRules
 import com.agupta07505.smartisland.util.LinkOpener
 import com.agupta07505.smartisland.util.formatNotificationTime
 import com.agupta07505.smartisland.util.lastReaderLine
@@ -230,12 +232,25 @@ fun NotificationExpanded(
         return
     }
 
+    val customCardHeight = if (
+        notification?.mode == IslandMode.Notification &&
+        !isReplying && !textExpanded
+    ) {
+        settings.appCustomHeights[notification.packageName]?.let(AppsRules::clampCustomHeightDp)?.dp
+    } else null
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            // Top-anchored while a step follows the finger, centring the frozen copy in the taller slot would draw its
-            // text lower than the real card's
-            .wrapContentHeight(align = rememberStepAwareAlignment())
+            .then(
+                if (customCardHeight != null) {
+                    Modifier.height(customCardHeight).verticalScroll(rememberScrollState())
+                } else {
+                    // Top-anchored while a step follows the finger, centring the frozen copy in the taller slot would draw its
+                    // text lower than the real card's
+                    Modifier.wrapContentHeight(align = rememberStepAwareAlignment())
+                }
+            )
             .padding(start = 18.dp, top = 20.dp, end = 18.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {

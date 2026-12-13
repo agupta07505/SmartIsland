@@ -16,6 +16,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandEvent
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.TransferKind
+import com.agupta07505.smartisland.util.AppsRules
 import com.agupta07505.smartisland.util.CallStyleExtras
 import com.agupta07505.smartisland.util.NotificationFilter
 import com.agupta07505.smartisland.util.runCatchingLogged
@@ -38,52 +39,69 @@ internal class NotificationAdmission(
         capturedRanking: CapturedNotificationRanking? = null
     ): Boolean = NotificationDndPolicy.isBlocked(service, settings(), sbn, rankingMap, filterOverride, capturedRanking)
 
+    fun importanceOf(
+        sbn: StatusBarNotification,
+        rankingMap: RankingMap? = null,
+        capturedRanking: CapturedNotificationRanking? = null
+    ): Int? {
+        if (capturedRanking != null) return capturedRanking.importance
+        val rMap = rankingMap ?: runCatchingLogged(TAG, "Failed to get current ranking") { service.currentRanking }
+            ?: return null
+        val ranking = Ranking()
+        return if (rMap.getRanking(sbn.key, ranking)) ranking.importance else null
+    }
+
     fun isSilent(
         sbn: StatusBarNotification,
         rankingMap: RankingMap? = null,
         capturedRanking: CapturedNotificationRanking? = null
-    ): Boolean {
-        if (capturedRanking != null) return NotificationModeRules.isSilentImportance(capturedRanking.importance)
-        val rMap = rankingMap ?: runCatchingLogged(TAG, "Failed to get current ranking") { service.currentRanking }
-            ?: return false
-        val ranking = Ranking()
-        if (!rMap.getRanking(sbn.key, ranking)) return false
-        return NotificationModeRules.isSilentImportance(ranking.importance)
-    }
+    ): Boolean = importanceOf(sbn, rankingMap, capturedRanking)?.let(NotificationModeRules::isSilentImportance) ?: false
 
     fun shouldSuppress(
         sbn: StatusBarNotification,
         rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
-    ): Boolean = suppressionReason(sbn, rankingMap, filterOverride) != null
+        filterOverride: Int? = null,
+        capturedRanking: CapturedNotificationRanking? = null
+    ): Boolean = suppressionReason(sbn, rankingMap, filterOverride, capturedRanking) != null
 
     /** Rule that keeps [sbn] off the island, or null when it may be shown. */
     fun suppressionReason(
         sbn: StatusBarNotification,
         rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
+        filterOverride: Int? = null,
+        capturedRanking: CapturedNotificationRanking? = null
     ): String? {
+        val current = settings()
         val pm = service.packageManager
-        val disabled = settings().disabledEvents
-        if (disabled.isNotEmpty()) {
-            val mode = sbn.notification.toIslandMode(
+        val disabled = current.disabledEvents
+        val minImportance = current.appMinImportance[sbn.packageName]
+        val mode = if (disabled.isNotEmpty() || minImportance != null) {
+            sbn.notification.toIslandMode(
                 sbn,
-                settings().liveActivitiesEnabled,
-                settings().navigationEnabled,
-                settings().deviceType
+                current.liveActivitiesEnabled,
+                current.navigationEnabled,
+                current.deviceType
             )
+        } else null
+        if (mode != null && disabled.isNotEmpty()) {
             val event = listenerEventFor(sbn.notification, mode, sbn.packageName)
-            if (event != null && settings().isEventDisabledEverywhere(event.id)) {
+            if (event != null && current.isEventDisabledEverywhere(event.id)) {
                 return "event-disabled-everywhere(${event.id})"
+            }
+        }
+        if (mode == IslandMode.Notification && minImportance != null) {
+            val actualImportance = importanceOf(sbn, rankingMap, capturedRanking)
+            if (AppsRules.isBelowMinimumImportance(actualImportance, minImportance)) {
+                return "below-min-importance($actualImportance<$minImportance)"
             }
         }
         return NotificationFilter.suppressionReason(
             sbn,
             pm,
-            settings().liveActivitiesEnabled,
-            settings().navigationEnabled,
-            settings().disabledNotificationPackages,
-            settings().deviceType
+            current.liveActivitiesEnabled,
+            current.navigationEnabled,
+            current.disabledNotificationPackages,
+            current.deviceType
         )
     }
 

@@ -22,11 +22,18 @@ internal class IslandActionRunner(
     private val wiring: IslandWiring
 ) {
     fun run(action: SwipeAction, notification: IslandNotification?) {
+        val hapticMuted = notification?.packageName?.let {
+            it in wiring.view.settings.mutedHapticPackages
+        } == true
         executeSwipeAction(
             action = action,
             currentNotification = notification,
             context = context,
-            hapticStrength = HapticStrength.fromId(wiring.view.settings.hapticStrength),
+            hapticStrength = if (hapticMuted) {
+                HapticStrength.OFF
+            } else {
+                HapticStrength.fromId(wiring.view.settings.hapticStrength)
+            },
             onDismiss = wiring.actions.card.dismiss,
             onDismissAll = wiring.actions.card.dismissAll,
             onToggle = wiring.actions.expand.toggle,

@@ -484,7 +484,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         try {
             if (currentSettings.enabled &&
                 currentSettings.hideFromNotificationShade &&
-                !shouldSuppressFromIsland(sbn, rankingMap)
+                !shouldSuppressFromIsland(sbn, rankingMap, capturedRanking = capturedRanking)
             ) {
                 val modeQuick = notification.toIslandMode(
                     sbn,
@@ -508,7 +508,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
 
         serviceScope.launch {
             runSuspendCatchingLogged(TAG, "NotificationPosted async failed") {
-                val asyncReason = suppressionReasonFor(sbn, rankingMap)
+                val asyncReason = suppressionReasonFor(sbn, rankingMap, capturedRanking = capturedRanking)
                 if (asyncReason != null) {
                     tracer.traceStage(sbn, "DROPPED", "stage=async-filter reason=$asyncReason")
                     return@runSuspendCatchingLogged
@@ -1178,15 +1178,17 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     internal fun shouldSuppressFromIsland(
         sbn: StatusBarNotification,
         rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
-    ): Boolean = admission.shouldSuppress(sbn, rankingMap, filterOverride)
+        filterOverride: Int? = null,
+        capturedRanking: CapturedNotificationRanking? = null
+    ): Boolean = admission.shouldSuppress(sbn, rankingMap, filterOverride, capturedRanking)
 
     /** Rule that keeps [sbn] off the island, or null when it may be shown. */
     internal fun suppressionReasonFor(
         sbn: StatusBarNotification,
         rankingMap: RankingMap? = null,
-        filterOverride: Int? = null
-    ): String? = admission.suppressionReason(sbn, rankingMap, filterOverride)
+        filterOverride: Int? = null,
+        capturedRanking: CapturedNotificationRanking? = null
+    ): String? = admission.suppressionReason(sbn, rankingMap, filterOverride, capturedRanking)
 
     private fun listenerEventFor(notification: Notification, mode: IslandMode, packageName: String): IslandEvent? =
         admission.listenerEventFor(notification, mode, packageName)

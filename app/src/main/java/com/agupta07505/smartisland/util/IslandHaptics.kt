@@ -12,11 +12,25 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.StableId
 import com.agupta07505.smartisland.model.enumById
 
 /** Never throws: a phone without a motor does nothing. */
 object IslandHaptics {
+    fun isMutedForPackage(settings: SmartIslandSettings, packageName: String?): Boolean =
+        packageName != null && packageName in settings.mutedHapticPackages
+
+    fun playForPackage(
+        context: Context,
+        settings: SmartIslandSettings,
+        packageName: String?,
+        kind: HapticKind
+    ) {
+        if (isMutedForPackage(settings, packageName)) return
+        play(context, HapticStrength.fromId(settings.hapticStrength), kind)
+    }
+
     fun play(context: Context, strength: HapticStrength, kind: HapticKind) {
         val spec = strength.spec(kind) ?: return
         runCatchingLogged("IslandHaptics", "Haptic effect failed") {

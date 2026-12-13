@@ -453,7 +453,8 @@ private fun SearchIndexBuilder.addAppsEntries() {
         "apps.screen", appsScreen, apps, appsScreen, Icons.Rounded.Notifications, str(R.string.card_apps_subtitle),
         listOf(
             "per app", "mute", "sound", "exclude", "expanded card", "auto-expand", "block", "apps", "rules",
-            "bell", "speaker", "customized", "lock screen", "cooldown", "select", "reset"
+            "bell", "speaker", "customized", "lock screen", "cooldown", "select", "reset",
+            "importance", "priority", "urgent", "haptic", "vibration", "height", "custom size"
         )
     )
 }
@@ -555,6 +556,12 @@ private fun SearchIndexBuilder.addGestureEntries() {
         "gestures.haptics", str(R.string.haptics_title), gestures, gestureScreen, Icons.Rounded.Gesture,
         str(R.string.haptics_desc),
         listOf("haptic", "vibration", "vibrate", "buzz", "feedback", "strength"), "gestures.haptics"
+    )
+    add(
+        "gestures.sound_pack", str(R.string.sound_pack_title), gestures, gestureScreen, Icons.Rounded.Gesture,
+        str(R.string.sound_pack_desc),
+        listOf("sound", "pack", "audio", "chime", "click", "glass", "soft", "expand", "collapse"),
+        "gestures.sound_pack"
     )
     add(
         "gestures.floating_window", str(R.string.floating_window_title), gestures, gestureScreen, Icons.Rounded.Gesture,
