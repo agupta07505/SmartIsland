@@ -32,6 +32,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 class RecordingClockTest {
 
@@ -47,6 +48,19 @@ class RecordingClockTest {
         assertTrue(RecordingClock.isPaused(listOf("Resume recording", "Save recording"), "Recording paused 00:30"))
         assertTrue(RecordingClock.isPaused(emptyList(), "Recording paused"))
         assertFalse(RecordingClock.isPaused(listOf("Pause recording", "Save recording"), "Currently recording 00:26"))
+    }
+
+    @Test
+    fun turkishAndUppercasePausedLabelsWorkUnderTurkishLocale() {
+        val previous = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr"))
+        try {
+            assertTrue(RecordingClock.isPaused(listOf("DEVAM ET", "KAYDET"), "Kayıt 00:30"))
+            assertTrue(RecordingClock.isPaused(emptyList(), "Duraklatıldı"))
+            assertFalse(RecordingClock.isPaused(listOf("Duraklat", "Bitir"), "Duraklatılabilir 00:12"))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 
     @Test
@@ -738,6 +752,40 @@ class TimerStopwatchParserTest {
     fun lapInsideAnotherWordDoesNotCount() {
         val sbn = chatLikeNotification("Checking the overlap and the collapse animation", "com.example.assistant")
         assertFalse(TimerStopwatchParser.isStopwatch(sbn))
+    }
+
+    @Test
+    fun turkishClockPauseAndResumeMatchUnderTurkishLocale() {
+        val previous = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr"))
+        try {
+            val pausedTimer = notificationOf(extrasOf(title = "04:52", text = "Duraklatıldı"), listOf("Devam", "Sıfırla"))
+            assertTrue(TimerStopwatchParser.isTimerPaused(pausedTimer))
+
+            val runningTimer = notificationOf(extrasOf(title = "04:52", text = "Süre"), listOf("Duraklat", "İptal"))
+            assertFalse(TimerStopwatchParser.isTimerPaused(runningTimer))
+
+            val pausedStopwatch = notificationOf(extrasOf(title = "00:12", text = "Duraklatıldı"), listOf("Sürdür", "Sıfırla"))
+            assertTrue(TimerStopwatchParser.isStopwatchPaused(pausedStopwatch))
+
+            val cardPaused = IslandNotification(
+                key = "k", packageName = "com.android.deskclock", appName = "Saat",
+                title = "04:52", text = "Duraklatıldı", timeMillis = 0L,
+                actionIntents = listOf(IslandNotificationAction("DEVAM", null))
+            )
+            assertTrue(TimerStopwatchParser.isIslandTimerPaused(cardPaused))
+            assertTrue(TimerStopwatchParser.isIslandStopwatchPaused(cardPaused))
+
+            val cardRunning = IslandNotification(
+                key = "k2", packageName = "com.android.deskclock", appName = "Saat",
+                title = "04:52", text = "Duraklat", timeMillis = 0L,
+                actionIntents = listOf(IslandNotificationAction("Duraklat", null))
+            )
+            assertFalse(TimerStopwatchParser.isIslandTimerPaused(cardRunning))
+            assertFalse(TimerStopwatchParser.isIslandStopwatchPaused(cardRunning))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 }
 

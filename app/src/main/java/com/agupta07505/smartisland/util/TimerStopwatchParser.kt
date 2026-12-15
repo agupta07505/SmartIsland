@@ -10,6 +10,8 @@ package com.agupta07505.smartisland.util
 import android.app.Notification
 import android.os.SystemClock
 import android.service.notification.StatusBarNotification
+import com.agupta07505.smartisland.model.IslandNotification
+import com.agupta07505.smartisland.model.lowercaseForMatch
 import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.Pattern
 
@@ -34,7 +36,7 @@ object TimerStopwatchParser {
     private val seenByPackage = ConcurrentHashMap<String, SeenKind>()
 
     fun clockKey(sbn: StatusBarNotification): String =
-        "${sbn.packageName.lowercase()}#${quietly(0) { sbn.id }}"
+        "${sbn.packageName.lowercaseForMatch()}#${quietly(0) { sbn.id }}"
 
     private fun noteKind(packageName: String, clockKey: String?, kind: ClockKind) {
         if (packageName.isNotEmpty()) seenByPackage[packageName] = SeenKind(kind, System.currentTimeMillis())
@@ -53,7 +55,7 @@ object TimerStopwatchParser {
     }
 
     private fun channelKind(notification: Notification): ClockKind? {
-        val id = quietly { notification.channelId }?.lowercase() ?: return null
+        val id = quietly { notification.channelId }?.lowercaseForMatch() ?: return null
         val stopwatch = id.contains("stopwatch")
         val timer = id.contains("timer")
         return when {
@@ -79,22 +81,51 @@ object TimerStopwatchParser {
 
     private val RESUME_KEYWORDS = listOf(
         "resume", "start", "play", "continue", "unpause",
-        "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить"
+        "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить", "devam", "sürdür", "başlat"
     )
 
     private val PAUSE_KEYWORDS = listOf(
-        "pause", "pausa", "pausar", "sospendi", "interrompi", "onderbreek", "stoppa", "रोकें", "暂停", "一時停止", "пауза"
+        "pause", "pausa", "pausar", "sospendi", "interrompi", "onderbreek", "stoppa", "रोकें", "暂停", "一時停止", "пауза", "duraklat"
     )
 
     private val PAUSED_KEYWORDS = listOf(
-        "paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено"
+        "paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено", "duraklat"
     )
 
     private val ZERO_TIME_PATTERN = Pattern.compile("\\b0+[:.]00(?::00)?\\b")
 
+    internal fun isResumeActionTitle(title: String): Boolean {
+        val lower = title.lowercaseForMatch()
+        return RESUME_KEYWORDS.any { lower.contains(it) }
+    }
+
+    internal fun isPauseActionTitle(title: String): Boolean {
+        val lower = title.lowercaseForMatch()
+        return PAUSE_KEYWORDS.any { lower.contains(it) }
+    }
+
+    internal fun hasPausedClockText(notification: IslandNotification?): Boolean {
+        if (notification == null) return false
+        val titleLower = notification.title.lowercaseForMatch()
+        val textLower = notification.text.lowercaseForMatch()
+        return PAUSED_KEYWORDS.any { textLower.contains(it) || titleLower.contains(it) }
+    }
+
+    internal fun isIslandTimerPaused(notification: IslandNotification?): Boolean {
+        if (notification == null) return false
+        val hasResume = notification.actionIntents.any { isResumeActionTitle(it.title) }
+        val hasPause = notification.actionIntents.any { isPauseActionTitle(it.title) }
+        return hasResume || (hasPausedClockText(notification) && !hasPause)
+    }
+
+    internal fun isIslandStopwatchPaused(notification: IslandNotification?): Boolean {
+        if (notification == null) return false
+        return notification.stopwatchElapsedSeconds != null || isIslandTimerPaused(notification)
+    }
+
     fun isAlarm(sbn: StatusBarNotification): Boolean {
         val notification = sbn.notification ?: return false
-        val packageName = sbn.packageName.lowercase()
+        val packageName = sbn.packageName.lowercaseForMatch()
         return isAlarm(notification, packageName)
     }
 
@@ -120,7 +151,7 @@ object TimerStopwatchParser {
             it.contains("pause") || it.contains("resume") || it.contains("reset") || it.contains("lap")
         }
 
-        val category = quietly { notification.category }.orEmpty().lowercase()
+        val category = quietly { notification.category }.orEmpty().lowercaseForMatch()
         val isCategoryAlarm = category == "alarm" || category == "category_alarm"
         val hasAlarmKeyword = ALARM_KEYWORDS.any { fullText.contains(it) }
 
@@ -133,7 +164,7 @@ object TimerStopwatchParser {
 
     fun isTimer(sbn: StatusBarNotification): Boolean {
         val notification = sbn.notification ?: return false
-        val packageName = sbn.packageName.lowercase()
+        val packageName = sbn.packageName.lowercaseForMatch()
         return isTimer(notification, packageName, clockKey(sbn))
     }
 
@@ -198,7 +229,7 @@ object TimerStopwatchParser {
         // message: a chat saying "timer 5:30" or a scheduled reminder is not a timer
         val flags = quietly(0) { notification.flags }
         val isOngoing = (flags and Notification.FLAG_ONGOING_EVENT) != 0
-        val isMessage = quietly { notification.category }.orEmpty().lowercase().let {
+        val isMessage = quietly { notification.category }.orEmpty().lowercaseForMatch().let {
             it == Notification.CATEGORY_MESSAGE || it == Notification.CATEGORY_EMAIL
                 || it == Notification.CATEGORY_SOCIAL
         }
@@ -216,7 +247,7 @@ object TimerStopwatchParser {
 
     fun isStopwatch(sbn: StatusBarNotification): Boolean {
         val notification = sbn.notification ?: return false
-        val packageName = sbn.packageName.lowercase()
+        val packageName = sbn.packageName.lowercaseForMatch()
         return isStopwatch(notification, packageName, clockKey(sbn))
     }
 
@@ -228,7 +259,7 @@ object TimerStopwatchParser {
         val fullText = extractFullText(notification)
         val actionLabels = extractActionLabels(notification)
 
-        val category = quietly { notification.category }.orEmpty().lowercase()
+        val category = quietly { notification.category }.orEmpty().lowercaseForMatch()
         if (category == "stopwatch" || category == "category_stopwatch") {
             return true
         }
@@ -341,12 +372,9 @@ object TimerStopwatchParser {
         val actionLabels = extractActionLabels(notification)
         val fullText = extractFullText(notification)
 
-        val hasResumeAction = actionLabels.any {
-            it.contains("resume") || it.contains("start") || it.contains("play") || it.contains("continue")
-                || it.contains("unpause")
-        }
-        val hasPauseAction = actionLabels.any { it.contains("pause") }
-        val hasPausedKeyword = fullText.contains("pause")
+        val hasResumeAction = actionLabels.any { act -> RESUME_KEYWORDS.any { act.contains(it) } }
+        val hasPauseAction = actionLabels.any { act -> PAUSE_KEYWORDS.any { act.contains(it) } }
+        val hasPausedKeyword = PAUSED_KEYWORDS.any { fullText.contains(it) }
 
         return hasResumeAction || (hasPausedKeyword && !hasPauseAction)
     }

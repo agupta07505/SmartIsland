@@ -76,6 +76,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /* Building blocks of the media card laid out like the notification shade's media player. */
 
@@ -328,7 +330,7 @@ internal fun MediaPlayPauseButton(
     ) {
         Icon(
             imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            contentDescription = if (isPlaying) "Pause" else "Play",
+            contentDescription = if (isPlaying) stringResource(R.string.media_pause) else stringResource(R.string.media_play),
             tint = shade.onContainer,
             modifier = Modifier.size(28.dp)
         )

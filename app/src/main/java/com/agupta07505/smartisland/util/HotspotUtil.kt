@@ -20,6 +20,7 @@ import android.widget.Toast
 import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandMode
 import kotlinx.coroutines.delay
+import com.agupta07505.smartisland.R
 
 object HotspotUtil {
     /** Shell commands that start and stop Wi-Fi tethering on Android 11+. */
@@ -173,6 +174,6 @@ object HotspotUtil {
             if (launched) return
         }
 
-        Toast.makeText(context, "Opening Hotspot settings...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.hotspot_opening_settings), Toast.LENGTH_SHORT).show()
     }
 }

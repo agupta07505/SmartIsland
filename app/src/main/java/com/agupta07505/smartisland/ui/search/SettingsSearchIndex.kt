@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.search
 
+import com.agupta07505.smartisland.ui.labelResId
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BugReport
@@ -116,7 +117,7 @@ private fun SearchIndexBuilder.addEventEntries() {
     IslandEvent.entries.forEach { event ->
         add(
             id = "event.${event.id}",
-            title = event.label,
+            title = labelResId(event.label)?.let(str) ?: event.label,
             target = SearchTarget.Tab(StudioTab.Studio),
             screen = home,
             icon = iconFor(event),

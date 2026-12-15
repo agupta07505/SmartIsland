@@ -63,6 +63,7 @@ internal class OverlayAppLauncher(
     private fun startActivity(intent: Intent, options: Bundle?) = service.startActivity(intent, options)
     private fun sendBroadcast(intent: Intent) = service.sendBroadcast(intent)
     private fun getString(id: Int): String = service.getString(id)
+    private fun getString(id: Int, vararg args: Any): String = service.getString(id, *args)
     private fun performGlobalAction(action: Int): Boolean = service.performGlobalAction(action)
 
     fun openNotification(notification: IslandNotification) {
@@ -125,7 +126,7 @@ internal class OverlayAppLauncher(
                             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             startActivity(launchIntent)
                         } else {
-                            Toast.makeText(service, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(service, getString(R.string.launcher_cannot_open, notification.appName), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -138,7 +139,7 @@ internal class OverlayAppLauncher(
     fun launchApp(packageName: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(service, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(service, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             return
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -234,7 +235,7 @@ internal class OverlayAppLauncher(
     private fun openPackageInSystemFreeform(packageName: String): Boolean {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(service, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(service, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             return false
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
@@ -247,12 +248,12 @@ internal class OverlayAppLauncher(
     private fun openPackageInLmoFreeform(packageName: String): Boolean {
         val lmo = LmoFreeform
         if (!lmo.isInstalled(service)) {
-            Toast.makeText(service, "LMO Freeform is not installed on this device.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(service, getString(R.string.launcher_lmo_missing), Toast.LENGTH_SHORT).show()
             return false
         }
         val component = lmo.launcherComponent(packageManager, packageName)
         if (component == null) {
-            Toast.makeText(service, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(service, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             return false
         }
         val sent = runCatchingLogged(TAG, "Failed to ask LMO Freeform for a window") {
@@ -264,7 +265,7 @@ internal class OverlayAppLauncher(
     private fun openAppInSplitScreen(packageName: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(service, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(service, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             viewModel.collapse()
             return
         }
@@ -368,7 +369,7 @@ internal class OverlayAppLauncher(
                     startActivity(launchIntent, bundle)
                     started = true
                 } else {
-                    Toast.makeText(service, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(service, getString(R.string.launcher_cannot_open, notification.appName), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -378,7 +379,7 @@ internal class OverlayAppLauncher(
     private fun openInLmoFreeform(notification: IslandNotification): Boolean {
         val lmo = LmoFreeform
         if (!lmo.isInstalled(service)) {
-            Toast.makeText(service, "LMO Freeform is not installed on this device.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(service, getString(R.string.launcher_lmo_missing), Toast.LENGTH_SHORT).show()
             return false
         }
         val pending = notification.contentIntent
@@ -489,7 +490,7 @@ internal class OverlayAppLauncher(
         val component = notification.contentIntent?.let { lmo.pendingIntentActivity(it) }
             ?: lmo.launcherComponent(packageManager, notification.packageName)
         if (component == null) {
-            Toast.makeText(service, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(service, getString(R.string.launcher_cannot_open, notification.appName), Toast.LENGTH_SHORT).show()
             return false
         }
         return runCatchingLogged(TAG, "Failed to ask LMO Freeform for a window") {

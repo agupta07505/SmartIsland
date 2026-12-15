@@ -14,6 +14,7 @@ import com.agupta07505.smartisland.ui.sections.eventSearchKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class SettingsSearchIndexTest {
     // the real app resolves string resources; here every id becomes "s<id>" so the structure
@@ -213,5 +214,25 @@ class SettingsSearchTest {
             item("title", "Timing")
         )
         assertEquals(listOf("title", "screen"), ids(items, "timing"))
+    }
+
+    @Test
+    fun turkishNormalizationMatchesCaseAndDotsUnderTurkishLocale() {
+        val previous = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr"))
+        try {
+            assertEquals("izinler", SettingsSearch.normalize("İzinler"))
+            assertEquals("isik", SettingsSearch.normalize("Işık"))
+            assertEquals("wifi", SettingsSearch.normalize("WIFI"))
+            val items = listOf(
+                item("perm", "İzinler", keywords = listOf("WIFI")),
+                item("light", "Işık")
+            )
+            assertEquals(listOf("perm"), ids(items, "izin"))
+            assertEquals(listOf("perm"), ids(items, "wifi"))
+            assertEquals(listOf("light"), ids(items, "isik"))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 }

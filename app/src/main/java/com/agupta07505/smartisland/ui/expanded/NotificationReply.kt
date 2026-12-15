@@ -67,6 +67,7 @@ import com.agupta07505.smartisland.model.withSentReply
 import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.deliverReply
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
 
 /**
  * Hands [text] to the app's reply action, the same way for the reply box and for a suggested reply.
@@ -278,7 +279,7 @@ private fun ReplyInputRow(
                     decorationBox = { innerTextField ->
                         if (replyText.isEmpty()) {
                             Text(
-                                text = "Reply to ${notification.title.ifBlank { notification.appName }}...",
+                                text = stringResource(R.string.reply_to, notification.title.ifBlank { notification.appName }),
                                 color = LocalIslandPalette.current.placeholder,
                                 fontSize = 12.sp
                             )
@@ -306,7 +307,7 @@ private fun ReplyInputRow(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.Send,
-                contentDescription = "Send Reply",
+                contentDescription = stringResource(R.string.cd_send_reply),
                 tint = if (replyText.isNotBlank()) Color.White else LocalIslandPalette.current.textTertiary,
                 modifier = Modifier.size(16.dp)
             )
@@ -322,7 +323,7 @@ private fun ReplyInputRow(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Close,
-                contentDescription = "Cancel",
+                contentDescription = stringResource(R.string.btn_cancel),
                 tint = LocalIslandPalette.current.textTertiary,
                 modifier = Modifier.size(16.dp)
             )

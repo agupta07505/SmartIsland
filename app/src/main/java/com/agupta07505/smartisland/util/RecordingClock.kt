@@ -8,6 +8,7 @@
 package com.agupta07505.smartisland.util
 
 import android.app.Notification
+import com.agupta07505.smartisland.model.lowercaseForMatch
 import kotlin.math.abs
 
 object RecordingClock {
@@ -21,11 +22,11 @@ object RecordingClock {
 
     private val RESUME_WORDS = listOf(
         "resume", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar",
-        "继续", "再開", "возобновить"
+        "继续", "再開", "возобновить", "devam", "sürdür", "başlat"
     )
-    private val PAUSE_WORDS = listOf("pause", "pausa", "pausar", "pausieren", "暂停", "一時停止", "пауза")
+    private val PAUSE_WORDS = listOf("pause", "pausa", "pausar", "pausieren", "暂停", "一時停止", "пауза", "duraklat")
     private val PAUSED_TEXT = listOf(
-        "paused", "pausado", "pausada", "en pause", "pausiert", "in pausa", "已暂停", "一時停止中", "приостановлен"
+        "paused", "pausado", "pausada", "en pause", "pausiert", "in pausa", "已暂停", "一時停止中", "приостановлен", "duraklat"
     )
 
     /** First "mm:ss" or "h:mm:ss" found in the given texts, in milliseconds. */
@@ -49,12 +50,12 @@ object RecordingClock {
 
     /** Paused when a "Resume" button is offered (and no "Pause" one), or the text says "paused". */
     fun isPaused(actionTitles: List<String>, text: String): Boolean {
-        val titles = actionTitles.map { it.lowercase() }
+        val titles = actionTitles.map { it.lowercaseForMatch() }
         val offersPause = titles.any { t -> PAUSE_WORDS.any { t.contains(it) } }
         val offersResume = titles.any { t -> RESUME_WORDS.any { t.contains(it) } }
         if (offersResume && !offersPause) return true
         if (offersPause) return false
-        val lower = text.lowercase()
+        val lower = text.lowercaseForMatch()
         return PAUSED_TEXT.any { lower.contains(it) }
     }
 
@@ -72,7 +73,7 @@ object RecordingClock {
     fun resolvePaused(detected: Boolean, lastForApp: State?, actionTitles: List<String>): Boolean {
         if (detected) return true
         if (lastForApp?.frozenMs == null) return false
-        val offersPause = actionTitles.any { t -> PAUSE_WORDS.any { t.lowercase().contains(it) } }
+        val offersPause = actionTitles.any { t -> PAUSE_WORDS.any { t.lowercaseForMatch().contains(it) } }
         return !offersPause
     }
 

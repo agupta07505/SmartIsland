@@ -53,6 +53,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.ui.SettingsCard
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
+import com.agupta07505.smartisland.ui.localizedLabel
 import com.agupta07505.smartisland.ui.SliderSettingItem
 import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.glass.Switch
@@ -184,7 +185,7 @@ fun CustomizationsSection(
 
     val openEventColorPicker: (EventColorRow, Long) -> Unit = { row, color ->
         currentColorTarget = EVENT_COLOR_TARGET_PREFIX + row.events.joinToString(",") { it.id }
-        colorPickerTitle = row.label
+        colorPickerTitle = localizedLabel(context, row.label)
         initialColor = color
         showDialog = true
     }

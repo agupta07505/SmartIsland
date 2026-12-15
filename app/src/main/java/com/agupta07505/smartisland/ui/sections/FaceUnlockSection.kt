@@ -51,6 +51,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun FaceUnlockSection(
@@ -80,7 +82,7 @@ fun FaceUnlockSection(
                         ?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
                 }
             }
-            context.showToast(if (ok) "Capture saved" else "Saving failed", long = true)
+            context.showToast(if (ok) context.getString(R.string.fu_capture_saved) else context.getString(R.string.fu_saving_failed), long = true)
         }
     }
 
@@ -120,7 +122,7 @@ internal fun FaceStyleChips(selected: String, onSelect: (String) -> Unit) {
         FilterChip(
             selected = selected == "square_tick",
             onClick = { onSelect("square_tick") },
-            label = { Text("Expanded") }
+            label = { Text(stringResource(R.string.fu_expanded)) }
         )
         FilterChip(
             selected = selected != "cutout" && selected != "square_tick",
@@ -130,7 +132,7 @@ internal fun FaceStyleChips(selected: String, onSelect: (String) -> Unit) {
         FilterChip(
             selected = selected == "cutout",
             onClick = { onSelect("cutout") },
-            label = { Text("Cutout") }
+            label = { Text(stringResource(R.string.fu_cutout)) }
         )
     }
 }
@@ -138,21 +140,19 @@ internal fun FaceStyleChips(selected: String, onSelect: (String) -> Unit) {
 @Composable
 private fun FaceUnlockIntro(lastUnlock: UnlockRecord?) {
     Text(
-        text = "Face ID unlock",
+        text = stringResource(R.string.fu_title),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold
     )
     Text(
-        text = "What plays the tick after the scan. \"Face unlock only\" reads the system log through Shizuku and needs the " +
-            "phone's face-unlock success line plus the unlock itself. Without Shizuku only \"Any unlock\" works.",
+        text = stringResource(R.string.fu_desc),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Text(
         text = lastUnlock?.let {
-            "Last unlock seen in the log: ${it.type.label}, " +
-                DateFormat.getTimeInstance().format(Date(it.atMillis))
-        } ?: "Last unlock seen in the log: none yet (needs Shizuku and the Face ID event on).",
+            stringResource(R.string.fu_last_unlock, it.type.label, DateFormat.getTimeInstance().format(Date(it.atMillis)))
+        } ?: stringResource(R.string.fu_last_none),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary
     )
@@ -168,12 +168,12 @@ private fun FaceUnlockModeChips(
         FilterChip(
             selected = mode == FaceUnlockMode.FaceOnly,
             onClick = { scope.launch { repository.setFaceUnlockMode(FaceUnlockMode.FaceOnly.id) } },
-            label = { Text("Face unlock only") }
+            label = { Text(stringResource(R.string.fu_face_only)) }
         )
         FilterChip(
             selected = mode == FaceUnlockMode.Any,
             onClick = { scope.launch { repository.setFaceUnlockMode(FaceUnlockMode.Any.id) } },
-            label = { Text("Any unlock") }
+            label = { Text(stringResource(R.string.fu_any)) }
         )
     }
 }
@@ -186,9 +186,7 @@ private fun CaptureInstructions() {
         fontWeight = FontWeight.SemiBold
     )
     Text(
-        text = "1. Tap Start. 2. Lock the phone, wake it and unlock with your face (and once with a finger or PIN). " +
-            "To record an app unlock instead, open a locked app and unlock it with your face. " +
-            "3. Come back and tap Stop, then save the file and send it in.",
+        text = stringResource(R.string.fu_capture_steps),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -226,7 +224,7 @@ private fun CaptureControls(
         OutlinedButton(
             enabled = captureText != null && !capturing,
             onClick = onSaveCapture
-        ) { Text("Save capture") }
+        ) { Text(stringResource(R.string.fu_save_capture)) }
     }
 }
 
@@ -242,11 +240,12 @@ private fun StartCaptureButton(
     var capturing by capturingState
     var status by statusState
     var captureText by captureTextState
+    val context = LocalContext.current
     Button(
         enabled = !busy,
         onClick = {
             if (!ShizukuManager.hasPermission()) {
-                status = "Shizuku is not running or not allowed for Smart Island."
+                status = context.getString(R.string.fu_shizuku_not_allowed)
                 return@Button
             }
             busy = true

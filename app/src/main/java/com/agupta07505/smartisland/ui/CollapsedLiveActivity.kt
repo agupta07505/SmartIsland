@@ -60,10 +60,13 @@ import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PulseValueText
 import com.agupta07505.smartisland.model.TransferGlyphMotion
 import com.agupta07505.smartisland.model.TransferTick
+import com.agupta07505.smartisland.model.lowercaseForMatch
 import com.agupta07505.smartisland.util.LiveActivityParser
 import com.agupta07505.smartisland.util.NavigationParser
 import com.agupta07505.smartisland.util.TurnDirection
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 internal fun CallTimer(postTimeMillis: Long, color: Color) {
@@ -197,8 +200,9 @@ internal fun LiveActivityCollapsedRight(notification: IslandNotification?,
             Color(settings.liveActivityColor)
         }
     }
-    val etaText = remember(notification) {
-        if (notification == null) "Active" else PulseValueText.eta(notification.title, notification.text)
+    val sActive = stringResource(R.string.status_active)
+    val etaText = remember(notification, sActive) {
+        if (notification == null) sActive else PulseValueText.eta(notification.title, notification.text)
     }
 
     FitSlotText(text = etaText, color = brandColor, fontWeight = FontWeight.Bold, compact = compactEta(etaText))
@@ -211,7 +215,7 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?,
     val turnDirection = remember(notification) {
         val title = notification?.title.orEmpty()
         val text = notification?.text.orEmpty()
-        NavigationParser.parseTurnDirection("$title $text".lowercase())
+        NavigationParser.parseTurnDirection("$title $text".lowercaseForMatch())
     }
 
     val arrow = rememberTurnArrowMotion(turnDirection)
@@ -220,7 +224,7 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?,
     if (turnDirection == TurnDirection.DESTINATION) {
         Icon(
             imageVector = Icons.Rounded.LocationOn,
-            contentDescription = "Destination",
+            contentDescription = stringResource(R.string.cd_destination),
             tint = navColor,
             modifier = Modifier
                 .size(navIconDp.dp)
@@ -229,7 +233,7 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?,
     } else {
         Icon(
             imageVector = Icons.Rounded.Navigation,
-            contentDescription = "Turn direction",
+            contentDescription = stringResource(R.string.cd_turn_direction),
             tint = navColor,
             modifier = Modifier
                 .size(navIconDp.dp)
@@ -380,7 +384,7 @@ internal fun DownloadUploadCollapsedRight(
                 if (done) {
                     Icon(
                         imageVector = Icons.Rounded.Check,
-                        contentDescription = "Done",
+                        contentDescription = stringResource(R.string.idle_select_done),
                         tint = doneColor,
                         modifier = Modifier.size(12.dp)
                     )

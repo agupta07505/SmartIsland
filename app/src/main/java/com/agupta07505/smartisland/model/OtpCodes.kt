@@ -20,12 +20,12 @@ object OtpCodes {
     private val KEYWORD = Regex(
         "otp|one[- ]?time|verification|verify|security code|authentication|auth code|login code|log-in code|" +
             "sign-?in code|passcode|confirmation code|2fa|two-factor|code is|your code|" +
-            "c[oó]digo de|codice di|code de|bestätigungscode|验证码|驗證碼|認証コード|確認コード|인증",
+            "c[oó]digo de|codice di|code de|bestätigungscode|验证码|驗證碼|認証コード|確認コード|인증|doğrulama kodu|onay kodu|güvenlik kodu|giriş kodu|tek kullanımlık|tek seferlik",
         RegexOption.IGNORE_CASE
     )
 
     private val LABELED = Regex(
-        "(?:otp|code|pin|passcode|password|c[oó]digo|codice|kode|验证码|驗證碼|コード|인증번호)" +
+        "(?:otp|code|pin|passcode|password|c[oó]digo|codice|kode|kod(?:u|unuz)?|şifre(?:niz)?|parola(?:nız)?|验证码|驗證碼|コード|인증번호)" +
             "(?:\\s+(?:is|es|è|est|ist|are))?\\s*[:：\\-–]?\\s*" +
             "((?:G-)?\\d{3,4}[- ]\\d{2,4}|\\d{4,8})(?![\\w%]|[.,:/-]\\d)",
         RegexOption.IGNORE_CASE
@@ -41,10 +41,10 @@ object OtpCodes {
     private val DIGITS = 4..8
 
     private val COPY_WORDS = listOf(
-        "copy", "copiar", "copia", "copier", "kopieren", "kopiëren", "复制", "複製", "コピー", "복사", "कॉपी"
+        "copy", "copiar", "copia", "copier", "kopieren", "kopiëren", "kopyala", "复制", "複製", "コピー", "복사", "कॉपी"
     )
     private val CODE_WORDS = listOf(
-        "code", "otp", "pin", "password", "passcode", "código", "codigo", "codice", "kode",
+        "code", "otp", "pin", "password", "passcode", "código", "codigo", "codice", "kode", "kod", "şifre", "parola",
         "验证码", "驗證碼", "コード", "코드", "कोड"
     )
     private val NOT_A_CODE = listOf("link", "url", "enlace", "lien", "リンク", "链接", "鏈接")
@@ -57,11 +57,12 @@ object OtpCodes {
         if (text.startsWith(SENT_REPLY_LABEL)) return null
         val body = text.ifBlank { bigText }
         val all = listOf(title, body).filter { it.isNotBlank() }.joinToString("\n")
-        if (!KEYWORD.containsMatchIn(all)) return null
-        LABELED.findAll(all).firstOrNull { !isAmount(all, it.groups[1]!!.range.first) }
+        val folded = all.lowercaseForMatch()
+        if (!KEYWORD.containsMatchIn(folded)) return null
+        LABELED.findAll(folded).firstOrNull { !isAmount(folded, it.groups[1]!!.range.first) }
             ?.let { return clean(it.groupValues[1]) }
-        val unlabeled = CANDIDATE.findAll(all)
-            .filter { !isAmount(all, it.groups[1]!!.range.first) }
+        val unlabeled = CANDIDATE.findAll(folded)
+            .filter { !isAmount(folded, it.groups[1]!!.range.first) }
             .map { clean(it.groupValues[1]) }
             .toList()
         return unlabeled.singleOrNull()
@@ -69,7 +70,7 @@ object OtpCodes {
 
     fun isCopyAction(action: IslandNotificationAction): Boolean {
         if (action.pendingIntent == null || action.hasRemoteInput || action.viaView) return false
-        val title = action.title.trim().lowercase()
+        val title = action.title.trim().lowercaseForMatch()
         if (NOT_A_CODE.any { title.contains(it) }) return false
         if (COPY_WORDS.none { title.contains(it) }) return false
         return CODE_WORDS.any { title.contains(it) } || COPY_WORDS.any { title == it }

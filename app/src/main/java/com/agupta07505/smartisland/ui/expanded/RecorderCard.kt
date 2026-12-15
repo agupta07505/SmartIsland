@@ -60,6 +60,8 @@ import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.ui.formatRecordingTime
 import com.agupta07505.smartisland.ui.rememberRecordingSeconds
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /** Shared expanded card for screen and audio recorders. */
 @Composable
@@ -243,7 +245,7 @@ private fun RowScope.RecorderTexts(
         Spacer(Modifier.height(2.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = if (isPaused) "Paused • " else "$statusLabel • ",
+                text = if (isPaused) stringResource(R.string.rec_paused_prefix) else "$statusLabel • ",
                 color = LocalIslandPalette.current.textMuted,
                 fontSize = 12.sp
             )
@@ -278,7 +280,7 @@ private fun RecorderToggleButton(
     ) {
         Icon(
             imageVector = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            contentDescription = toggleAction.title.ifBlank { if (isPaused) "Resume" else "Pause" },
+            contentDescription = toggleAction.title.ifBlank { if (isPaused) stringResource(R.string.media_resume) else stringResource(R.string.media_pause) },
             tint = LocalIslandPalette.current.text,
             modifier = Modifier.size(20.dp)
         )

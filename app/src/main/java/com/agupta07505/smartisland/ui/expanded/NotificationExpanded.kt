@@ -74,6 +74,8 @@ import com.agupta07505.smartisland.util.formatNotificationTime
 import com.agupta07505.smartisland.util.lastReaderLine
 import kotlinx.coroutines.delay
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 // Anything longer scrolls inside it
 internal val EXPANDED_TEXT_MAX_HEIGHT = 150.dp
@@ -132,7 +134,7 @@ fun NotificationExpanded(
     if (!frozen) SideEffect { if (!stepDrag.active) stepDrag.readerScroll = textScrollState }
     // Reported so a finger that only stops a fling is not taken for a tap
     if (!frozen) ReportReaderScroll(textScrollState)
-    val shortText = notification?.text?.takeIf { it.isNotBlank() } ?: "New activity"
+    val shortText = notification?.text?.takeIf { it.isNotBlank() } ?: stringResource(R.string.notif_new_activity)
     val fullText = expandableNotificationText(shortText, notification?.bigText.orEmpty())
     val mediaList = notification?.media.orEmpty()
     val hasMedia = mediaList.isNotEmpty()
@@ -398,7 +400,7 @@ private fun RowScope.NotificationTextColumn(
     onTitleCutOffChange: (Boolean) -> Unit,
     onTextCutOffChange: (Boolean) -> Unit
 ) {
-    val title = notification?.title?.takeIf { it.isNotBlank() } ?: notification?.appName ?: "Notification"
+    val title = notification?.title?.takeIf { it.isNotBlank() } ?: notification?.appName ?: stringResource(R.string.notif_default_title)
     // Drops only the picture's own label and caption
     val bodyText = when {
         previewShown -> lastReaderLine(notification?.readerText.orEmpty())
@@ -516,7 +518,7 @@ private fun ExpandTextButton(expanded: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-            contentDescription = if (expanded) "Show less" else "Show more",
+            contentDescription = if (expanded) stringResource(R.string.show_less) else stringResource(R.string.show_more),
             tint = LocalIslandPalette.current.text,
             modifier = Modifier.size(16.dp)
         )

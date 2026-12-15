@@ -56,6 +56,22 @@ import kotlinx.coroutines.launch
 /** Shizuku readiness, in the order the user has to fix it. */
 internal enum class ShizukuReadiness { NotInstalled, NotRunning, NoPermission, Ready }
 
+private enum class StatusBarBadgeTone { Success, Secondary, Error, Neutral }
+
+private fun statusBarBadgeTone(
+    hidden: Boolean,
+    readiness: ShizukuReadiness,
+    status: StatusBarReapplier.Status,
+    dynamic: Boolean
+): StatusBarBadgeTone = when {
+    !hidden -> StatusBarBadgeTone.Neutral
+    readiness != ShizukuReadiness.Ready || status == StatusBarReapplier.Status.ShizukuLost -> StatusBarBadgeTone.Error
+    status == StatusBarReapplier.Status.Failed -> StatusBarBadgeTone.Error
+    status == StatusBarReapplier.Status.Applied -> StatusBarBadgeTone.Success
+    dynamic -> StatusBarBadgeTone.Secondary
+    else -> StatusBarBadgeTone.Neutral
+}
+
 internal fun shizukuReadiness(context: Context): ShizukuReadiness = when {
     !ShizukuManager.isInstalled(context) -> ShizukuReadiness.NotInstalled
     !ShizukuManager.isBinderAvailable() -> ShizukuReadiness.NotRunning
@@ -63,48 +79,49 @@ internal fun shizukuReadiness(context: Context): ShizukuReadiness = when {
     else -> ShizukuReadiness.Ready
 }
 
-internal fun statusBarSystemIconLabel(icon: StatusBarSystemIcon): String = when (icon) {
-    StatusBarSystemIcon.Battery -> "Battery"
-    StatusBarSystemIcon.Wifi -> "Wi-Fi"
-    StatusBarSystemIcon.MobileSignal -> "Mobile signal"
-    StatusBarSystemIcon.MobileData -> "Mobile data type (4G, 5G)"
-    StatusBarSystemIcon.Bluetooth -> "Bluetooth"
-    StatusBarSystemIcon.Alarm -> "Alarm"
+internal fun statusBarSystemIconLabel(context: Context, icon: StatusBarSystemIcon): String = when (icon) {
+    StatusBarSystemIcon.Battery -> context.getString(R.string.sbi_battery)
+    StatusBarSystemIcon.Wifi -> context.getString(R.string.utility_wifi)
+    StatusBarSystemIcon.MobileSignal -> context.getString(R.string.sbi_mobile_signal)
+    StatusBarSystemIcon.MobileData -> context.getString(R.string.sbi_mobile_data)
+    StatusBarSystemIcon.Bluetooth -> context.getString(R.string.utility_bluetooth)
+    StatusBarSystemIcon.Alarm -> context.getString(R.string.sbi_alarm)
     StatusBarSystemIcon.Vpn -> "VPN"
-    StatusBarSystemIcon.Airplane -> "Airplane mode"
-    StatusBarSystemIcon.Hotspot -> "Hotspot"
-    StatusBarSystemIcon.Location -> "Location"
-    StatusBarSystemIcon.DoNotDisturb -> "Do not disturb"
-    StatusBarSystemIcon.Cast -> "Cast"
+    StatusBarSystemIcon.Airplane -> context.getString(R.string.sbi_airplane)
+    StatusBarSystemIcon.Hotspot -> context.getString(R.string.utility_hotspot)
+    StatusBarSystemIcon.Location -> context.getString(R.string.sbi_location)
+    StatusBarSystemIcon.DoNotDisturb -> context.getString(R.string.sbi_dnd)
+    StatusBarSystemIcon.Cast -> context.getString(R.string.sbi_cast)
     StatusBarSystemIcon.Nfc -> "NFC"
-    StatusBarSystemIcon.Vibrate -> "Vibrate"
-    StatusBarSystemIcon.Mute -> "Mute"
-    StatusBarSystemIcon.Headset -> "Headset"
-    StatusBarSystemIcon.Privacy -> "Microphone and camera"
-    StatusBarSystemIcon.Sync -> "Sync"
-    StatusBarSystemIcon.WorkProfile -> "Work profile"
-    StatusBarSystemIcon.AutoRotate -> "Auto-rotate screen"
-    StatusBarSystemIcon.Firewall -> "Firewall"
+    StatusBarSystemIcon.Vibrate -> context.getString(R.string.sbi_vibrate)
+    StatusBarSystemIcon.Mute -> context.getString(R.string.sbi_mute)
+    StatusBarSystemIcon.Headset -> context.getString(R.string.sbi_headset)
+    StatusBarSystemIcon.Privacy -> context.getString(R.string.sbi_privacy)
+    StatusBarSystemIcon.Sync -> context.getString(R.string.sbi_sync)
+    StatusBarSystemIcon.WorkProfile -> context.getString(R.string.sbi_work)
+    StatusBarSystemIcon.AutoRotate -> context.getString(R.string.sbi_autorotate)
+    StatusBarSystemIcon.Firewall -> context.getString(R.string.sbi_firewall)
     StatusBarSystemIcon.Ethernet -> "Ethernet"
-    StatusBarSystemIcon.DataSaver -> "Data saver"
-    StatusBarSystemIcon.CallStrength -> "Call strength"
-    StatusBarSystemIcon.Roaming -> "Roaming indicator"
-    StatusBarSystemIcon.HdCalling -> "HD calling (VoLTE/VoNR)"
-    StatusBarSystemIcon.WifiCalling -> "Wi-Fi calling (VoWiFi)"
+    StatusBarSystemIcon.DataSaver -> context.getString(R.string.sbi_datasaver)
+    StatusBarSystemIcon.CallStrength -> context.getString(R.string.sbi_callstrength)
+    StatusBarSystemIcon.Roaming -> context.getString(R.string.sbi_roaming)
+    StatusBarSystemIcon.HdCalling -> context.getString(R.string.sbi_hdcalling)
+    StatusBarSystemIcon.WifiCalling -> context.getString(R.string.sbi_wificalling)
 }
 
 internal fun statusBarStateLabel(
+    context: Context,
     hidden: Boolean,
     readiness: ShizukuReadiness,
     status: StatusBarReapplier.Status,
     dynamic: Boolean = false
 ): String = when {
-    !hidden -> "Off"
-    readiness != ShizukuReadiness.Ready || status == StatusBarReapplier.Status.ShizukuLost -> "Needs Shizuku"
-    status == StatusBarReapplier.Status.Failed -> "Failed"
-    status == StatusBarReapplier.Status.Applied -> "Hidden"
-    dynamic -> "Standby"
-    else -> "Applying…"
+    !hidden -> context.getString(R.string.status_bar_tile_off)
+    readiness != ShizukuReadiness.Ready || status == StatusBarReapplier.Status.ShizukuLost -> context.getString(R.string.status_bar_tile_needs_shizuku)
+    status == StatusBarReapplier.Status.Failed -> context.getString(R.string.status_bar_tile_failed)
+    status == StatusBarReapplier.Status.Applied -> context.getString(R.string.status_bar_tile_hidden)
+    dynamic -> context.getString(R.string.sb_state_standby)
+    else -> context.getString(R.string.status_bar_tile_applying)
 }
 
 @Composable
@@ -129,12 +146,13 @@ fun StatusBarHideSection(
     fun explainShizuku() {
         when (readiness) {
             ShizukuReadiness.NoPermission -> ShizukuManager.requestPermission()
-            ShizukuReadiness.NotInstalled -> context.showToast("Install Shizuku and start it first.", long = true)
-            else -> context.showToast("Shizuku is not running. Start it, then try again.", long = true)
+            ShizukuReadiness.NotInstalled -> context.showToast(context.getString(R.string.sb_install_shizuku), long = true)
+            else -> context.showToast(context.getString(R.string.sb_shizuku_not_running_toast), long = true)
         }
     }
 
-    val stateLabel = statusBarStateLabel(settings.statusBarHidden, readiness, status, settings.statusBarHideDynamic)
+    val stateLabel = statusBarStateLabel(context, settings.statusBarHidden, readiness, status, settings.statusBarHideDynamic)
+    val badgeTone = statusBarBadgeTone(settings.statusBarHidden, readiness, status, settings.statusBarHideDynamic)
     val needsShizuku = readiness != ShizukuReadiness.Ready
 
     Card(
@@ -145,7 +163,7 @@ fun StatusBarHideSection(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            StatusBarHeaderBlock(stateLabel = stateLabel)
+            StatusBarHeaderBlock(stateLabel = stateLabel, badgeTone = badgeTone)
             if (needsShizuku) {
                 ShizukuNeededBlock(readiness = readiness)
             }
@@ -173,21 +191,21 @@ fun StatusBarHideSection(
 }
 
 @Composable
-private fun StatusBarHeaderBlock(stateLabel: String) {
+private fun StatusBarHeaderBlock(stateLabel: String, badgeTone: StatusBarBadgeTone) {
     val semantic = MaterialTheme.semanticColors
-    val (bg, fg, dot) = when (stateLabel) {
-        "Hidden" -> Triple(semantic.successContainer, semantic.onSuccessContainer, semantic.success)
-        "Standby" -> Triple(
+    val (bg, fg, dot) = when (badgeTone) {
+        StatusBarBadgeTone.Success -> Triple(semantic.successContainer, semantic.onSuccessContainer, semantic.success)
+        StatusBarBadgeTone.Secondary -> Triple(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
             MaterialTheme.colorScheme.secondary
         )
-        "Failed", "Needs Shizuku" -> Triple(
+        StatusBarBadgeTone.Error -> Triple(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
             MaterialTheme.colorScheme.error
         )
-        else -> Triple(
+        StatusBarBadgeTone.Neutral -> Triple(
             MaterialTheme.colorScheme.surfaceContainerHigh,
             MaterialTheme.colorScheme.onSurfaceVariant,
             MaterialTheme.colorScheme.outline
@@ -215,16 +233,16 @@ private fun StatusBarHeaderBlock(stateLabel: String) {
 private fun ShizukuNeededBlock(readiness: ShizukuReadiness) {
     Text(
         text = when (readiness) {
-            ShizukuReadiness.NotInstalled -> "Shizuku is not installed. This feature needs it."
-            ShizukuReadiness.NotRunning -> "Shizuku is installed but not running. Start it to use this feature."
-            else -> "Shizuku is running but has not been given permission to Smart Island."
+            ShizukuReadiness.NotInstalled -> stringResource(R.string.sb_needs_install)
+            ShizukuReadiness.NotRunning -> stringResource(R.string.sb_needs_start)
+            else -> stringResource(R.string.sb_needs_permission)
         },
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.error
     )
     if (readiness == ShizukuReadiness.NoPermission) {
         OutlinedButton(onClick = { ShizukuManager.requestPermission() }, modifier = Modifier.fillMaxWidth()) {
-            Text("Grant Shizuku permission")
+            Text(stringResource(R.string.sb_grant_permission))
         }
     }
 }
@@ -245,7 +263,7 @@ private fun HideSwitchBlock(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Hide status bar",
+            text = stringResource(R.string.status_bar_tile_label),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold
         )
@@ -262,7 +280,7 @@ private fun HideSwitchBlock(
     }
     if (settings.statusBarHidden && status == StatusBarReapplier.Status.Failed) {
         Text(
-            text = "The last attempt failed. It is retried on the next screen on and every 30 seconds.",
+            text = stringResource(R.string.sb_last_failed),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.error
         )
@@ -334,22 +352,22 @@ private fun WhatToHideBlock(
     scope: CoroutineScope
 ) {
     Text(
-        text = "What to hide",
+        text = stringResource(R.string.sb_what_to_hide),
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold
     )
     StatusBarSwitchRow(
-        label = "Notification icons",
+        label = stringResource(R.string.sb_notification_icons),
         checked = settings.statusBarHideNotificationIcons,
         onChange = { value -> scope.launch { repository.setStatusBarHideNotificationIcons(value) } }
     )
     StatusBarSwitchRow(
-        label = "Clock",
+        label = stringResource(R.string.sb_clock),
         checked = settings.statusBarHideClock,
         onChange = { value -> scope.launch { repository.setStatusBarHideClock(value) } }
     )
     StatusBarSwitchRow(
-        label = "System icons",
+        label = stringResource(R.string.sb_system_icons),
         checked = settings.statusBarHideAllSystemIcons,
         infoDescription = stringResource(R.string.status_bar_all_system_icons_note),
         onChange = { value ->
@@ -364,6 +382,7 @@ private fun WhatToHideBlock(
     )
     if (!settings.statusBarHideAllSystemIcons) {
         val selectedCount = StatusBarSystemIcon.entries.count { it.key in settings.statusBarHiddenSystemIcons }
+        val context = LocalContext.current
         CollapsibleCard(
             title = stringResource(R.string.status_bar_choose_icons_title),
             stateKey = "status_bar_system_icons_list",
@@ -373,7 +392,7 @@ private fun WhatToHideBlock(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatusBarSystemIcon.entries.forEach { icon ->
                     StatusBarSwitchRow(
-                        label = statusBarSystemIconLabel(icon),
+                        label = statusBarSystemIconLabel(context, icon),
                         checked = icon.key in settings.statusBarHiddenSystemIcons,
                         onChange = { value -> scope.launch { repository.setStatusBarSystemIconHidden(icon.key, value) } },
                         compact = true
@@ -384,7 +403,7 @@ private fun WhatToHideBlock(
     }
     if (settings.statusBarHidden && settings.statusBarPlan().isEmpty) {
         Text(
-            text = "Nothing is selected, so the status bar is left as it is.",
+            text = stringResource(R.string.sb_nothing_selected),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.error
         )
@@ -438,7 +457,7 @@ private fun RestoreBlock(
                     // Switch the setting off anyway
                     scope.launch { repository.setStatusBarHidden(false) }
                     context.showToast(
-                        "Turned off. The status bar is restored as soon as Shizuku is available.",
+                        context.getString(R.string.sb_turned_off_restore),
                         long = true
                     )
                 } else {
@@ -448,7 +467,7 @@ private fun RestoreBlock(
                         val result = StatusBarHider.restore(context)
                         restoring = false
                         context.showToast(
-                            if (result.isSuccess) "Status bar restored to the system default." else "Restore failed. Try again.",
+                            if (result.isSuccess) context.getString(R.string.sb_restored) else context.getString(R.string.sb_restore_failed),
                             long = true
                         )
                     }
