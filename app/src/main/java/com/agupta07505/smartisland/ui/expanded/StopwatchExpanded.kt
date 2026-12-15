@@ -30,6 +30,7 @@ import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.ActionRole
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
+import com.agupta07505.smartisland.model.lowercaseForMatch
 import com.agupta07505.smartisland.ui.rememberRecordingSeconds
 import com.agupta07505.smartisland.util.OemDeviceRules
 import com.agupta07505.smartisland.util.TimerStopwatchParser
@@ -74,9 +75,6 @@ private fun StopwatchExpandedMiui(
 ) {
     val stopwatchColor = Color(settings.stopwatchColor)
 
-    val resumeKeywords = remember { listOf("resume", "start", "play", "unpause", "weiter", "reanudar", "devam", "sürdür", "başlat") }
-    val pauseKeywords = remember { listOf("pause", "pausa", "pausar", "sospendi", "रोकें", "暂停") }
-
     val startTime = notification?.timeMillis ?: remember { System.currentTimeMillis() }
 
     val frozenElapsedSeconds = notification?.stopwatchElapsedSeconds
@@ -89,13 +87,7 @@ private fun StopwatchExpandedMiui(
         notification?.text,
         frozenElapsedSeconds
     ) {
-        frozenElapsedSeconds != null ||
-            notification?.actionIntents?.any {
-                it.title.contains("resume", ignoreCase = true) ||
-                    it.title.contains("start", ignoreCase = true)
-            } == true ||
-            notification?.title?.contains("paused", ignoreCase = true) == true ||
-            notification?.text?.contains("paused", ignoreCase = true) == true
+        TimerStopwatchParser.isIslandStopwatchPaused(notification)
     }
 
     val isPaused = isNotificationPaused
@@ -168,7 +160,7 @@ private fun StopwatchExpandedMiui(
 
     val palette = LocalIslandPalette.current
     val subtitle = miuiStopwatchSubtitle(isPaused, lapCount, notification)
-    val actions = miuiStopwatchActions(notification, isPaused, resumeKeywords, pauseKeywords)
+    val actions = miuiStopwatchActions(notification, isPaused)
     val lapAction = actions.lap
     val pauseAction = actions.pause
     val resetAction = actions.reset
@@ -224,27 +216,27 @@ private class MiuiStopwatchActions(
     val reset: IslandNotificationAction?
 )
 
+private val MIUI_STOPWATCH_RESET_WORDS = listOf(
+    "reset", "stop", "clear", "cancel", "sıfırla", "iptal", "temizle", "durdur", "bitir"
+)
+
 private fun miuiStopwatchActions(
     notification: IslandNotification?,
-    isPaused: Boolean,
-    resumeKeywords: List<String>,
-    pauseKeywords: List<String>
+    isPaused: Boolean
 ): MiuiStopwatchActions {
-    val lapAction = notification?.actionIntents?.firstOrNull {
-        it.title.contains("lap", ignoreCase = true) || it.title.contains("split", ignoreCase = true)
+    val intents = notification?.actionIntents.orEmpty()
+    val lapAction = intents.firstOrNull {
+        val t = it.title.lowercaseForMatch()
+        t.contains("lap") || t.contains("split")
     }
     val pauseAction = if (isPaused) {
-        notification?.actionIntents?.firstOrNull { action ->
-            resumeKeywords.any { action.title.contains(it, ignoreCase = true) }
-        }
+        intents.firstOrNull { TimerStopwatchParser.isResumeActionTitle(it.title) }
     } else {
-        notification?.actionIntents?.firstOrNull { action ->
-            pauseKeywords.any { action.title.contains(it, ignoreCase = true) }
-        }
+        intents.firstOrNull { TimerStopwatchParser.isPauseActionTitle(it.title) }
     }
-    val resetAction = notification?.actionIntents?.firstOrNull {
-        val t = it.title.lowercase()
-        t.contains("reset") || t.contains("stop") || t.contains("clear") || t.contains("cancel")
+    val resetAction = intents.firstOrNull {
+        val t = it.title.lowercaseForMatch()
+        MIUI_STOPWATCH_RESET_WORDS.any { word -> t.contains(word) }
     }
     return MiuiStopwatchActions(lapAction, pauseAction, resetAction)
 }

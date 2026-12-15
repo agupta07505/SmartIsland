@@ -240,7 +240,7 @@ private fun StartCaptureButton(
     var capturing by capturingState
     var status by statusState
     var captureText by captureTextState
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     Button(
         enabled = !busy,
         onClick = {

@@ -60,6 +60,7 @@ import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PulseValueText
 import com.agupta07505.smartisland.model.TransferGlyphMotion
 import com.agupta07505.smartisland.model.TransferTick
+import com.agupta07505.smartisland.model.lowercaseForMatch
 import com.agupta07505.smartisland.util.LiveActivityParser
 import com.agupta07505.smartisland.util.NavigationParser
 import com.agupta07505.smartisland.util.TurnDirection
@@ -200,7 +201,7 @@ internal fun LiveActivityCollapsedRight(notification: IslandNotification?,
         }
     }
     val sActive = stringResource(R.string.status_active)
-    val etaText = remember(notification) {
+    val etaText = remember(notification, sActive) {
         if (notification == null) sActive else PulseValueText.eta(notification.title, notification.text)
     }
 
@@ -214,7 +215,7 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?,
     val turnDirection = remember(notification) {
         val title = notification?.title.orEmpty()
         val text = notification?.text.orEmpty()
-        NavigationParser.parseTurnDirection("$title $text".lowercase())
+        NavigationParser.parseTurnDirection("$title $text".lowercaseForMatch())
     }
 
     val arrow = rememberTurnArrowMotion(turnDirection)

@@ -1163,13 +1163,6 @@
     <string name="about_privacy_shield">Gizlilik Kalkanı</string>
     <string name="about_privacy_badge">%100 Cihaz İçi ve Sıfır Telemetri</string>
     <string name="about_privacy_body">Smart Island hiçbir kullanıcı verisini, tanımlayıcıyı veya bildirim ayrıntısını toplamaz, saklamaz ya da iletmez. Tüm işlemler ve ayarlar yalnızca cihazınızda kalır. Ağ sorguları, GitHub depo güncellemeleri için kimlik doğrulamasız, salt okunur isteklerdir.</string>
-    <string name="link_failed_privacy">Gizlilik Politikası açılamadı</string>
-    <string name="link_failed_terms">Kullanım Koşulları açılamadı</string>
-    <string name="link_failed_opensource">Açık kaynak bağlantısı açılamadı</string>
-    <string name="link_failed_github">GitHub profili açılamadı</string>
-    <string name="link_failed_linkedin">LinkedIn profili açılamadı</string>
-    <string name="link_failed_instagram">Instagram profili açılamadı</string>
-    <string name="link_failed_email">E-posta gönderilemedi</string>
     <string name="link_cannot_open_email">E-posta uygulaması açılamıyor</string>
     <string name="shortcuts_select_add">Sabitlenmiş Uygulamaları Seç / Ekle</string>
     <string name="shortcuts_manage">Sabitlenmiş Uygulamaları Yönet</string>
@@ -1187,7 +1180,6 @@
     <string name="update_offline_mode">Çevrimdışı Mod (Ağ Denetimleri Kapalı)</string>
     <string name="events_on_count">%2$d olaydan %1$d tanesi açık</string>
     <string name="cd_item_settings">%1$s ayarları</string>
-    <string name="location_settings_cannot_open">Konum ayarları açılamadı</string>
     <string name="exempt_apps_hint_portrait">Seçilen uygulamalardan biri açıkken Smart Island ya tamamen gizlenir (açılır pencere ve kaydırma olmaz) ya da etkin olmayan bir hap olarak görünür kalır.</string>
     <string name="exempt_apps_hint_landscape">Seçilen uygulamalardan biri açıkken Smart Island yatay modda gizli kalır.</string>
     <string name="exempt_none">Hariç tutulan uygulama yok.</string>
@@ -1259,6 +1251,7 @@
     <string name="seltool_empty">Henüz kayıt yok.</string>
     <string name="log_copied">Günlük kopyalandı</string>
     <string name="log_export">Dışa Aktar</string>
+    <string name="log_clear">Temizle</string>
     <string name="shizuku_a11y_repaired">Erişilebilirlik hizmeti Shizuku ile onarıldı!</string>
     <string name="shizuku_repair_failed">Onarım başarısız: %1$s</string>
     <string name="unknown_error">Bilinmeyen hata</string>

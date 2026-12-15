@@ -1163,13 +1163,6 @@
     <string name="about_privacy_shield">Privacy Shield</string>
     <string name="about_privacy_badge">100% On-Device &amp; Zero Telemetry</string>
     <string name="about_privacy_body">Smart Island does not collect, store, or transmit any user data, identifiers, or notification details. All operations and settings remain strictly on your device. Network queries are unauthenticated, read-only requests for GitHub repository updates.</string>
-    <string name="link_failed_privacy">Failed to open Privacy Policy</string>
-    <string name="link_failed_terms">Failed to open Terms of Use</string>
-    <string name="link_failed_opensource">Failed to open Open Source link</string>
-    <string name="link_failed_github">Failed to open GitHub profile</string>
-    <string name="link_failed_linkedin">Failed to open LinkedIn profile</string>
-    <string name="link_failed_instagram">Failed to open Instagram profile</string>
-    <string name="link_failed_email">Failed to send email</string>
     <string name="link_cannot_open_email">Cannot open email app</string>
     <string name="shortcuts_select_add">Select / Add Pinned Apps</string>
     <string name="shortcuts_manage">Manage Pinned Apps</string>
@@ -1187,7 +1180,6 @@
     <string name="update_offline_mode">Offline Mode (Network Checks Disabled)</string>
     <string name="events_on_count">%1$d of %2$d on</string>
     <string name="cd_item_settings">%1$s settings</string>
-    <string name="location_settings_cannot_open">Could not open the location settings</string>
     <string name="exempt_apps_hint_portrait">While any selected app is open, Smart Island either hides completely (no pop-ups or swipes) or stays visible as an inactive pill.</string>
     <string name="exempt_apps_hint_landscape">Smart Island stays hidden in landscape while any selected app is open.</string>
     <string name="exempt_none">No apps excluded.</string>
@@ -1259,6 +1251,7 @@
     <string name="seltool_empty">Nothing logged yet.</string>
     <string name="log_copied">Log copied</string>
     <string name="log_export">Export</string>
+    <string name="log_clear">Clear</string>
     <string name="shizuku_a11y_repaired">Accessibility service repaired via Shizuku!</string>
     <string name="shizuku_repair_failed">Repair failed: %1$s</string>
     <string name="unknown_error">Unknown error</string>

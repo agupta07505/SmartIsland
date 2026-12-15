@@ -439,7 +439,7 @@ private fun EventNotesList(
                     if (needsLocation) {
                         onRequestLocation()
                     } else {
-                        runCatchingLogged("EventTogglesSection", context.getString(R.string.location_settings_cannot_open)) {
+                        runCatchingLogged("EventTogglesSection", "Could not open the location settings") {
                             context.startActivity(
                                 Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

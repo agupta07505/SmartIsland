@@ -199,40 +199,29 @@ private fun rememberLiveBattery(context: Context): IdleWidgetData {
 
 @Composable
 private fun rememberBatteryTimeText(context: Context, pct: Float, visual: BatteryVisual): String {
-    val timeText = remember(pct, visual) {
-        if (visual == BatteryVisual.PluggedIn) {
-            context.getString(R.string.battery_charger_connected)
-        } else if (visual == BatteryVisual.PluggedOut) {
-            context.getString(R.string.battery_running)
-        } else if (visual == BatteryVisual.Full) {
-            context.getString(R.string.battery_full)
-        } else if (visual == BatteryVisual.Saver) {
-            context.getString(R.string.battery_saver_active)
-        } else if (visual == BatteryVisual.Low) {
-            context.getString(R.string.battery_connect_charger)
-        } else {
-            val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
-            val remainingMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                runCatchingLogged(TAG, "computeChargeTimeRemaining failed") {
-                    batteryManager?.computeChargeTimeRemaining() ?: -1L
-                } ?: -1L
-            } else {
-                -1L
+    return when (visual) {
+        BatteryVisual.PluggedIn -> stringResource(R.string.battery_charger_connected)
+        BatteryVisual.PluggedOut -> stringResource(R.string.battery_running)
+        BatteryVisual.Full -> stringResource(R.string.battery_full)
+        BatteryVisual.Saver -> stringResource(R.string.battery_saver_active)
+        BatteryVisual.Low -> stringResource(R.string.battery_connect_charger)
+        else -> {
+            val totalMins = remember(pct, visual) {
+                val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+                val remainingMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    runCatchingLogged(TAG, "computeChargeTimeRemaining failed") {
+                        batteryManager?.computeChargeTimeRemaining() ?: -1L
+                    } ?: -1L
+                } else {
+                    -1L
+                }
+                if (remainingMs > 0L) remainingMs / 60000L else ((100f - pct) * 1.5f).toLong().coerceAtLeast(0L)
             }
-            if (remainingMs > 0L) {
-                val totalMins = remainingMs / 60000L
-                val h = totalMins / 60L
-                val m = totalMins % 60L
-                if (h > 0) context.getString(R.string.battery_hm_until_full, h, m) else context.getString(R.string.battery_m_until_full, m)
-            } else {
-                val totalMins = ((100f - pct) * 1.5f).toInt()
-                val h = totalMins / 60
-                val m = totalMins % 60
-                if (h > 0) context.getString(R.string.battery_hm_until_full, h, m) else context.getString(R.string.battery_m_until_full, m)
-            }
+            val h = totalMins / 60L
+            val m = totalMins % 60L
+            if (h > 0) stringResource(R.string.battery_hm_until_full, h, m) else stringResource(R.string.battery_m_until_full, m)
         }
     }
-    return timeText
 }
 
 @Composable

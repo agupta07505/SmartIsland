@@ -33,6 +33,7 @@ import com.agupta07505.smartisland.model.ActionRole
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
 import com.agupta07505.smartisland.model.classifyAction
+import com.agupta07505.smartisland.model.lowercaseForMatch
 import com.agupta07505.smartisland.util.AppLogRecorder
 import com.agupta07505.smartisland.util.ClockPackageRules
 import com.agupta07505.smartisland.util.OemDeviceRules
@@ -79,29 +80,17 @@ private fun TimerExpandedMiui(
 ) {
     val timerColor = Color(settings.timerColor)
 
-    val resumeKeywords = remember {
-        listOf("resume", "start", "play", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить", "devam", "sürdür", "başlat")
-    }
-    val pauseKeywords = remember {
-        listOf("pause", "pausa", "pausar", "sospendi", "interrompi", "onderbreek", "stoppa", "रोकें", "暂停", "一時停止", "пауза")
-    }
-    val pausedKeywords = remember {
-        listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено", "duraklat")
-    }
     val destructiveKeywords = remember {
-        listOf("stop", "reset", "cancel", "delete", "dismiss", "clear", "annuler", "abbrechen", "eliminar", "borrar")
+        listOf(
+            "stop", "reset", "cancel", "delete", "dismiss", "clear",
+            "annuler", "abbrechen", "eliminar", "borrar",
+            "durdur", "bitir", "sıfırla", "iptal", "temizle"
+        )
     }
 
     val isNotificationPaused = remember(notification?.key, notification?.actionIntents, notification?.text,
         notification?.title) {
-        val actions = notification?.actionIntents.orEmpty()
-        actions.any { act ->
-            val t = act.title.lowercase()
-            resumeKeywords.any { t.contains(it) }
-        } || pausedKeywords.any {
-            notification?.text?.contains(it, ignoreCase = true) == true ||
-            notification?.title?.contains(it, ignoreCase = true) == true
-        }
+        TimerStopwatchParser.isIslandTimerPaused(notification)
     }
 
     var isPaused by remember(notification?.key, isNotificationPaused) {
@@ -180,9 +169,9 @@ private fun TimerExpandedMiui(
 
     val timerSubtitle = timerSubtitleFor(timeUp, isPaused, notification)
 
-    val pauseAction = miuiToggleAction(notification, isPaused, resumeKeywords, pauseKeywords, destructiveKeywords)
+    val pauseAction = miuiToggleAction(notification, isPaused, destructiveKeywords)
     val stopAction = notification?.actionIntents?.firstOrNull { act ->
-        val t = act.title.lowercase()
+        val t = act.title.lowercaseForMatch()
         destructiveKeywords.any { t.contains(it) }
     }
 
@@ -254,26 +243,17 @@ private fun MiuiTimerButtons(
 private fun miuiToggleAction(
     notification: IslandNotification?,
     isPaused: Boolean,
-    resumeKeywords: List<String>,
-    pauseKeywords: List<String>,
     destructiveKeywords: List<String>
 ): IslandNotificationAction? {
-    return if (isPaused) {
-        notification?.actionIntents?.firstOrNull { act ->
-            val t = act.title.lowercase()
-            resumeKeywords.any { t.contains(it) }
-        } ?: notification?.actionIntents?.firstOrNull { act ->
-            val t = act.title.lowercase()
-            !destructiveKeywords.any { t.contains(it) } && !t.contains("+1") && !t.contains("add")
-        }
+    val actions = notification?.actionIntents.orEmpty()
+    val primary = if (isPaused) {
+        actions.firstOrNull { TimerStopwatchParser.isResumeActionTitle(it.title) }
     } else {
-        notification?.actionIntents?.firstOrNull { act ->
-            val t = act.title.lowercase()
-            pauseKeywords.any { t.contains(it) }
-        } ?: notification?.actionIntents?.firstOrNull { act ->
-            val t = act.title.lowercase()
-            !destructiveKeywords.any { t.contains(it) } && !t.contains("+1") && !t.contains("add")
-        }
+        actions.firstOrNull { TimerStopwatchParser.isPauseActionTitle(it.title) }
+    }
+    return primary ?: actions.firstOrNull { act ->
+        val t = act.title.lowercaseForMatch()
+        !destructiveKeywords.any { t.contains(it) } && !t.contains("+1") && !t.contains("add")
     }
 }
 
@@ -287,17 +267,10 @@ private fun TimerExpandedCurrent(
 ) {
     val timerColor = Color(settings.timerColor)
 
-    val pausedKeywords = remember {
-        listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено", "duraklat")
-    }
-
     // the notification is the source of truth
     val isNotificationPaused = remember(notification?.key, notification?.actionIntents, notification?.text,
         notification?.title) {
-        notification.offersResume() || pausedKeywords.any {
-            notification?.text?.contains(it, ignoreCase = true) == true ||
-            notification?.title?.contains(it, ignoreCase = true) == true
-        }
+        notification.offersResume() || TimerStopwatchParser.hasPausedClockText(notification)
     }
 
     // Optimistic flip after a tap
@@ -336,7 +309,7 @@ private fun TimerExpandedCurrent(
         }
     }
 
-    // stringResource(R.string.timer_times_up) only after the real deadline; the last second reads 00:00
+    // "Time's up!" only after the real deadline; the last second reads 00:00
     var timeUp by remember(notification?.key, targetTime, isPaused) { mutableStateOf(false) }
 
     LaunchedEffect(notification?.key, targetTime, isPaused) {

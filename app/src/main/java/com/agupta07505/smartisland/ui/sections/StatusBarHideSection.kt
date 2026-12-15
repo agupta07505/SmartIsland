@@ -56,6 +56,22 @@ import kotlinx.coroutines.launch
 /** Shizuku readiness, in the order the user has to fix it. */
 internal enum class ShizukuReadiness { NotInstalled, NotRunning, NoPermission, Ready }
 
+private enum class StatusBarBadgeTone { Success, Secondary, Error, Neutral }
+
+private fun statusBarBadgeTone(
+    hidden: Boolean,
+    readiness: ShizukuReadiness,
+    status: StatusBarReapplier.Status,
+    dynamic: Boolean
+): StatusBarBadgeTone = when {
+    !hidden -> StatusBarBadgeTone.Neutral
+    readiness != ShizukuReadiness.Ready || status == StatusBarReapplier.Status.ShizukuLost -> StatusBarBadgeTone.Error
+    status == StatusBarReapplier.Status.Failed -> StatusBarBadgeTone.Error
+    status == StatusBarReapplier.Status.Applied -> StatusBarBadgeTone.Success
+    dynamic -> StatusBarBadgeTone.Secondary
+    else -> StatusBarBadgeTone.Neutral
+}
+
 internal fun shizukuReadiness(context: Context): ShizukuReadiness = when {
     !ShizukuManager.isInstalled(context) -> ShizukuReadiness.NotInstalled
     !ShizukuManager.isBinderAvailable() -> ShizukuReadiness.NotRunning
@@ -136,6 +152,7 @@ fun StatusBarHideSection(
     }
 
     val stateLabel = statusBarStateLabel(context, settings.statusBarHidden, readiness, status, settings.statusBarHideDynamic)
+    val badgeTone = statusBarBadgeTone(settings.statusBarHidden, readiness, status, settings.statusBarHideDynamic)
     val needsShizuku = readiness != ShizukuReadiness.Ready
 
     Card(
@@ -146,7 +163,7 @@ fun StatusBarHideSection(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            StatusBarHeaderBlock(stateLabel = stateLabel)
+            StatusBarHeaderBlock(stateLabel = stateLabel, badgeTone = badgeTone)
             if (needsShizuku) {
                 ShizukuNeededBlock(readiness = readiness)
             }
@@ -174,22 +191,21 @@ fun StatusBarHideSection(
 }
 
 @Composable
-private fun StatusBarHeaderBlock(stateLabel: String) {
+private fun StatusBarHeaderBlock(stateLabel: String, badgeTone: StatusBarBadgeTone) {
     val semantic = MaterialTheme.semanticColors
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val (bg, fg, dot) = when (stateLabel) {
-        ctx.getString(R.string.status_bar_tile_hidden) -> Triple(semantic.successContainer, semantic.onSuccessContainer, semantic.success)
-        ctx.getString(R.string.sb_state_standby) -> Triple(
+    val (bg, fg, dot) = when (badgeTone) {
+        StatusBarBadgeTone.Success -> Triple(semantic.successContainer, semantic.onSuccessContainer, semantic.success)
+        StatusBarBadgeTone.Secondary -> Triple(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
             MaterialTheme.colorScheme.secondary
         )
-        ctx.getString(R.string.status_bar_tile_failed), ctx.getString(R.string.status_bar_tile_needs_shizuku) -> Triple(
+        StatusBarBadgeTone.Error -> Triple(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
             MaterialTheme.colorScheme.error
         )
-        else -> Triple(
+        StatusBarBadgeTone.Neutral -> Triple(
             MaterialTheme.colorScheme.surfaceContainerHigh,
             MaterialTheme.colorScheme.onSurfaceVariant,
             MaterialTheme.colorScheme.outline
@@ -366,6 +382,7 @@ private fun WhatToHideBlock(
     )
     if (!settings.statusBarHideAllSystemIcons) {
         val selectedCount = StatusBarSystemIcon.entries.count { it.key in settings.statusBarHiddenSystemIcons }
+        val context = LocalContext.current
         CollapsibleCard(
             title = stringResource(R.string.status_bar_choose_icons_title),
             stateKey = "status_bar_system_icons_list",
@@ -375,7 +392,7 @@ private fun WhatToHideBlock(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatusBarSystemIcon.entries.forEach { icon ->
                     StatusBarSwitchRow(
-                        label = statusBarSystemIconLabel(androidx.compose.ui.platform.LocalContext.current, icon),
+                        label = statusBarSystemIconLabel(context, icon),
                         checked = icon.key in settings.statusBarHiddenSystemIcons,
                         onChange = { value -> scope.launch { repository.setStatusBarSystemIconHidden(icon.key, value) } },
                         compact = true

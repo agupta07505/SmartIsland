@@ -15,6 +15,7 @@ import androidx.annotation.RequiresApi
 import com.agupta07505.smartisland.model.CallActionRole
 import com.agupta07505.smartisland.model.IslandNotificationAction
 import com.agupta07505.smartisland.model.VoipCallDetector
+import com.agupta07505.smartisland.model.lowercaseForMatch
 
 object CallStyleExtras {
     private const val EXTRA_CALL_TYPE = "android.callType"
@@ -44,7 +45,7 @@ object CallStyleExtras {
 
     /** Channels named like "voip_notification" or "incoming_calls", for apps with no call category or CallStyle. */
     fun channelLooksLikeCall(n: Notification): Boolean {
-        val id = quietly { n.channelId }?.lowercase() ?: return false
+        val id = quietly { n.channelId }?.lowercaseForMatch() ?: return false
         if (CHANNEL_NOT_CALL.any { id.contains(it) }) return false
         return CHANNEL_CALL_HINT.containsMatchIn(id)
     }
@@ -86,7 +87,7 @@ object CallStyleExtras {
         if (quietly { n.fullScreenIntent } != null) return true
         val text = quietly("") {
             "${extras?.getCharSequence(Notification.EXTRA_TITLE)} ${extras?.getCharSequence(Notification.EXTRA_TEXT)}"
-        }.lowercase()
+        }.lowercaseForMatch()
         return INCOMING_WORDS.any { text.contains(it) }
     }
 
@@ -108,7 +109,7 @@ object CallStyleExtras {
 
     /** Pure text check, the whole line must be a short "dialing" status. */
     fun textLooksConnecting(text: String): Boolean {
-        val cleaned = text.trim().lowercase().trimEnd('.', '\u2026', ' ')
+        val cleaned = text.trim().lowercaseForMatch().trimEnd('.', '\u2026', ' ')
         if (cleaned.isEmpty() || cleaned.length > 24) return false
         return CONNECTING_PHRASES.any { cleaned == it }
     }

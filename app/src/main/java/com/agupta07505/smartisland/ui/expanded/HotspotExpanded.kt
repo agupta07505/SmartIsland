@@ -50,6 +50,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.HotspotText
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
+import com.agupta07505.smartisland.model.lowercaseForMatch
 import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.HotspotStateMonitor
 import com.agupta07505.smartisland.util.HotspotUtil
@@ -59,7 +60,8 @@ import com.agupta07505.smartisland.R
 
 private val TURN_OFF_WORDS = listOf(
     "off", "disable", "stop", "apagar", "desactivar", "desligar", "desativar", "ausschalten", "deaktivieren",
-    "désactiver", "éteindre", "disattiva", "关闭", "關閉", "オフ", "無効", "отключить", "выключить"
+    "désactiver", "éteindre", "disattiva", "kapat", "devre dışı", "durdur", "关闭", "關閉", "オフ", "無効",
+    "отключить", "выключить"
 )
 
 /** Hotspot card: a small accent glyph */
@@ -88,8 +90,10 @@ fun HotspotExpanded(
         notification.actionIntents.filter { it.pendingIntent != null }
     }
     val powerAction: IslandNotificationAction? = remember(actions) {
-        actions.firstOrNull { action -> TURN_OFF_WORDS.any { action.title.contains(it, ignoreCase = true) } }
-            ?: actions.singleOrNull()
+        actions.firstOrNull { action ->
+            val lower = action.title.lowercaseForMatch()
+            TURN_OFF_WORDS.any { lower.contains(it) }
+        } ?: actions.singleOrNull()
     }
     val otherActions = remember(actions, powerAction) { actions.filter { it !== powerAction } }
 

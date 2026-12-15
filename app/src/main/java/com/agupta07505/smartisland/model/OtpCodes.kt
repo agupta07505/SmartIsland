@@ -57,11 +57,12 @@ object OtpCodes {
         if (text.startsWith(SENT_REPLY_LABEL)) return null
         val body = text.ifBlank { bigText }
         val all = listOf(title, body).filter { it.isNotBlank() }.joinToString("\n")
-        if (!KEYWORD.containsMatchIn(all)) return null
-        LABELED.findAll(all).firstOrNull { !isAmount(all, it.groups[1]!!.range.first) }
+        val folded = all.lowercaseForMatch()
+        if (!KEYWORD.containsMatchIn(folded)) return null
+        LABELED.findAll(folded).firstOrNull { !isAmount(folded, it.groups[1]!!.range.first) }
             ?.let { return clean(it.groupValues[1]) }
-        val unlabeled = CANDIDATE.findAll(all)
-            .filter { !isAmount(all, it.groups[1]!!.range.first) }
+        val unlabeled = CANDIDATE.findAll(folded)
+            .filter { !isAmount(folded, it.groups[1]!!.range.first) }
             .map { clean(it.groupValues[1]) }
             .toList()
         return unlabeled.singleOrNull()
@@ -69,7 +70,7 @@ object OtpCodes {
 
     fun isCopyAction(action: IslandNotificationAction): Boolean {
         if (action.pendingIntent == null || action.hasRemoteInput || action.viaView) return false
-        val title = action.title.trim().lowercase()
+        val title = action.title.trim().lowercaseForMatch()
         if (NOT_A_CODE.any { title.contains(it) }) return false
         if (COPY_WORDS.none { title.contains(it) }) return false
         return CODE_WORDS.any { title.contains(it) } || COPY_WORDS.any { title == it }

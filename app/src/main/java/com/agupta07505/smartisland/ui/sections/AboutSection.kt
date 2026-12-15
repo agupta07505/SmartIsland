@@ -244,7 +244,7 @@ private fun AboutLinksCard(
                 label = stringResource(R.string.privacy_policy_title),
                 subtitle = stringResource(R.string.privacy_policy_desc),
                 icon = Icons.Rounded.Lock,
-                onClick = { openLink(context, "https://github.com/agupta07505/SmartIsland/blob/main/PRIVACY.md", context.getString(R.string.link_failed_privacy)) }
+                onClick = { openLink(context, "https://github.com/agupta07505/SmartIsland/blob/main/PRIVACY.md", "Failed to open Privacy Policy") }
             )
             SettingsDivider(alpha = 0.25f)
 
@@ -253,7 +253,7 @@ private fun AboutLinksCard(
                 subtitle = stringResource(R.string.license_title),
                 infoDescription = null,
                 icon = Icons.Rounded.Description,
-                onClick = { openLink(context, "https://github.com/agupta07505/SmartIsland/blob/main/TERMS.md", context.getString(R.string.link_failed_terms)) }
+                onClick = { openLink(context, "https://github.com/agupta07505/SmartIsland/blob/main/TERMS.md", "Failed to open Terms of Use") }
             )
             SettingsDivider(alpha = 0.25f)
 
@@ -262,7 +262,7 @@ private fun AboutLinksCard(
                 subtitle = stringResource(R.string.star_on_github),
                 infoDescription = null,
                 icon = Icons.Rounded.Code,
-                onClick = { openLink(context, "https://github.com/agupta07505/SmartIsland", context.getString(R.string.link_failed_opensource)) }
+                onClick = { openLink(context, "https://github.com/agupta07505/SmartIsland", "Failed to open Open Source link") }
             )
         }
     }
@@ -301,13 +301,13 @@ private fun DeveloperContactCard(context: Context) {
                 ContactButton(
                     icon = { GithubIcon(tint = MaterialTheme.colorScheme.onSurface) },
                     label = "GitHub",
-                    onClick = { openLink(context, "https://github.com/agupta07505", context.getString(R.string.link_failed_github)) },
+                    onClick = { openLink(context, "https://github.com/agupta07505", "Failed to open GitHub profile") },
                     modifier = Modifier.weight(1f)
                 )
                 ContactButton(
                     icon = { LinkedinIcon() },
                     label = "LinkedIn",
-                    onClick = { openLink(context, "https://linkedin.com/in/agupta07505", context.getString(R.string.link_failed_linkedin)) },
+                    onClick = { openLink(context, "https://linkedin.com/in/agupta07505", "Failed to open LinkedIn profile") },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -319,7 +319,7 @@ private fun DeveloperContactCard(context: Context) {
                 ContactButton(
                     icon = { InstagramIcon() },
                     label = "Instagram",
-                    onClick = { openLink(context, "https://instagram.com/agupta07505", context.getString(R.string.link_failed_instagram)) },
+                    onClick = { openLink(context, "https://instagram.com/agupta07505", "Failed to open Instagram profile") },
                     modifier = Modifier.weight(1f)
                 )
                 ContactButton(
@@ -330,7 +330,7 @@ private fun DeveloperContactCard(context: Context) {
                             data = Uri.parse("mailto:agupta07505@gmail.com")
                             putExtra(Intent.EXTRA_SUBJECT, "Smart Island App Feedback")
                         }
-                        launchOrToast(context, intent, context.getString(R.string.link_failed_email), context.getString(R.string.link_cannot_open_email))
+                        launchOrToast(context, intent, "Failed to send email", context.getString(R.string.link_cannot_open_email))
                     },
                     modifier = Modifier.weight(1f)
                 )

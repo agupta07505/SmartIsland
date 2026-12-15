@@ -74,7 +74,9 @@ fun LiveActivityExpanded(
     val sTracking = stringResource(R.string.live_tracking_realtime)
     val sUpdate = stringResource(R.string.live_activity_update)
     val sMin = stringResource(R.string.unit_min_short)
-    val (etaText, progressRatio, statusTitle, subStatusText) = remember(notification) {
+    val (etaText, progressRatio, statusTitle, subStatusText) = remember(
+        notification, sActive, sLive, sTracking, sUpdate, sMin
+    ) {
         if (notification == null) {
             Tuple4(sActive, 0.65f, sLive, sTracking)
         } else {

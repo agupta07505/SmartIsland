@@ -108,7 +108,7 @@ fun SelectionToolbarLogSection() {
                     val stamp = fileTimestamp()
                     exportLauncher.launch("smartisland_selection_toolbar_$stamp.txt")
                 }) { Text(stringResource(R.string.log_export)) }
-                OutlinedButton(onClick = { SelectionToolbarLog.clear() }) { Text("Clear") }
+                OutlinedButton(onClick = { SelectionToolbarLog.clear() }) { Text(stringResource(R.string.log_clear)) }
             }
         }
     }
