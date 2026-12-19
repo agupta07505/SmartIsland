@@ -150,17 +150,56 @@ class ExpandedWindowBlurRulesTest {
             0.001f
         )
 
-        // Explicit user translucency below caps is preserved cleanly.
+        // Explicit blur surface opacity controls the expanded card directly when native blur is active.
+        assertEquals(
+            0.5f,
+            ExpandedWindowBlurRules.effectiveExpandedSurfaceOpacity(
+                baseOpacity = 1f,
+                expandProgress = 1f,
+                windowBlurEnabled = true,
+                crossWindowBlurSupported = true,
+                windowBlurOpacity = 0.5f
+            ),
+            0.001f
+        )
+
+        // Higher blur surface opacity overrides a lower collapsed pill opacity once expanded.
+        assertEquals(
+            0.85f,
+            ExpandedWindowBlurRules.effectiveExpandedSurfaceOpacity(
+                baseOpacity = 0.5f,
+                expandProgress = 1f,
+                windowBlurEnabled = true,
+                crossWindowBlurSupported = true,
+                windowBlurOpacity = 0.85f
+            ),
+            0.001f
+        )
+
+        // Fallback still preserves lower manual pill opacity when native blur is unavailable.
         assertEquals(
             0.5f,
             ExpandedWindowBlurRules.effectiveExpandedSurfaceOpacity(
                 baseOpacity = 0.5f,
                 expandProgress = 1f,
                 windowBlurEnabled = true,
-                crossWindowBlurSupported = true
+                crossWindowBlurSupported = false
             ),
             0.001f
         )
+
+        // Clamp invalid/out-of-range blur surface opacity safely.
+        assertEquals(
+            ExpandedWindowBlurRules.ACTIVE_BLUR_MAX_SURFACE_OPACITY,
+            ExpandedWindowBlurRules.clampSurfaceOpacity(Float.NaN),
+            0.001f
+        )
+        assertEquals(
+            ExpandedWindowBlurRules.MIN_SURFACE_OPACITY,
+            ExpandedWindowBlurRules.clampSurfaceOpacity(0f),
+            0.001f
+        )
+        assertEquals(1f, ExpandedWindowBlurRules.clampSurfaceOpacity(2f), 0.001f)
 
         // Disabling window blur leaves the configured opacity untouched.
         assertEquals(
@@ -186,5 +225,40 @@ class ExpandedWindowBlurRulesTest {
             ),
             0.001f
         )
+    }
+
+    @Test
+    fun innerBackdropScrimsAndArtworkSoftenOnlyWhenNativeBlurIsActive() {
+        assertEquals(
+            ExpandedWindowBlurRules.ACTIVE_BLUR_SCRIM_SCALE,
+            ExpandedWindowBlurRules.effectiveBackdropScrimScale(true, true),
+            0.001f
+        )
+        assertEquals(1f, ExpandedWindowBlurRules.effectiveBackdropScrimScale(false, true), 0.001f)
+        assertEquals(1f, ExpandedWindowBlurRules.effectiveBackdropScrimScale(true, false), 0.001f)
+        assertEquals(1f, ExpandedWindowBlurRules.effectiveBackdropScrimScale(true, true, splitLayoutActive = true), 0.001f)
+
+        assertEquals(
+            ExpandedWindowBlurRules.ACTIVE_BLUR_NOTIFICATION_ARTWORK_ALPHA,
+            ExpandedWindowBlurRules.effectiveNotificationArtworkAlpha(true, true),
+            0.001f
+        )
+        assertEquals(
+            ExpandedWindowBlurRules.DEFAULT_NOTIFICATION_ARTWORK_ALPHA,
+            ExpandedWindowBlurRules.effectiveNotificationArtworkAlpha(false, true),
+            0.001f
+        )
+        assertEquals(
+            ExpandedWindowBlurRules.ACTIVE_BLUR_MUSIC_ARTWORK_ALPHA,
+            ExpandedWindowBlurRules.effectiveMusicArtworkAlpha(true, true),
+            0.001f
+        )
+        assertEquals(1f, ExpandedWindowBlurRules.effectiveMusicArtworkAlpha(true, false), 0.001f)
+        assertEquals(
+            ExpandedWindowBlurRules.ACTIVE_BLUR_MUSIC_SCRIM_SCALE,
+            ExpandedWindowBlurRules.effectiveMusicScrimScale(true, true),
+            0.001f
+        )
+        assertEquals(1f, ExpandedWindowBlurRules.effectiveMusicScrimScale(false, true), 0.001f)
     }
 }

@@ -114,6 +114,7 @@ float shadow_elevation
 float weather_manual_lat
 float weather_manual_lon
 float width
+float window_blur_opacity
 float window_blur_radius
 float x_offset
 float y_offset

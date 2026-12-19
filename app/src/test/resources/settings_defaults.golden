@@ -230,6 +230,7 @@ widgetIslandBatteryMetric=WATT
 widgetIslandCloseSeconds=0
 width=112
 windowBlurEnabled=true
+windowBlurOpacity=0.7200000286102295
 windowBlurRadius=40
 xOffset=0
 yOffset=12

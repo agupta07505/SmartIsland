@@ -102,6 +102,7 @@ data class SmartIslandSettings(
     val expandedBlurRadius: Float = 24f,
     val windowBlurEnabled: Boolean = true,
     val windowBlurRadius: Float = DEFAULT_WINDOW_BLUR,
+    val windowBlurOpacity: Float = DEFAULT_WINDOW_BLUR_OPACITY,
     val mediaBlurEnabled: Boolean = false,
     val mediaBlurRadius: Float = 24f,
     val mediaOpacity: Float = 1f,
@@ -450,7 +451,12 @@ data class SmartIslandSettings(
     )
 
     val expandedBlurMode: ExpandedBlurMode
-        get() = if (expandedBlurEnabled) ExpandedBlurMode.Card else ExpandedBlurMode.Off
+        get() = when {
+            windowBlurEnabled && expandedBlurEnabled -> ExpandedBlurMode.Both
+            windowBlurEnabled -> ExpandedBlurMode.Background
+            expandedBlurEnabled -> ExpandedBlurMode.Card
+            else -> ExpandedBlurMode.Off
+        }
 
     fun forMedia(): SmartIslandSettings = copy(
         opacity = mediaOpacity,
@@ -572,6 +578,7 @@ data class SmartIslandSettings(
         const val DEFAULT_WINDOW_BLUR = 40f
         const val MIN_WINDOW_BLUR = 4f
         const val MAX_WINDOW_BLUR = 60f
+        const val DEFAULT_WINDOW_BLUR_OPACITY = 0.72f
         const val MIN_GRADIENT_STRENGTH = 0.1f
         const val MAX_GRADIENT_STRENGTH = 1f
         const val MAX_OPACITY = 1f
@@ -625,4 +632,4 @@ data class SmartIslandSettings(
         fun fromJson(jsonString: String): SmartIslandSettings = settingsFromJson(jsonString)
     }
 }
-enum class ExpandedBlurMode { Off, Card }
+enum class ExpandedBlurMode { Off, Background, Card, Both }

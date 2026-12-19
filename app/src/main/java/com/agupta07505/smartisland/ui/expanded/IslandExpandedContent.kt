@@ -48,11 +48,13 @@ import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.LaunchableApp
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.AppShortcutAction
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.GestureSensitivity
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PickerSwap
 import com.agupta07505.smartisland.model.StepDrag
+import com.agupta07505.smartisland.ui.LocalCrossWindowBlurSupported
 import com.agupta07505.smartisland.model.TorchCardSize
 import kotlin.math.roundToInt
 
@@ -224,14 +226,20 @@ private fun EmptyAppsIsland(
             }
     ) {
         if (settings.enableNotificationBackdrop) {
+            val blurSupported = LocalCrossWindowBlurSupported.current
+            val glowScale = if (ExpandedWindowBlurRules.effectiveBackdropScrimScale(
+                    windowBlurEnabled = settings.windowBlurEnabled,
+                    crossWindowBlurSupported = blurSupported
+                ) < 1f
+            ) 0.55f else 1f
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
-                                Color(settings.notificationDotColor).copy(alpha = 0.22f),
-                                Color(settings.notificationDotColor).copy(alpha = 0.06f),
+                                Color(settings.notificationDotColor).copy(alpha = 0.22f * glowScale),
+                                Color(settings.notificationDotColor).copy(alpha = 0.06f * glowScale),
                                 Color.Transparent
                             ),
                             center = Offset(0f, 0f),

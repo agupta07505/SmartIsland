@@ -90,6 +90,7 @@ import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandCommand
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.di.SmartIslandRepositories
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.LyricLine
 import com.agupta07505.smartisland.model.LyricsSync
@@ -97,6 +98,7 @@ import com.agupta07505.smartisland.model.MusicLyricsMatcher
 import com.agupta07505.smartisland.model.NotchCollapseFade
 import com.agupta07505.smartisland.model.TrackLyricsQuery
 import com.agupta07505.smartisland.ui.LocalCardShown
+import com.agupta07505.smartisland.ui.LocalCrossWindowBlurSupported
 import com.agupta07505.smartisland.ui.LocalExpandedAlpha
 import com.agupta07505.smartisland.ui.WavyMusicSeekBar
 import com.agupta07505.smartisland.util.MediaArt
@@ -259,7 +261,16 @@ fun MusicExpanded(
                 .wrapContentHeight()
         ) {
             if (settings.enableMusicArtworkBackground && artworkImage != null) {
-                MusicArtworkBackdrop(artworkImage, notchFadeAlpha)
+                val blurSupported = LocalCrossWindowBlurSupported.current
+                val artworkAlpha = ExpandedWindowBlurRules.effectiveMusicArtworkAlpha(
+                    windowBlurEnabled = settings.windowBlurEnabled,
+                    crossWindowBlurSupported = blurSupported
+                )
+                val scrimScale = ExpandedWindowBlurRules.effectiveMusicScrimScale(
+                    windowBlurEnabled = settings.windowBlurEnabled,
+                    crossWindowBlurSupported = blurSupported
+                )
+                MusicArtworkBackdrop(artworkImage, notchFadeAlpha, artworkAlpha, scrimScale)
             }
 
             val resetTimer = { SmartIslandRepositories.notificationRepository(context).resetTimer() }
@@ -542,16 +553,43 @@ private fun MusicLyricsRow(
 }
 
 @Composable
-private fun BoxScope.MusicArtworkBackdrop(artworkImage: ImageBitmap, notchFadeAlpha: (() -> Float)?) {
+private fun BoxScope.MusicArtworkBackdrop(
+    artworkImage: ImageBitmap,
+    notchFadeAlpha: (() -> Float)?,
+    artworkAlpha: Float,
+    scrimScale: Float
+) {
     // shell overshoots on its spring, so the backdrop is a bit taller than the card
     Box(modifier = Modifier.matchParentSize().artworkBleed(MEDIA_BACKDROP_BLEED)) {
+        Image(
+            bitmap = artworkImage,
+            contentDescription = stringResource(R.string.cd_album_bg),
+            contentScale = ContentScale.Crop,
+            filterQuality = FilterQuality.High,
+            modifier = Modifier
+                .matchParentSize()
+                .graphicsLayer { alpha = artworkAlpha }
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_TOP * scrimScale),
+                            Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_BOTTOM * scrimScale)
+                        )
+                    )
+                )
+        )
+    }
+    if (artworkAlpha >= 1f) {
         Image(
             bitmap = artworkImage,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             filterQuality = FilterQuality.High,
             modifier = Modifier.matchParentSize()
-                // .blur(18.dp) // softer artwork behind the card
         )
         Box(
             modifier = Modifier
@@ -566,25 +604,6 @@ private fun BoxScope.MusicArtworkBackdrop(artworkImage: ImageBitmap, notchFadeAl
                 )
         )
     }
-    Image(
-        bitmap = artworkImage,
-        contentDescription = stringResource(R.string.cd_album_bg),
-        contentScale = ContentScale.Crop,
-            filterQuality = FilterQuality.High,
-        modifier = Modifier.matchParentSize()
-    )
-    Box(
-        modifier = Modifier
-            .matchParentSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_TOP),
-                        Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_BOTTOM)
-                    )
-                )
-            )
-    )
     if (notchFadeAlpha != null) {
         Box(
             modifier = Modifier

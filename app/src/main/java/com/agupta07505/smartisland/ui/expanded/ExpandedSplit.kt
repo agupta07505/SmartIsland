@@ -416,7 +416,8 @@ private fun SplitCardIsland(
         expandProgress = 1f,
         windowBlurEnabled = settings.windowBlurEnabled,
         crossWindowBlurSupported = blurSupported,
-        splitLayoutActive = true
+        splitLayoutActive = true,
+        windowBlurOpacity = settings.windowBlurOpacity
     )
     Box(
         modifier = Modifier
@@ -534,7 +535,8 @@ private fun SplitPickerIsland(
         expandProgress = 1f,
         windowBlurEnabled = settings.windowBlurEnabled,
         crossWindowBlurSupported = blurSupported,
-        splitLayoutActive = true
+        splitLayoutActive = true,
+        windowBlurOpacity = settings.windowBlurOpacity
     )
     SiblingPicker(
         siblings = splitPickerSiblings,
@@ -585,7 +587,8 @@ private fun SplitPictureIsland(
         expandProgress = 1f,
         windowBlurEnabled = settings.windowBlurEnabled,
         crossWindowBlurSupported = blurSupported,
-        splitLayoutActive = true
+        splitLayoutActive = true,
+        windowBlurOpacity = settings.windowBlurOpacity
     )
     // Like the sibling picker's island
     val islandModifier = Modifier

@@ -34,36 +34,101 @@ internal object ExpandedWindowBlurRules {
     /** Maximum surface alpha when native blur is requested/unavailable so the card stays translucent. */
     const val FALLBACK_TRANSLUCENT_MAX_OPACITY = 0.88f
 
+    /** Minimum allowed surface opacity when native window blur is active. */
+    const val MIN_SURFACE_OPACITY = 0.2f
+
+    /** Inner notification card scrim multiplier when native window blur is active so live blur shows through. */
+    const val ACTIVE_BLUR_SCRIM_SCALE = 0.28f
+
+    /** Inner notification artwork alpha when native window blur is active. */
+    const val ACTIVE_BLUR_NOTIFICATION_ARTWORK_ALPHA = 0.22f
+
+    /** Default inner notification artwork alpha when native window blur is inactive. */
+    const val DEFAULT_NOTIFICATION_ARTWORK_ALPHA = 0.38f
+
+    /** Inner music artwork alpha when native window blur is active so live blur shows through. */
+    const val ACTIVE_BLUR_MUSIC_ARTWORK_ALPHA = 0.42f
+
+    /** Inner music scrim multiplier when native window blur is active. */
+    const val ACTIVE_BLUR_MUSIC_SCRIM_SCALE = 0.32f
+
     fun clampRadiusDp(radiusDp: Float): Float =
         if (!radiusDp.isFinite()) DEFAULT_RADIUS_DP else radiusDp.coerceIn(MIN_RADIUS_DP, MAX_RADIUS_DP)
+
+    fun clampSurfaceOpacity(opacity: Float): Float =
+        if (!opacity.isFinite()) ACTIVE_BLUR_MAX_SURFACE_OPACITY else opacity.coerceIn(MIN_SURFACE_OPACITY, 1f)
 
     /**
      * Resolves expanded surface opacity without altering collapsed pill opacity (`expandProgress == 0f`).
      *
-     * When native window blur is active, opaque presets ease down to [ACTIVE_BLUR_MAX_SURFACE_OPACITY]
-     * so live blurred content remains visible through the island. When native blur is unsupported
-     * (API < 31 or `isCrossWindowBlurEnabled == false`) or inactive in split layout, it falls back
-     * to [FALLBACK_TRANSLUCENT_MAX_OPACITY]. Users who turn window blur off or pick a lower manual
-     * opacity keep their configured value.
+     * When native window blur is active, the expanded card eases toward [windowBlurOpacity] (default
+     * [ACTIVE_BLUR_MAX_SURFACE_OPACITY]) so the user can dial how see-through the frosted surface is.
+     * When native blur is unsupported (API < 31 or `isCrossWindowBlurEnabled == false`) or inactive
+     * in split layout, it falls back to at most [FALLBACK_TRANSLUCENT_MAX_OPACITY]. Users who turn
+     * window blur off keep their configured [baseOpacity].
      */
     fun effectiveExpandedSurfaceOpacity(
         baseOpacity: Float,
         expandProgress: Float,
         windowBlurEnabled: Boolean,
         crossWindowBlurSupported: Boolean,
-        splitLayoutActive: Boolean = false
+        splitLayoutActive: Boolean = false,
+        windowBlurOpacity: Float = ACTIVE_BLUR_MAX_SURFACE_OPACITY
     ): Float {
         val clampedBase = baseOpacity.coerceIn(0f, 1f)
         if (!windowBlurEnabled) return clampedBase
         val progress = expandProgress.coerceIn(0f, 1f)
         if (progress <= 0f) return clampedBase
-        val targetCap = if (crossWindowBlurSupported && !splitLayoutActive) {
-            ACTIVE_BLUR_MAX_SURFACE_OPACITY
+        val expandedTarget = if (crossWindowBlurSupported && !splitLayoutActive) {
+            clampSurfaceOpacity(windowBlurOpacity)
         } else {
-            FALLBACK_TRANSLUCENT_MAX_OPACITY
+            minOf(clampedBase, FALLBACK_TRANSLUCENT_MAX_OPACITY)
         }
-        val expandedTarget = minOf(clampedBase, targetCap)
         return clampedBase + (expandedTarget - clampedBase) * progress
+    }
+
+    /** Scales the inner notification backdrop dark scrim down while live window blur is rendering. */
+    fun effectiveBackdropScrimScale(
+        windowBlurEnabled: Boolean,
+        crossWindowBlurSupported: Boolean,
+        splitLayoutActive: Boolean = false
+    ): Float = if (windowBlurEnabled && crossWindowBlurSupported && !splitLayoutActive) {
+        ACTIVE_BLUR_SCRIM_SCALE
+    } else {
+        1f
+    }
+
+    /** Softens the inner notification artwork image alpha while live window blur is rendering. */
+    fun effectiveNotificationArtworkAlpha(
+        windowBlurEnabled: Boolean,
+        crossWindowBlurSupported: Boolean,
+        splitLayoutActive: Boolean = false
+    ): Float = if (windowBlurEnabled && crossWindowBlurSupported && !splitLayoutActive) {
+        ACTIVE_BLUR_NOTIFICATION_ARTWORK_ALPHA
+    } else {
+        DEFAULT_NOTIFICATION_ARTWORK_ALPHA
+    }
+
+    /** Softens the open music card's album artwork alpha while live window blur is rendering. */
+    fun effectiveMusicArtworkAlpha(
+        windowBlurEnabled: Boolean,
+        crossWindowBlurSupported: Boolean,
+        splitLayoutActive: Boolean = false
+    ): Float = if (windowBlurEnabled && crossWindowBlurSupported && !splitLayoutActive) {
+        ACTIVE_BLUR_MUSIC_ARTWORK_ALPHA
+    } else {
+        1f
+    }
+
+    /** Softens the open music card's vertical dark scrim while live window blur is rendering. */
+    fun effectiveMusicScrimScale(
+        windowBlurEnabled: Boolean,
+        crossWindowBlurSupported: Boolean,
+        splitLayoutActive: Boolean = false
+    ): Float = if (windowBlurEnabled && crossWindowBlurSupported && !splitLayoutActive) {
+        ACTIVE_BLUR_MUSIC_SCRIM_SCALE
+    } else {
+        1f
     }
 
     /**

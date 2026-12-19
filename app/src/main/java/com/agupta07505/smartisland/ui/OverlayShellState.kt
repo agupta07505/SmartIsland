@@ -171,7 +171,8 @@ internal fun rememberShellOpacity(
                 baseOpacity = mediaShellOpacity.value,
                 expandProgress = layout.expandProgress,
                 windowBlurEnabled = settings.windowBlurEnabled,
-                crossWindowBlurSupported = crossWindowBlurSupported
+                crossWindowBlurSupported = crossWindowBlurSupported,
+                windowBlurOpacity = settings.windowBlurOpacity
             )
         }
     )

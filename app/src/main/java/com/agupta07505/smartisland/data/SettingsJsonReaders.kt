@@ -224,6 +224,8 @@ internal fun SmartIslandSettings.readJsonDisplayAndExpandedStyle(r: BackupReader
         windowBlurEnabled = obj.optBoolean("windowBlurEnabled", defaults.windowBlurEnabled),
         windowBlurRadius = safeFloat("windowBlurRadius", defaults.windowBlurRadius,
             SmartIslandSettings.MIN_WINDOW_BLUR, SmartIslandSettings.MAX_WINDOW_BLUR),
+        windowBlurOpacity = safeFloat("windowBlurOpacity", defaults.windowBlurOpacity,
+            MIN_OPACITY, MAX_OPACITY),
         // Old backups have no media keys
         mediaBlurEnabled = obj.optBoolean("mediaBlurEnabled",
             obj.optBoolean("expandedBlurEnabled", defaults.mediaBlurEnabled)),

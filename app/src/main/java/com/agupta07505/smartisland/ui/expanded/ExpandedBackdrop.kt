@@ -28,8 +28,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import com.agupta07505.smartisland.data.SmartIslandSettings
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
+import com.agupta07505.smartisland.ui.LocalCrossWindowBlurSupported
 import com.agupta07505.smartisland.util.MediaArt
 import com.agupta07505.smartisland.util.quietly
 
@@ -70,6 +72,16 @@ internal fun NotificationBackdrop(
 
     val accentColor = cardAccentColor(notification, settings)
     val palette = LocalIslandPalette.current
+    val blurSupported = LocalCrossWindowBlurSupported.current
+    val windowBlurScrimScale = ExpandedWindowBlurRules.effectiveBackdropScrimScale(
+        windowBlurEnabled = settings.windowBlurEnabled,
+        crossWindowBlurSupported = blurSupported
+    )
+    val artworkAlpha = ExpandedWindowBlurRules.effectiveNotificationArtworkAlpha(
+        windowBlurEnabled = settings.windowBlurEnabled,
+        crossWindowBlurSupported = blurSupported
+    )
+    val scrimScale = cardScrimScale(settings) * windowBlurScrimScale
     // a picture keeps its own look (black dim, white text) on either theme.
     val scrimColor = palette.scrim
 
@@ -81,7 +93,7 @@ internal fun NotificationBackdrop(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .matchParentSize()
-                    .graphicsLayer { alpha = 0.38f }
+                    .graphicsLayer { alpha = artworkAlpha }
             )
             Box(
                 modifier = Modifier
@@ -89,8 +101,8 @@ internal fun NotificationBackdrop(
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color.Black.copy(alpha = 0.35f * cardScrimScale(settings)),
-                                Color.Black.copy(alpha = 0.85f * cardScrimScale(settings))
+                                Color.Black.copy(alpha = 0.35f * scrimScale),
+                                Color.Black.copy(alpha = 0.85f * scrimScale)
                             )
                         )
                     )
@@ -101,7 +113,7 @@ internal fun NotificationBackdrop(
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
-                                accentColor.copy(alpha = 0.22f),
+                                accentColor.copy(alpha = 0.22f * (if (windowBlurScrimScale < 1f) 0.65f else 1f)),
                                 Color.Transparent
                             ),
                             center = Offset(0f, 0f),
@@ -110,14 +122,15 @@ internal fun NotificationBackdrop(
                     )
             )
         } else {
+            val glowScale = if (windowBlurScrimScale < 1f) 0.55f else 1f
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
-                                accentColor.copy(alpha = 0.35f),
-                                accentColor.copy(alpha = 0.12f),
+                                accentColor.copy(alpha = 0.35f * glowScale),
+                                accentColor.copy(alpha = 0.12f * glowScale),
                                 Color.Transparent
                             ),
                             center = Offset(0f, 0f),
@@ -132,7 +145,7 @@ internal fun NotificationBackdrop(
                         Brush.verticalGradient(
                             listOf(
                                 Color.Transparent,
-                                scrimColor.copy(alpha = if (palette.isLight) 0.45f else 0.65f)
+                                scrimColor.copy(alpha = (if (palette.isLight) 0.45f else 0.65f) * windowBlurScrimScale)
                             )
                         )
                     )

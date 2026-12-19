@@ -285,6 +285,12 @@ private fun SmartIslandSettings.readExpandedStyle(prefs: Preferences): SmartIsla
             SmartIslandSettings.MIN_WINDOW_BLUR,
             SmartIslandSettings.MAX_WINDOW_BLUR
         ),
+        windowBlurOpacity = validDimension(
+            prefs[SettingsKeys.WindowBlurOpacity],
+            defaults.windowBlurOpacity,
+            SmartIslandSettings.MIN_OPACITY,
+            SmartIslandSettings.MAX_OPACITY
+        ),
         // media keys fall back to the shared values until the owner sets them
         mediaBlurEnabled = prefs[SettingsKeys.MediaBlurEnabled] ?: prefs[SettingsKeys.ExpandedBlurEnabled]
             ?: defaults.mediaBlurEnabled,

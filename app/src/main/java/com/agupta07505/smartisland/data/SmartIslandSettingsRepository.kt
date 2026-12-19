@@ -147,7 +147,10 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
                 ?: SmartIslandSettings.Default.mediaBlurRadius)
                 .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
         }
-        it[SettingsKeys.ExpandedBlurEnabled] = mode == ExpandedBlurMode.Card
+        it[SettingsKeys.WindowBlurEnabled] =
+            mode == ExpandedBlurMode.Background || mode == ExpandedBlurMode.Both
+        it[SettingsKeys.ExpandedBlurEnabled] =
+            mode == ExpandedBlurMode.Card || mode == ExpandedBlurMode.Both
     }
     suspend fun setMediaBlurEnabled(value: Boolean) = put(SettingsKeys.MediaBlurEnabled, value)
     suspend fun setMediaBlurRadius(value: Float) = putClamped(SettingsKeys.MediaBlurRadius, value,
@@ -162,6 +165,11 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setWindowBlurRadius(value: Float) = putDimension(SettingsKeys.WindowBlurRadius, value,
             SmartIslandSettings.Default.windowBlurRadius, SmartIslandSettings.MIN_WINDOW_BLUR,
             SmartIslandSettings.MAX_WINDOW_BLUR)
+    suspend fun setWindowBlurOpacity(value: Float) = putDimension(SettingsKeys.WindowBlurOpacity, value,
+            SmartIslandSettings.Default.windowBlurOpacity, SmartIslandSettings.MIN_OPACITY,
+            SmartIslandSettings.MAX_OPACITY)
+    suspend fun setEnableNotificationBackdrop(value: Boolean) = put(SettingsKeys.EnableNotificationBackdrop, value)
+    suspend fun setEnableMusicArtworkBackground(value: Boolean) = put(SettingsKeys.EnableMusicArtworkBackground, value)
     suspend fun setExpandedGradientEnabled(value: Boolean) = put(SettingsKeys.ExpandedGradientEnabled, value)
     suspend fun setExpandedGradientColor(value: Long) = putColor(SettingsKeys.ExpandedGradientColor, value,
             SmartIslandSettings.Default.expandedGradientColor)

@@ -726,24 +726,33 @@ class AutoClearAndScaleSettingsTest {
         val d = SmartIslandSettings.Default
         assertTrue(d.windowBlurEnabled)
         assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR, d.windowBlurRadius, 0.001f)
+        assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR_OPACITY, d.windowBlurOpacity, 0.001f)
+        assertEquals(ExpandedBlurMode.Both, d.expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Background, d.copy(expandedBlurEnabled = false).expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Card, d.copy(windowBlurEnabled = false).expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Off, d.copy(windowBlurEnabled = false, expandedBlurEnabled = false).expandedBlurMode)
 
-        val custom = d.copy(windowBlurEnabled = false, windowBlurRadius = 48f)
+        val custom = d.copy(windowBlurEnabled = false, windowBlurRadius = 48f, windowBlurOpacity = 0.55f)
         val restored = SmartIslandSettings.fromJson(custom.toJson())
         assertFalse(restored.windowBlurEnabled)
         assertEquals(48f, restored.windowBlurRadius, 0.001f)
+        assertEquals(0.55f, restored.windowBlurOpacity, 0.001f)
 
         val clamped = SmartIslandSettings.fromJson(
-            """{"settings":{"windowBlurEnabled":true,"windowBlurRadius":500.0}}"""
+            """{"settings":{"windowBlurEnabled":true,"windowBlurRadius":500.0,"windowBlurOpacity":0.01}}"""
         )
         assertTrue(clamped.windowBlurEnabled)
         assertEquals(SmartIslandSettings.MAX_WINDOW_BLUR, clamped.windowBlurRadius, 0.001f)
+        assertEquals(SmartIslandSettings.MIN_OPACITY, clamped.windowBlurOpacity, 0.001f)
 
         val prefs = androidx.datastore.preferences.core.mutablePreferencesOf(
             SettingsKeys.WindowBlurEnabled to false,
-            SettingsKeys.WindowBlurRadius to Float.NaN
+            SettingsKeys.WindowBlurRadius to Float.NaN,
+            SettingsKeys.WindowBlurOpacity to Float.NaN
         )
         val loaded = readSettings(prefs, teardropPhone = false)
         assertFalse(loaded.windowBlurEnabled)
         assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR, loaded.windowBlurRadius, 0.001f)
+        assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR_OPACITY, loaded.windowBlurOpacity, 0.001f)
     }
 }
