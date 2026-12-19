@@ -18,6 +18,7 @@ import io.mockk.slot
 import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,9 +35,11 @@ class OverlayBlurWindowTest {
     @Test
     fun reactsToCrossWindowBlurStateChangesAndUnregistersOnDestroy() {
         val listenerSlot = slot<Consumer<Boolean>>()
+        val removedSlot = slot<Consumer<Boolean>>()
         val mockWm = mockk<WindowManager>(relaxed = true)
         every { mockWm.isCrossWindowBlurEnabled } returns true
         every { mockWm.addCrossWindowBlurEnabledListener(any(), capture(listenerSlot)) } returns Unit
+        every { mockWm.removeCrossWindowBlurEnabledListener(capture(removedSlot)) } returns Unit
 
         val blurWindow = OverlayBlurWindow(context, mockWm)
         assertTrue(blurWindow.crossWindowBlurSupported.value)
@@ -55,7 +58,8 @@ class OverlayBlurWindowTest {
 
         blurWindow.destroy()
         assertFalse(blurWindow.blurAvailable.value)
-        verify(exactly = 1) { mockWm.removeCrossWindowBlurEnabledListener(listenerSlot.captured) }
+        verify(exactly = 1) { mockWm.removeCrossWindowBlurEnabledListener(any()) }
+        assertSame(listenerSlot.captured, removedSlot.captured)
     }
 
     @Test

@@ -254,9 +254,11 @@ internal class OverlayBlurWindow(
 
     private fun registerBlurListener() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || blurListener != null) return
-        val listener = Consumer<Boolean> { enabled ->
-            _crossWindowBlurSupported.value = enabled
-            refreshBlurAvailability()
+        val listener = object : Consumer<Boolean> {
+            override fun accept(enabled: Boolean) {
+                _crossWindowBlurSupported.value = enabled
+                refreshBlurAvailability()
+            }
         }
         if (registerCrossWindowBlurListener(context, windowManager, listener)) {
             blurListener = listener
@@ -310,8 +312,10 @@ internal class OverlayBlurWindow(
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
 
         fun queryCrossWindowBlurEnabled(windowManager: WindowManager?): Boolean {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || windowManager == null) return false
-            return runCatching { Api31BlurCompat.isCrossWindowBlurEnabled(windowManager) }.getOrDefault(false)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && windowManager != null) {
+                return runCatching { Api31BlurCompat.isCrossWindowBlurEnabled(windowManager) }.getOrDefault(false)
+            }
+            return false
         }
 
         fun isSupported(context: Context): Boolean {
@@ -325,23 +329,26 @@ internal class OverlayBlurWindow(
             windowManager: WindowManager?,
             listener: Consumer<Boolean>
         ): Boolean {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || windowManager == null) return false
-            val executor = ContextCompat.getMainExecutor(context)
-            return runCatching {
-                Api31BlurCompat.addCrossWindowBlurEnabledListener(windowManager, executor, listener)
-                true
-            }.getOrElse { error ->
-                AppLogRecorder.w(TAG, "Could not register cross-window blur listener", error)
-                false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && windowManager != null) {
+                val executor = ContextCompat.getMainExecutor(context)
+                return runCatching {
+                    Api31BlurCompat.addCrossWindowBlurEnabledListener(windowManager, executor, listener)
+                    true
+                }.getOrElse { error ->
+                    AppLogRecorder.w(TAG, "Could not register cross-window blur listener", error)
+                    false
+                }
             }
+            return false
         }
 
         fun unregisterCrossWindowBlurListener(
             windowManager: WindowManager?,
             listener: Consumer<Boolean>
         ) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || windowManager == null) return
-            runCatching { Api31BlurCompat.removeCrossWindowBlurEnabledListener(windowManager, listener) }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && windowManager != null) {
+                runCatching { Api31BlurCompat.removeCrossWindowBlurEnabledListener(windowManager, listener) }
+            }
         }
     }
 }
