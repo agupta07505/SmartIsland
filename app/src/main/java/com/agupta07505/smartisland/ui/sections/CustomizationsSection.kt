@@ -113,6 +113,7 @@ fun CustomizationsSection(
     val localMediaOpacity = remember(settings.mediaOpacity) { mutableFloatStateOf(settings.mediaOpacity) }
     val localMediaBlurRadius = remember(settings.mediaBlurRadius) { mutableFloatStateOf(settings.mediaBlurRadius) }
     val localBlurRadius = remember(settings.expandedBlurRadius) { mutableFloatStateOf(settings.expandedBlurRadius) }
+    val localWindowBlurRadius = remember(settings.windowBlurRadius) { mutableFloatStateOf(settings.windowBlurRadius) }
     val localGradientStrength =
         remember(settings.expandedGradientStrength) { mutableFloatStateOf(settings.expandedGradientStrength) }
     var showDialog by rememberSaveable { mutableStateOf(false) }
@@ -202,6 +203,7 @@ fun CustomizationsSection(
             repository = repository,
             scope = scope,
             blurRadius = localBlurRadius,
+            windowBlurRadius = localWindowBlurRadius,
             mediaOpacity = localMediaOpacity,
             mediaBlurRadius = localMediaBlurRadius,
             gradientStrength = localGradientStrength,

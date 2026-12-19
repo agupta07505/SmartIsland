@@ -489,6 +489,11 @@ private fun SearchIndexBuilder.addColorEntries() {
         "", listOf("card", "style", "expanded", "look")
     )
     add(
+        "color.window_blur", str(R.string.toggle_window_blur_title), color, colorScreen, Icons.Rounded.Palette,
+        str(R.string.toggle_window_blur_desc),
+            listOf("blur", "behind", "window", "frosted", "glass", "background", "translucent", "android 12")
+    )
+    add(
         "color.blur", str(R.string.toggle_expanded_blur_title), color, colorScreen, Icons.Rounded.Palette,
         str(R.string.toggle_expanded_blur_desc),
             listOf("blur", "backdrop", "artwork", "album", "live", "frosted", "glass", "behind", "card", "off")

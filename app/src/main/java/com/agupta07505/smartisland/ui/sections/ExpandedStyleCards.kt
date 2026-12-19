@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import android.os.Build
+import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,11 +19,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,13 +35,16 @@ import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.ExpandedBlurMode
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.service.OverlayBlurWindow
 import com.agupta07505.smartisland.ui.SettingsGroupCard
 import com.agupta07505.smartisland.ui.SettingsGroupTitle
 import com.agupta07505.smartisland.ui.SliderSettingItem
 import com.agupta07505.smartisland.ui.components.SegmentedOptionBar
 import com.agupta07505.smartisland.ui.glass.Switch
+import com.agupta07505.smartisland.ui.search.searchAnchor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.util.function.Consumer
 
 @Composable
 internal fun ExpandedStyleCard(
@@ -43,6 +52,7 @@ internal fun ExpandedStyleCard(
     repository: SmartIslandSettingsRepository,
     scope: CoroutineScope,
     blurRadius: MutableFloatState,
+    windowBlurRadius: MutableFloatState,
     mediaOpacity: MutableFloatState,
     mediaBlurRadius: MutableFloatState,
     gradientStrength: MutableFloatState,
@@ -52,6 +62,10 @@ internal fun ExpandedStyleCard(
         SettingsGroupTitle(text = stringResource(R.string.expanded_style_card_title))
 
         ExpandedThemeBlock(settings, repository, scope)
+
+        SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 2.dp))
+
+        WindowBlurBlock(settings, repository, scope, windowBlurRadius)
 
         SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 2.dp))
 
@@ -85,6 +99,75 @@ private fun ExpandedThemeBlock(
             selected = settings.expandedTheme,
             onSelected = { scope.launch { repository.setExpandedTheme(it) } }
         )
+    }
+}
+
+@Composable
+private fun ColumnScope.WindowBlurBlock(
+    settings: SmartIslandSettings,
+    repository: SmartIslandSettingsRepository,
+    scope: CoroutineScope,
+    radiusState: MutableFloatState
+) {
+    var localWindowBlurRadius by radiusState
+    val context = LocalContext.current
+    val apiSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    var crossWindowBlurEnabled by remember { mutableStateOf(OverlayBlurWindow.isSupported(context)) }
+
+    if (apiSupported) {
+        DisposableEffect(context) {
+            val wm = context.applicationContext.getSystemService(WindowManager::class.java)
+            val listener = Consumer<Boolean> { enabled -> crossWindowBlurEnabled = enabled }
+            val registered = OverlayBlurWindow.registerCrossWindowBlurListener(context, wm, listener)
+            crossWindowBlurEnabled = OverlayBlurWindow.queryCrossWindowBlurEnabled(wm)
+            onDispose {
+                if (registered) {
+                    OverlayBlurWindow.unregisterCrossWindowBlurListener(wm, listener)
+                }
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .searchAnchor("color.window_blur"),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.toggle_window_blur_title),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                HintText(stringResource(R.string.toggle_window_blur_desc))
+            }
+            Switch(
+                checked = settings.windowBlurEnabled,
+                enabled = apiSupported,
+                onCheckedChange = { checked -> scope.launch { repository.setWindowBlurEnabled(checked) } }
+            )
+        }
+        if (settings.windowBlurEnabled && (!apiSupported || !crossWindowBlurEnabled)) {
+            HintText(stringResource(R.string.window_blur_unavailable_desc))
+        }
+        AnimatedVisibility(visible = apiSupported && settings.windowBlurEnabled) {
+            SliderSettingItem(
+                label = stringResource(R.string.slider_window_blur_radius),
+                value = localWindowBlurRadius,
+                range = SmartIslandSettings.MIN_WINDOW_BLUR..SmartIslandSettings.MAX_WINDOW_BLUR,
+                suffix = " dp",
+                step = 2f,
+                onValueChange = { localWindowBlurRadius = it },
+                onValueChangeFinished = { scope.launch { repository.setWindowBlurRadius(localWindowBlurRadius) } }
+            )
+        }
     }
 }
 

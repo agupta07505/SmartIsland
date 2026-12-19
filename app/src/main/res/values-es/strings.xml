@@ -993,4 +993,8 @@
     <string name="status_bar_hide_desc">Oculta los iconos elegidos de la barra de estado con Shizuku para dejar espacio a Smart Island en la parte superior.</string>
     <string name="toggle_music_lyrics_desc">Muestra la letra debajo del artista en la tarjeta de música expandida.</string>
     <string name="toggle_music_lyrics_needs_network">Activa el acceso a la red para cargar letras sincronizadas.</string>
+    <string name="toggle_window_blur_title">Desenfoque de fondo al expandir</string>
+    <string name="toggle_window_blur_desc">Desenfoca el contenido de la pantalla solo detrás de la isla expandida con Android 12+.</string>
+    <string name="slider_window_blur_radius">Radio de desenfoque de ventana</string>
+    <string name="window_blur_unavailable_desc">El desenfoque nativo no está disponible o está desactivado (p. ej., Ahorro de batería); usando fondo translúcido.</string>
 </resources>

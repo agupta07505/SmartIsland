@@ -993,4 +993,8 @@
     <string name="status_bar_hide_desc">Shizuku を使って選択したステータスバーアイコンを隠し、画面上部の Smart Island に場所を空けます。</string>
     <string name="toggle_music_lyrics_desc">展開した音楽カードで、アーティスト名の下に歌詞を表示します。</string>
     <string name="toggle_music_lyrics_needs_network">同期した歌詞を取得するには、上のネットワークアクセスをオンにしてください。</string>
+    <string name="toggle_window_blur_title">展開時の背景ブラー</string>
+    <string name="toggle_window_blur_desc">Android 12 以降のネイティブウィンドウブラーで、展開したアイランドの背面のみをぼかします。</string>
+    <string name="slider_window_blur_radius">ウィンドウブラー半径</string>
+    <string name="window_blur_unavailable_desc">ネイティブウィンドウブラーが利用できないか無効です（バッテリーセーバーなど）。半透明の背景にフォールバックします。</string>
 </resources>

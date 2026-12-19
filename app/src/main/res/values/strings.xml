@@ -1686,4 +1686,8 @@
     <string name="lbl_timer_done">Timer done</string>
     <string name="lbl_stopwatch">Stopwatch</string>
     <string name="lbl_face_id_scan_face_unlock_animation">Face ID scan (face unlock animation)</string>
+    <string name="toggle_window_blur_title">Expanded Background Blur</string>
+    <string name="toggle_window_blur_desc">Blurs screen content strictly behind the expanded island using Android 12+ native window blur.</string>
+    <string name="slider_window_blur_radius">Window Blur Radius</string>
+    <string name="window_blur_unavailable_desc">Native window blur is unavailable or turned off (e.g. Battery Saver); using translucent fallback.</string>
 </resources>

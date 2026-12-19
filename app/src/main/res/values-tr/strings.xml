@@ -1686,4 +1686,8 @@
     <string name="lbl_timer_done">Süre doldu</string>
     <string name="lbl_stopwatch">Kronometre</string>
     <string name="lbl_face_id_scan_face_unlock_animation">Face ID taraması (yüz ile açma animasyonu)</string>
+    <string name="toggle_window_blur_title">Genişletilmiş Arka Plan Bulanıklığı</string>
+    <string name="toggle_window_blur_desc">Android 12+ yerel pencere bulanıklığını kullanarak yalnızca genişletilmiş adanın arkasını bulanıklaştırır.</string>
+    <string name="slider_window_blur_radius">Pencere Bulanıklık Yarıçapı</string>
+    <string name="window_blur_unavailable_desc">Yerel pencere bulanıklığı kullanılamıyor veya kapalı (ör. Pil Tasarrufu); yarı saydam yedek kullanılıyor.</string>
 </resources>

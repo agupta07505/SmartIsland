@@ -993,4 +993,8 @@
     <string name="status_bar_hide_desc">通过 Shizuku 隐藏选定的状态栏图标，为顶部的 Smart Island 留出空间。</string>
     <string name="toggle_music_lyrics_desc">在展开的音乐卡片中，于艺人名称下方显示歌词。</string>
     <string name="toggle_music_lyrics_needs_network">开启上方的网络访问后，才能获取同步歌词。</string>
+    <string name="toggle_window_blur_title">展开背景模糊</string>
+    <string name="toggle_window_blur_desc">使用 Android 12+ 原生窗口模糊，仅在展开的灵动岛背后应用背景模糊。</string>
+    <string name="slider_window_blur_radius">窗口模糊半径</string>
+    <string name="window_blur_unavailable_desc">原生窗口模糊不可用或已被系统关闭（例如省电模式），已回退为半透明背景。</string>
 </resources>
