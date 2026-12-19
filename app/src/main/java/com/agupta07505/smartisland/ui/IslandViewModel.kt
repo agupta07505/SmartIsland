@@ -64,7 +64,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal data class ExpandedBlurGeometry(
+data class ExpandedBlurGeometry(
     val boundsInWindow: Rect,
     val cornerRadiusDp: Float,
     val expandProgress: Float,
