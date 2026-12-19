@@ -20,12 +20,14 @@ object OtpCodes {
     private val KEYWORD = Regex(
         "otp|one[- ]?time|verification|verify|security code|authentication|auth code|login code|log-in code|" +
             "sign-?in code|passcode|confirmation code|2fa|two-factor|code is|your code|" +
-            "c[oó]digo de|codice di|code de|bestätigungscode|验证码|驗證碼|認証コード|確認コード|인증|doğrulama kodu|onay kodu|güvenlik kodu|giriş kodu|tek kullanımlık|tek seferlik",
+            "c[oó]digo de|codice di|code de|bestätigungscode|验证码|驗證碼|認証コード|確認コード|인증|" +
+            "doğrulama kodu|onay kodu|güvenlik kodu|giriş kodu|tek kullanımlık|tek seferlik|" +
+            "şifre(?:niz)?|parola(?:n[iı]z)?",
         RegexOption.IGNORE_CASE
     )
 
     private val LABELED = Regex(
-        "(?:otp|code|pin|passcode|password|c[oó]digo|codice|kode|kod(?:u|unuz)?|şifre(?:niz)?|parola(?:nız)?|验证码|驗證碼|コード|인증번호)" +
+        "(?:otp|code|pin|passcode|password|c[oó]digo|codice|kode|kod(?:u|unuz)?|şifre(?:niz)?|parola(?:n[iı]z)?|验证码|驗證碼|コード|인증번호)" +
             "(?:\\s+(?:is|es|è|est|ist|are))?\\s*[:：\\-–]?\\s*" +
             "((?:G-)?\\d{3,4}[- ]\\d{2,4}|\\d{4,8})(?![\\w%]|[.,:/-]\\d)",
         RegexOption.IGNORE_CASE
