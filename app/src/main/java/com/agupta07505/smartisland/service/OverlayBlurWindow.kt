@@ -79,10 +79,7 @@ internal class OverlayBlurWindow(
         val content = View(context).apply {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        val created = object : Dialog(context, R.style.Theme_SmartIsland_BlurOverlay) {
-            @Deprecated("Deprecated in Java")
-            override fun onBackPressed() = Unit
-        }
+        val created = Dialog(context, R.style.Theme_SmartIsland_BlurOverlay)
         created.setCancelable(false)
         created.setCanceledOnTouchOutside(false)
 
