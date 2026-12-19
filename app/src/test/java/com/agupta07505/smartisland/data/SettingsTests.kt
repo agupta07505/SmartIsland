@@ -720,4 +720,30 @@ class AutoClearAndScaleSettingsTest {
         assertEquals(SmartIslandSettings.MAX_NOTIF_AUTO_CLEAR_SECONDS, clamped.notificationAutoClearSeconds)
         assertEquals(SmartIslandSettings.MIN_ITEM_SCALE_PERCENT, clamped.iconScalePercent)
     }
+
+    @Test
+    fun windowBlurDefaultsAndBackupBounds() {
+        val d = SmartIslandSettings.Default
+        assertTrue(d.windowBlurEnabled)
+        assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR, d.windowBlurRadius, 0.001f)
+
+        val custom = d.copy(windowBlurEnabled = false, windowBlurRadius = 48f)
+        val restored = SmartIslandSettings.fromJson(custom.toJson())
+        assertFalse(restored.windowBlurEnabled)
+        assertEquals(48f, restored.windowBlurRadius, 0.001f)
+
+        val clamped = SmartIslandSettings.fromJson(
+            """{"settings":{"windowBlurEnabled":true,"windowBlurRadius":500.0}}"""
+        )
+        assertTrue(clamped.windowBlurEnabled)
+        assertEquals(SmartIslandSettings.MAX_WINDOW_BLUR, clamped.windowBlurRadius, 0.001f)
+
+        val prefs = androidx.datastore.preferences.core.mutablePreferencesOf(
+            SettingsKeys.WindowBlurEnabled to false,
+            SettingsKeys.WindowBlurRadius to Float.NaN
+        )
+        val loaded = readSettings(prefs, teardropPhone = false)
+        assertFalse(loaded.windowBlurEnabled)
+        assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR, loaded.windowBlurRadius, 0.001f)
+    }
 }

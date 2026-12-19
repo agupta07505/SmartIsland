@@ -83,6 +83,7 @@ boolean weather_hide_at_night
 boolean weather_icon_animated
 boolean weather_icon_pause_on_saver
 boolean welcome_dialog_shown
+boolean window_blur_enabled
 float camera_cutout_height
 float camera_cutout_width
 float camera_cutout_x
@@ -113,6 +114,7 @@ float shadow_elevation
 float weather_manual_lat
 float weather_manual_lon
 float width
+float window_blur_radius
 float x_offset
 float y_offset
 int auto_hide_timeout_seconds

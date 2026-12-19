@@ -158,6 +158,10 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
             SmartIslandSettings.normalizeScalePercent(it) }
     suspend fun setExpandedBlurRadius(value: Float) = putClamped(SettingsKeys.ExpandedBlurRadius, value,
             SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
+    suspend fun setWindowBlurEnabled(value: Boolean) = put(SettingsKeys.WindowBlurEnabled, value)
+    suspend fun setWindowBlurRadius(value: Float) = putDimension(SettingsKeys.WindowBlurRadius, value,
+            SmartIslandSettings.Default.windowBlurRadius, SmartIslandSettings.MIN_WINDOW_BLUR,
+            SmartIslandSettings.MAX_WINDOW_BLUR)
     suspend fun setExpandedGradientEnabled(value: Boolean) = put(SettingsKeys.ExpandedGradientEnabled, value)
     suspend fun setExpandedGradientColor(value: Long) = putColor(SettingsKeys.ExpandedGradientColor, value,
             SmartIslandSettings.Default.expandedGradientColor)

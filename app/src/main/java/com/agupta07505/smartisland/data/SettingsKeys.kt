@@ -75,6 +75,8 @@ internal object SettingsKeys {
     val EnableShadow = booleanPreferencesKey("enable_shadow")
     val ExpandedBlurEnabled = booleanPreferencesKey("expanded_blur_enabled")
     val ExpandedBlurRadius = floatPreferencesKey("expanded_blur_radius")
+    val WindowBlurEnabled = booleanPreferencesKey("window_blur_enabled")
+    val WindowBlurRadius = floatPreferencesKey("window_blur_radius")
     val MediaBlurEnabled = booleanPreferencesKey("media_blur_enabled")
     val MediaBlurRadius = floatPreferencesKey("media_blur_radius")
     val MediaOpacity = floatPreferencesKey("media_opacity")

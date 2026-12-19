@@ -186,6 +186,13 @@ private fun SmartIslandSettings.writeExpandedStyle(prefs: MutablePreferences) {
     prefs[SettingsKeys.ExpandedBlurEnabled] = expandedBlurEnabled
     prefs[SettingsKeys.ExpandedBlurRadius] = expandedBlurRadius
         .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
+    prefs[SettingsKeys.WindowBlurEnabled] = windowBlurEnabled
+    prefs[SettingsKeys.WindowBlurRadius] = validDimension(
+        windowBlurRadius,
+        SmartIslandSettings.Default.windowBlurRadius,
+        SmartIslandSettings.MIN_WINDOW_BLUR,
+        SmartIslandSettings.MAX_WINDOW_BLUR
+    )
     prefs[SettingsKeys.MediaBlurEnabled] = mediaBlurEnabled
     prefs[SettingsKeys.MediaBlurRadius] = mediaBlurRadius
         .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
