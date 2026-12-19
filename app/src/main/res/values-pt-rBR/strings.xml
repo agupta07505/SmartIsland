@@ -440,11 +440,13 @@
     <string name="camera_cutout_width">Largura do recorte</string>
     <string name="camera_cutout_height">Altura de corte</string>
     <string name="expanded_style_card_title">Estilo Expandido de Cartas</string>
-    <string name="toggle_expanded_blur_title">Borrão de Fundo</string>
-    <string name="toggle_expanded_blur_desc">O borrão do cartão borra a arte e o cenário dentro de um cartão aberto. Precisa de Android 12+</string>
-    <string name="slider_expanded_blur_radius">Concentração de Borrão</string>
-    <string name="blur_mode_off">Desligado</string>
-    <string name="blur_mode_card">Borrão da carta</string>
+    <string name="toggle_expanded_blur_title">Desfoque ao expandir</string>
+    <string name="toggle_expanded_blur_desc">Escolha desfoque nativo atrás da ilha, desfoque no cartão ou ambos.</string>
+    <string name="slider_expanded_blur_radius">Intensidade do desfoque do cartão</string>
+    <string name="blur_mode_off">Off</string>
+    <string name="blur_mode_background">Fundo</string>
+    <string name="blur_mode_card">Cartão</string>
+    <string name="blur_mode_both">Ambos</string>
     <string name="media_output_this_phone">Este telefone</string>
     <string name="media_output_cast">Elenco</string>
     <string name="media_output_wired">Fios</string>
@@ -997,4 +999,9 @@
     <string name="toggle_window_blur_desc">Desfoca o conteúdo da tela apenas atrás da ilha expandida com o recurso nativo do Android 12+.</string>
     <string name="slider_window_blur_radius">Raio de desfoque da janela</string>
     <string name="window_blur_unavailable_desc">O desfoque nativo está indisponível ou desativado (ex.: Economia de bateria); usando fundo translúcido.</string>
+    <string name="slider_window_blur_opacity">Opacidade da superfície</string>
+    <string name="toggle_notification_backdrop_title">Fundo do cartão de notificação</string>
+    <string name="toggle_notification_backdrop_desc">Exibe arte desfocada e tom escuro nos cartões abertos. Desative para destacar o desfoque da janela.</string>
+    <string name="toggle_music_artwork_bg_title">Fundo de capa de música</string>
+    <string name="toggle_music_artwork_bg_desc">Exibe a capa do álbum atrás do cartão de música. Desative para destacar o desfoque da janela.</string>
 </resources>

@@ -440,11 +440,13 @@
     <string name="camera_cutout_width">开孔宽度</string>
     <string name="camera_cutout_height">开孔高度</string>
     <string name="expanded_style_card_title">展开卡片样式</string>
-    <string name="toggle_expanded_blur_title">背景模糊</string>
-    <string name="toggle_expanded_blur_desc">在展开的卡片内模糊封面与背景。需要Android12及以上</string>
-    <string name="slider_expanded_blur_radius">模糊强度</string>
+    <string name="toggle_expanded_blur_title">展开模糊</string>
+    <string name="toggle_expanded_blur_desc">选择灵动岛背后的原生模糊、卡片内封面模糊，或同时开启。</string>
+    <string name="slider_expanded_blur_radius">卡片模糊强度</string>
     <string name="blur_mode_off">关闭</string>
-    <string name="blur_mode_card">卡片模糊</string>
+    <string name="blur_mode_background">背景</string>
+    <string name="blur_mode_card">卡片</string>
+    <string name="blur_mode_both">两者</string>
     <string name="media_output_this_phone">本机</string>
     <string name="media_output_cast">投屏</string>
     <string name="media_output_wired">有线</string>
@@ -997,4 +999,9 @@
     <string name="toggle_window_blur_desc">使用 Android 12+ 原生窗口模糊，仅在展开的灵动岛背后应用背景模糊。</string>
     <string name="slider_window_blur_radius">窗口模糊半径</string>
     <string name="window_blur_unavailable_desc">原生窗口模糊不可用或已被系统关闭（例如省电模式），已回退为半透明背景。</string>
+    <string name="slider_window_blur_opacity">模糊表面不透明度</string>
+    <string name="toggle_notification_backdrop_title">通知卡片背景</string>
+    <string name="toggle_notification_backdrop_desc">在展开的通知卡片内显示模糊封面和深色叠加。关闭后窗口模糊更清晰。</string>
+    <string name="toggle_music_artwork_bg_title">音乐封面背景</string>
+    <string name="toggle_music_artwork_bg_desc">在展开的音乐卡片中显示专辑封面背景。关闭后窗口模糊更清晰。</string>
 </resources>

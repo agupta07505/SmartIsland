@@ -440,11 +440,13 @@
     <string name="camera_cutout_width">Ancho de corte</string>
     <string name="camera_cutout_height">Altura de corte</string>
     <string name="expanded_style_card_title">Estilo de tarjeta ampliado</string>
-    <string name="toggle_expanded_blur_title">Antecedentes Blur</string>
-    <string name="toggle_expanded_blur_desc">La tarjeta borrosa la obra de arte y el fondo dentro de una tarjeta abierta. Necesidades Android 12+</string>
-    <string name="slider_expanded_blur_radius">Blur Strength</string>
-    <string name="blur_mode_off">Fuera</string>
-    <string name="blur_mode_card">Tarjeta borrosa</string>
+    <string name="toggle_expanded_blur_title">Desenfoque al expandir</string>
+    <string name="toggle_expanded_blur_desc">Elige desenfoque nativo detrás de la isla, desenfoque de la tarjeta o ambos.</string>
+    <string name="slider_expanded_blur_radius">Intensidad de desenfoque de tarjeta</string>
+    <string name="blur_mode_off">Off</string>
+    <string name="blur_mode_background">Fondo</string>
+    <string name="blur_mode_card">Tarjeta</string>
+    <string name="blur_mode_both">Ambos</string>
     <string name="media_output_this_phone">Este teléfono</string>
     <string name="media_output_cast">Casto</string>
     <string name="media_output_wired">Wired</string>
@@ -997,4 +999,9 @@
     <string name="toggle_window_blur_desc">Desenfoca el contenido de la pantalla solo detrás de la isla expandida con Android 12+.</string>
     <string name="slider_window_blur_radius">Radio de desenfoque de ventana</string>
     <string name="window_blur_unavailable_desc">El desenfoque nativo no está disponible o está desactivado (p. ej., Ahorro de batería); usando fondo translúcido.</string>
+    <string name="slider_window_blur_opacity">Opacidad de superficie</string>
+    <string name="toggle_notification_backdrop_title">Fondo de tarjeta de notificación</string>
+    <string name="toggle_notification_backdrop_desc">Muestra arte desenfocado y tinte oscuro en tarjetas abiertas. Desactívalo para un desenfoque más limpio.</string>
+    <string name="toggle_music_artwork_bg_title">Fondo de carátula musical</string>
+    <string name="toggle_music_artwork_bg_desc">Muestra la carátula detrás de la tarjeta de música. Desactívalo para un desenfoque más limpio.</string>
 </resources>

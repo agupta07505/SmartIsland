@@ -448,11 +448,13 @@
     <string name="camera_cutout_width">Cutout width</string>
     <string name="camera_cutout_height">Cutout height</string>
     <string name="expanded_style_card_title">Expanded Card Style</string>
-    <string name="toggle_expanded_blur_title">Background Blur</string>
-    <string name="toggle_expanded_blur_desc">Blurs artwork and backdrop inside an open card. Needs Android 12+</string>
-    <string name="slider_expanded_blur_radius">Blur Strength</string>
+    <string name="toggle_expanded_blur_title">Expanded Blur</string>
+    <string name="toggle_expanded_blur_desc">Choose native blur behind the island, blurred card artwork, or both.</string>
+    <string name="slider_expanded_blur_radius">Card Blur Strength</string>
     <string name="blur_mode_off">Off</string>
-    <string name="blur_mode_card">Card blur</string>
+    <string name="blur_mode_background">Background</string>
+    <string name="blur_mode_card">Card</string>
+    <string name="blur_mode_both">Both</string>
     <string name="media_output_this_phone">This phone</string>
     <string name="media_output_cast">Cast</string>
     <string name="media_output_wired">Wired</string>
@@ -1690,4 +1692,9 @@
     <string name="toggle_window_blur_desc">Blurs screen content strictly behind the expanded island using Android 12+ native window blur.</string>
     <string name="slider_window_blur_radius">Window Blur Radius</string>
     <string name="window_blur_unavailable_desc">Native window blur is unavailable or turned off (e.g. Battery Saver); using translucent fallback.</string>
+    <string name="slider_window_blur_opacity">Blur Surface Opacity</string>
+    <string name="toggle_notification_backdrop_title">Notification Card Backdrop</string>
+    <string name="toggle_notification_backdrop_desc">Show blurred artwork and dark tint inside open notification cards. Turn off for cleaner window blur.</string>
+    <string name="toggle_music_artwork_bg_title">Music Artwork Background</string>
+    <string name="toggle_music_artwork_bg_desc">Show album artwork behind the open music card. Turn off for cleaner window blur.</string>
 </resources>

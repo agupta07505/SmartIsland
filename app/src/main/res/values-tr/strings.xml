@@ -448,11 +448,13 @@
     <string name="camera_cutout_width">Çentik genişliği</string>
     <string name="camera_cutout_height">Çentik yüksekliği</string>
     <string name="expanded_style_card_title">Genişletilmiş Kart Stili</string>
-    <string name="toggle_expanded_blur_title">Arka Plan Bulanıklığı</string>
-    <string name="toggle_expanded_blur_desc">Açık bir kartın içindeki kapak görselini ve arka planı bulanıklaştırır. Android 12+ gerekir</string>
-    <string name="slider_expanded_blur_radius">Bulanıklık Şiddeti</string>
+    <string name="toggle_expanded_blur_title">Genişletilmiş Bulanıklık</string>
+    <string name="toggle_expanded_blur_desc">Adanın arkasında yerel bulanıklık, kart içi bulanıklık veya ikisini birden seçin.</string>
+    <string name="slider_expanded_blur_radius">Kart Bulanıklık Şiddeti</string>
     <string name="blur_mode_off">Kapalı</string>
-    <string name="blur_mode_card">Kart bulanıklığı</string>
+    <string name="blur_mode_background">Arka plan</string>
+    <string name="blur_mode_card">Kart</string>
+    <string name="blur_mode_both">İkisi</string>
     <string name="media_output_this_phone">Bu telefon</string>
     <string name="media_output_cast">Yayınla</string>
     <string name="media_output_wired">Kablolu</string>
@@ -1690,4 +1692,9 @@
     <string name="toggle_window_blur_desc">Android 12+ yerel pencere bulanıklığını kullanarak yalnızca genişletilmiş adanın arkasını bulanıklaştırır.</string>
     <string name="slider_window_blur_radius">Pencere Bulanıklık Yarıçapı</string>
     <string name="window_blur_unavailable_desc">Yerel pencere bulanıklığı kullanılamıyor veya kapalı (ör. Pil Tasarrufu); yarı saydam yedek kullanılıyor.</string>
+    <string name="slider_window_blur_opacity">Bulanık Yüzey Opaklığı</string>
+    <string name="toggle_notification_backdrop_title">Bildirim Kartı Arka Planı</string>
+    <string name="toggle_notification_backdrop_desc">Açık bildirim kartlarında bulanık kapak ve koyu ton gösterir. Daha net pencere bulanıklığı için kapatın.</string>
+    <string name="toggle_music_artwork_bg_title">Müzik Kapak Arka Planı</string>
+    <string name="toggle_music_artwork_bg_desc">Açık müzik kartının arkasında albüm kapağını gösterir. Daha net pencere bulanıklığı için kapatın.</string>
 </resources>

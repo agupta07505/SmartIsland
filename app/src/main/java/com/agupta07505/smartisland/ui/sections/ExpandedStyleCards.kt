@@ -53,6 +53,7 @@ internal fun ExpandedStyleCard(
     scope: CoroutineScope,
     blurRadius: MutableFloatState,
     windowBlurRadius: MutableFloatState,
+    windowBlurOpacity: MutableFloatState,
     mediaOpacity: MutableFloatState,
     mediaBlurRadius: MutableFloatState,
     gradientStrength: MutableFloatState,
@@ -65,11 +66,14 @@ internal fun ExpandedStyleCard(
 
         SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 2.dp))
 
-        WindowBlurBlock(settings, repository, scope, windowBlurRadius)
-
-        SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 2.dp))
-
-        ExpandedBlurBlock(settings, repository, scope, blurRadius)
+        ExpandedBlurBlock(
+            settings = settings,
+            repository = repository,
+            scope = scope,
+            cardBlurState = blurRadius,
+            windowBlurRadiusState = windowBlurRadius,
+            windowBlurOpacityState = windowBlurOpacity
+        )
 
         SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 4.dp))
 
@@ -103,13 +107,17 @@ private fun ExpandedThemeBlock(
 }
 
 @Composable
-private fun ColumnScope.WindowBlurBlock(
+private fun ColumnScope.ExpandedBlurBlock(
     settings: SmartIslandSettings,
     repository: SmartIslandSettingsRepository,
     scope: CoroutineScope,
-    radiusState: MutableFloatState
+    cardBlurState: MutableFloatState,
+    windowBlurRadiusState: MutableFloatState,
+    windowBlurOpacityState: MutableFloatState
 ) {
-    var localWindowBlurRadius by radiusState
+    var localBlurRadius by cardBlurState
+    var localWindowBlurRadius by windowBlurRadiusState
+    var localWindowBlurOpacity by windowBlurOpacityState
     val context = LocalContext.current
     val apiSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     var crossWindowBlurEnabled by remember { mutableStateOf(OverlayBlurWindow.isSupported(context)) }
@@ -128,81 +136,116 @@ private fun ColumnScope.WindowBlurBlock(
         }
     }
 
+    val mode = settings.expandedBlurMode
+    val wantsBackgroundBlur = mode == ExpandedBlurMode.Background || mode == ExpandedBlurMode.Both
+    val wantsCardBlur = mode == ExpandedBlurMode.Card || mode == ExpandedBlurMode.Both
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .searchAnchor("color.window_blur"),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .searchAnchor("color.blur"),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .searchAnchor("color.window_blur"),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.toggle_expanded_blur_title),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            HintText(stringResource(R.string.toggle_expanded_blur_desc))
+            ExpandedBlurModeSelector(
+                selected = mode,
+                onSelected = { chosen -> scope.launch { repository.setExpandedBlurMode(chosen) } }
+            )
+        }
+        if (wantsBackgroundBlur && (!apiSupported || !crossWindowBlurEnabled)) {
+            HintText(stringResource(R.string.window_blur_unavailable_desc))
+        }
+        AnimatedVisibility(visible = wantsBackgroundBlur && apiSupported) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SliderSettingItem(
+                    label = stringResource(R.string.slider_window_blur_radius),
+                    value = localWindowBlurRadius,
+                    range = SmartIslandSettings.MIN_WINDOW_BLUR..SmartIslandSettings.MAX_WINDOW_BLUR,
+                    suffix = " dp",
+                    step = 2f,
+                    onValueChange = { localWindowBlurRadius = it },
+                    onValueChangeFinished = { scope.launch { repository.setWindowBlurRadius(localWindowBlurRadius) } }
+                )
+                SliderSettingItem(
+                    label = stringResource(R.string.slider_window_blur_opacity),
+                    value = localWindowBlurOpacity * 100f,
+                    range = (SmartIslandSettings.MIN_OPACITY * 100f)..(SmartIslandSettings.MAX_OPACITY * 100f),
+                    suffix = "%",
+                    step = 5f,
+                    onValueChange = {
+                        localWindowBlurOpacity = (it / 100f)
+                            .coerceIn(SmartIslandSettings.MIN_OPACITY, SmartIslandSettings.MAX_OPACITY)
+                    },
+                    onValueChangeFinished = { scope.launch { repository.setWindowBlurOpacity(localWindowBlurOpacity) } }
+                )
+            }
+        }
+        AnimatedVisibility(visible = wantsCardBlur) {
+            SliderSettingItem(
+                label = stringResource(R.string.slider_expanded_blur_radius),
+                value = localBlurRadius,
+                range = SmartIslandSettings.MIN_EXPANDED_BLUR..SmartIslandSettings.MAX_EXPANDED_BLUR,
+                suffix = " dp",
+                step = 2f,
+                onValueChange = { localBlurRadius = it },
+                onValueChangeFinished = { scope.launch { repository.setExpandedBlurRadius(localBlurRadius) } }
+            )
+        }
+        SettingsDivider(0.15f, modifier = Modifier.padding(vertical = 2.dp))
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .searchAnchor("color.notification_backdrop"),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.toggle_window_blur_title),
+                    text = stringResource(R.string.toggle_notification_backdrop_title),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                HintText(stringResource(R.string.toggle_window_blur_desc))
+                HintText(stringResource(R.string.toggle_notification_backdrop_desc))
             }
             Switch(
-                checked = settings.windowBlurEnabled,
-                enabled = apiSupported,
-                onCheckedChange = { checked -> scope.launch { repository.setWindowBlurEnabled(checked) } }
+                checked = settings.enableNotificationBackdrop,
+                onCheckedChange = { checked -> scope.launch { repository.setEnableNotificationBackdrop(checked) } }
             )
         }
-        if (settings.windowBlurEnabled && (!apiSupported || !crossWindowBlurEnabled)) {
-            HintText(stringResource(R.string.window_blur_unavailable_desc))
-        }
-        AnimatedVisibility(visible = apiSupported && settings.windowBlurEnabled) {
-            SliderSettingItem(
-                label = stringResource(R.string.slider_window_blur_radius),
-                value = localWindowBlurRadius,
-                range = SmartIslandSettings.MIN_WINDOW_BLUR..SmartIslandSettings.MAX_WINDOW_BLUR,
-                suffix = " dp",
-                step = 2f,
-                onValueChange = { localWindowBlurRadius = it },
-                onValueChangeFinished = { scope.launch { repository.setWindowBlurRadius(localWindowBlurRadius) } }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .searchAnchor("color.music_artwork_backdrop"),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.toggle_music_artwork_bg_title),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                HintText(stringResource(R.string.toggle_music_artwork_bg_desc))
+            }
+            Switch(
+                checked = settings.enableMusicArtworkBackground,
+                onCheckedChange = { checked -> scope.launch { repository.setEnableMusicArtworkBackground(checked) } }
             )
         }
-    }
-}
-
-@Composable
-private fun ColumnScope.ExpandedBlurBlock(
-    settings: SmartIslandSettings,
-    repository: SmartIslandSettingsRepository,
-    scope: CoroutineScope,
-    blurState: MutableFloatState
-) {
-    var localBlurRadius by blurState
-    // Background blur: Off or Card blur
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = stringResource(R.string.toggle_expanded_blur_title),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        HintText(stringResource(R.string.toggle_expanded_blur_desc))
-        ExpandedBlurModeSelector(
-            selected = settings.expandedBlurMode,
-            onSelected = { mode -> scope.launch { repository.setExpandedBlurMode(mode) } }
-        )
-    }
-    AnimatedVisibility(visible = settings.expandedBlurMode != ExpandedBlurMode.Off) {
-        SliderSettingItem(
-            label = stringResource(R.string.slider_expanded_blur_radius),
-            value = localBlurRadius,
-            range = SmartIslandSettings.MIN_EXPANDED_BLUR..SmartIslandSettings.MAX_EXPANDED_BLUR,
-            suffix = " dp",
-            step = 2f,
-            onValueChange = { localBlurRadius = it },
-            onValueChangeFinished = { scope.launch { repository.setExpandedBlurRadius(localBlurRadius) } }
-        )
     }
 }
 
@@ -345,11 +388,14 @@ private fun ExpandedThemeSelector(selected: String, onSelected: (String) -> Unit
 private fun ExpandedBlurModeSelector(selected: ExpandedBlurMode, onSelected: (ExpandedBlurMode) -> Unit) {
     val options = listOf(
         ExpandedBlurMode.Off to stringResource(R.string.blur_mode_off),
-        ExpandedBlurMode.Card to stringResource(R.string.blur_mode_card)
+        ExpandedBlurMode.Background to stringResource(R.string.blur_mode_background),
+        ExpandedBlurMode.Card to stringResource(R.string.blur_mode_card),
+        ExpandedBlurMode.Both to stringResource(R.string.blur_mode_both)
     )
     SegmentedOptionBar(
         options = options,
         selected = selected,
-        onSelect = onSelected
+        onSelect = onSelected,
+        maxLines = 2
     )
 }

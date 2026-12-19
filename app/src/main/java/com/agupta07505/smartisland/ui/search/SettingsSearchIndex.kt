@@ -491,12 +491,22 @@ private fun SearchIndexBuilder.addColorEntries() {
     add(
         "color.window_blur", str(R.string.toggle_window_blur_title), color, colorScreen, Icons.Rounded.Palette,
         str(R.string.toggle_window_blur_desc),
-            listOf("blur", "behind", "window", "frosted", "glass", "background", "translucent", "android 12")
+            listOf("blur", "behind", "window", "frosted", "glass", "background", "translucent", "opacity", "both", "android 12")
     )
     add(
         "color.blur", str(R.string.toggle_expanded_blur_title), color, colorScreen, Icons.Rounded.Palette,
         str(R.string.toggle_expanded_blur_desc),
-            listOf("blur", "backdrop", "artwork", "album", "live", "frosted", "glass", "behind", "card", "off")
+            listOf("blur", "backdrop", "artwork", "album", "live", "frosted", "glass", "behind", "card", "both", "off")
+    )
+    add(
+        "color.notification_backdrop", str(R.string.toggle_notification_backdrop_title), color, colorScreen,
+        Icons.Rounded.Palette, str(R.string.toggle_notification_backdrop_desc),
+        listOf("backdrop", "scrim", "dim", "notification", "card", "blur", "glass", "translucent")
+    )
+    add(
+        "color.music_artwork_backdrop", str(R.string.toggle_music_artwork_bg_title), color, colorScreen,
+        Icons.Rounded.Palette, str(R.string.toggle_music_artwork_bg_desc),
+        listOf("music", "album", "artwork", "background", "backdrop", "blur", "glass", "translucent")
     )
     add(
         "color.media_look", str(R.string.media_look_title), color, colorScreen, Icons.Rounded.Palette,

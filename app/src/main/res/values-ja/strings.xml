@@ -440,11 +440,13 @@
     <string name="camera_cutout_width">切り口の幅</string>
     <string name="camera_cutout_height">排気高さ</string>
     <string name="expanded_style_card_title">カードスタイルを拡大</string>
-    <string name="toggle_expanded_blur_title">背景ブラー</string>
-    <string name="toggle_expanded_blur_desc">カードブールは、オープンカード内のアートワークと背景をブールします。 必要性の人間の特徴をもつ12+</string>
-    <string name="slider_expanded_blur_radius">Blurの強さ</string>
+    <string name="toggle_expanded_blur_title">展開ブラー</string>
+    <string name="toggle_expanded_blur_desc">背面のネイティブブラー、カード内アートワークブラー、または両方を選択できます。</string>
+    <string name="slider_expanded_blur_radius">カードブラー強度</string>
     <string name="blur_mode_off">オフ</string>
-    <string name="blur_mode_card">カードブール</string>
+    <string name="blur_mode_background">背面</string>
+    <string name="blur_mode_card">カード</string>
+    <string name="blur_mode_both">両方</string>
     <string name="media_output_this_phone">この電話</string>
     <string name="media_output_cast">キャスト</string>
     <string name="media_output_wired">ワイヤード</string>
@@ -997,4 +999,9 @@
     <string name="toggle_window_blur_desc">Android 12 以降のネイティブウィンドウブラーで、展開したアイランドの背面のみをぼかします。</string>
     <string name="slider_window_blur_radius">ウィンドウブラー半径</string>
     <string name="window_blur_unavailable_desc">ネイティブウィンドウブラーが利用できないか無効です（バッテリーセーバーなど）。半透明の背景にフォールバックします。</string>
+    <string name="slider_window_blur_opacity">ブラー面の不透明度</string>
+    <string name="toggle_notification_backdrop_title">通知カードの背景</string>
+    <string name="toggle_notification_backdrop_desc">通知カード内にぼかした画像と暗めのティントを表示します。オフにすると背面ブラーがより鮮明になります。</string>
+    <string name="toggle_music_artwork_bg_title">音楽アートワーク背景</string>
+    <string name="toggle_music_artwork_bg_desc">音楽カードの背後にアルバムアートを表示します。オフにすると背面ブラーがより鮮明になります。</string>
 </resources>
