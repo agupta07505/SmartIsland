@@ -103,7 +103,10 @@ fun OverlayIsland(
     onOpenFloatingWindow: () -> Unit,
     onOpenNotificationShade: () -> Unit = {},
     modifier: Modifier = Modifier,
-    isFullWidth: Boolean = true
+    isFullWidth: Boolean = true,
+    crossWindowBlurSupported: Boolean = false,
+    blurVisibilityAlpha: () -> Float = { 1f },
+    onExpandedBlurGeometry: (ExpandedBlurGeometry?) -> Unit = {}
 ) {
     val shadeOpen by viewModel.shadeOpen.collectAsState()
     val idleSuppressed by viewModel.idleWidgetsSuppressed.collectAsState()
@@ -200,6 +203,7 @@ fun OverlayIsland(
         LocalCardSteps provides cardStepsAccess,
         LocalReaderScroll provides readerScrollTracker,
         LocalIslandPalette provides rememberIslandPalette(settings),
+        LocalCrossWindowBlurSupported provides crossWindowBlurSupported,
         LocalStepDrag provides stepDragState,
         LocalTextSelection provides textSelectionAccess,
         LocalReplyDrafts provides viewModel.replyDrafts,
@@ -299,6 +303,9 @@ fun OverlayIsland(
         pulseRedacted = isContentRedacted,
         onAutoHiddenChange = { autoHidden.value = it },
         widgetIslandSnap = widgetIslandSnap,
+        crossWindowBlurSupported = crossWindowBlurSupported,
+        blurVisibilityAlpha = { morph.islandAlpha(veilVisible.value) * blurVisibilityAlpha() },
+        onExpandedBlurGeometry = onExpandedBlurGeometry,
         modifier = modifier.graphicsLayer {
             alpha = morph.islandAlpha(veilVisible.value)
         }

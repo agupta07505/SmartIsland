@@ -35,6 +35,7 @@ import com.agupta07505.smartisland.model.EdgeCamera
 import com.agupta07505.smartisland.model.EdgePillLayoutMath
 import com.agupta07505.smartisland.model.EdgePillMotion
 import com.agupta07505.smartisland.model.EdgePillRules
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.NotchTopEdge
@@ -119,7 +120,11 @@ internal fun rememberShellEdge(
     return ShellEdge(topRoundness, edgeCentreDp, edgeShellSide, edgeShellMotion)
 }
 
-internal class ShellOpacity(val mediaShell: Boolean, val opacity: State<Float>)
+internal class ShellOpacity(
+    val mediaShell: Boolean,
+    val opacity: State<Float>,
+    val surfaceAlpha: () -> Float
+)
 
 @Composable
 internal fun rememberShellOpacity(
@@ -130,7 +135,8 @@ internal fun rememberShellOpacity(
     layout: IslandLayout,
     pillExit: PillExitState,
     landscapeDot: IdleDotGeometry?,
-    animSpeedNow: AnimationSpeed
+    animSpeedNow: AnimationSpeed,
+    crossWindowBlurSupported: Boolean = false
 ): ShellOpacity {
     // the shell's opacity fades between the shared value and the media value
     val mediaShell = expanded && activeMode == IslandMode.Music
@@ -157,7 +163,18 @@ internal fun rememberShellOpacity(
                 abs(mediaShellOpacity.value - layoutSettings.opacity) < SHELL_SETTLED_OPACITY
         }
     }
-    return ShellOpacity(mediaShell, mediaShellOpacity)
+    return ShellOpacity(
+        mediaShell = mediaShell,
+        opacity = mediaShellOpacity,
+        surfaceAlpha = {
+            ExpandedWindowBlurRules.effectiveExpandedSurfaceOpacity(
+                baseOpacity = mediaShellOpacity.value,
+                expandProgress = layout.expandProgress,
+                windowBlurEnabled = settings.windowBlurEnabled,
+                crossWindowBlurSupported = crossWindowBlurSupported
+            )
+        }
+    )
 }
 
 internal class PillFades(val contentFade: Modifier, val edgeShellAlpha: State<Float>)

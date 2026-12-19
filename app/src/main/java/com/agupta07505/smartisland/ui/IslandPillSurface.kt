@@ -306,7 +306,12 @@ private fun Modifier.shellShadow(
 
 private fun Modifier.reportShellBounds(wiring: IslandWiring, ui: IslandInteractionState): Modifier =
     onGloballyPositioned { coords ->
+        ui.shellCoords = coords
         val b = coords.boundsInWindow()
+        if (ui.lastReportedShellRect != b) {
+            ui.lastReportedShellRect = b
+            ui.shellCoordsVersion++
+        }
         // the shell at rest (a tap swap moves it)
         if (!ui.tapSwapActive) ui.shellBoundsWin = b
         wiring.actions.expand.reportSurfaceBounds(

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -25,9 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -155,7 +158,10 @@ fun IslandOverlayView(
     pulseDriven: Boolean? = null,
     /** Lock screen hides content: the wide pulse shows the glyph without the title. */
     pulseRedacted: Boolean = false,
-    onAutoHiddenChange: (Boolean) -> Unit = {}
+    onAutoHiddenChange: (Boolean) -> Unit = {},
+    crossWindowBlurSupported: Boolean = false,
+    blurVisibilityAlpha: () -> Float = { 1f },
+    onExpandedBlurGeometry: (ExpandedBlurGeometry?) -> Unit = {}
 ) {
     val safeIndex = selectedIndex.coerceIn(0, (notifications.size - 1).coerceAtLeast(0))
     val scope = rememberCoroutineScope()
@@ -495,10 +501,11 @@ fun IslandOverlayView(
 
             val palette = LocalIslandPalette.current
             val shellOpacity = rememberShellOpacity(
-                expanded, activeMode, settings, layoutSettings, layout, pillExit, landscapeDot, animSpeedNow
+                expanded, activeMode, settings, layoutSettings, layout, pillExit, landscapeDot, animSpeedNow,
+                crossWindowBlurSupported = crossWindowBlurSupported
             )
             val mediaShell = shellOpacity.mediaShell
-            val mediaShellOpacity = shellOpacity.opacity
+            val surfaceAlpha = shellOpacity.surfaceAlpha
 
             // landscape, the last card went while the island was open
             val closingOntoIdle: () -> Boolean = {
@@ -539,7 +546,7 @@ fun IslandOverlayView(
                 },
                 edgeSide = edgeShellSide?.let { it.onLeft },
                 color = { if (palette.isLight) palette.surface else layout.pillBackgroundColor },
-                opacity = { mediaShellOpacity.value * layout.singleSurfaceAlpha },
+                opacity = { surfaceAlpha() * layout.singleSurfaceAlpha },
                 widthDamping = swapWidthDamping(edgeLayoutOn)
             )
             Box(
@@ -548,7 +555,7 @@ fun IslandOverlayView(
                         || (edgeStyle
                         && (edgePillOwnsSurface || EdgePulseOwnership.ownsSurface(edge.pulseOwnsSurface.value, expanded)))) 0f else edgeShellAlpha.value * (if (edgeLayoutOn) EdgePillRules.exitAlpha(edgePresence.value) else 1f) }
                     .islandPillSurface(layoutSettings.forCard(mediaShell), layout, secondary, pillExit, switchScaleAnim,
-                        wiring, ui, topRoundness, pickerSideBySide, twoIslandsDrawn, { mediaShellOpacity.value },
+                        wiring, ui, topRoundness, pickerSideBySide, twoIslandsDrawn, surfaceAlpha,
                         reportBounds = surfaceBack, shellHidden = { closingOntoIdle() || FaceIdShell.covering },
                         palette = palette, edgeSide = edgeShellSide, edgeCentreDp = edgeCentreDp,
                         edgeMotion = edgeShellMotion, screenWidthDp = screenWidth.value,
@@ -689,6 +696,21 @@ fun IslandOverlayView(
                 onTap = openPulsingCard
             )
 
+            ExpandedBlurBoundsEffect(
+                active = expanded && !pickerSideBySide && settings.windowBlurEnabled && crossWindowBlurSupported && !FaceIdShell.covering,
+                ui = ui,
+                layout = layout,
+                pillExit = pillExit,
+                edgeLayoutOn = edgeLayoutOn,
+                edgeAlpha = {
+                    if (edgeStyle && (edgePillOwnsSurface || EdgePulseOwnership.ownsSurface(edge.pulseOwnsSurface.value, expanded))) 0f
+                    else edgeShellAlpha.value * (if (edgeLayoutOn) EdgePillRules.exitAlpha(edgePresence.value) else 1f)
+                },
+                cornerRadiusDp = { swapShellRadius(ui.swapRealOpenOrNull(wiring.view.expanded) ?: 1f).value },
+                blurVisibilityAlpha = blurVisibilityAlpha,
+                onExpandedBlurGeometry = onExpandedBlurGeometry
+            )
+
             // face ID scan (ui/FaceIdLayer.kt): drawn last, above the pill and every cutout
             FaceIdLayer(
                 settings = settings,
@@ -714,5 +736,60 @@ fun IslandOverlayView(
         ) {
             EdgeHiddenHoldTarget(edgeCamera, ui, wiring, runner, context)
         }
+    }
+}
+
+@Composable
+private fun ExpandedBlurBoundsEffect(
+    active: Boolean,
+    ui: IslandInteractionState,
+    layout: IslandLayout,
+    pillExit: PillExitState,
+    edgeLayoutOn: Boolean,
+    edgeAlpha: () -> Float,
+    cornerRadiusDp: () -> Float,
+    blurVisibilityAlpha: () -> Float,
+    onExpandedBlurGeometry: (ExpandedBlurGeometry?) -> Unit
+) {
+    val onUpdate = rememberUpdatedState(onExpandedBlurGeometry)
+    val cornerNow = rememberUpdatedState(cornerRadiusDp)
+    val edgeAlphaNow = rememberUpdatedState(edgeAlpha)
+    val visibilityNow = rememberUpdatedState(blurVisibilityAlpha)
+
+    DisposableEffect(Unit) {
+        onDispose { onUpdate.value(null) }
+    }
+
+    LaunchedEffect(active, ui, layout, pillExit, edgeLayoutOn) {
+        if (!active) {
+            onUpdate.value(null)
+            return@LaunchedEffect
+        }
+        snapshotFlow {
+            val coords = ui.shellCoords?.takeIf { it.isAttached } ?: return@snapshotFlow null
+            ui.shellCoordsVersion
+            // Read animated size and layer transform inputs so snapshotFlow tracks both layout and drag frames.
+            layout.safeWidth
+            layout.safeHeight
+            layout.animatedXOffset
+            layout.yOffset
+            ui.dragOffset
+            ui.cardDragX
+            ui.cardPop.value
+            ui.swipeDownPull
+            ui.handlePull
+            ui.deadZone.value
+            if (ui.tapSwapActive) ui.tapSwapP()
+
+            val b = coords.boundsInWindow()
+            val rect = Rect(b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt())
+            val alpha = (layout.hidingFade * pillExit.shellAlpha() * edgeAlphaNow.value() * visibilityNow.value()).coerceIn(0f, 1f)
+            ExpandedBlurGeometry(
+                boundsInWindow = rect,
+                cornerRadiusDp = cornerNow.value(),
+                expandProgress = layout.expandProgress,
+                visibilityAlpha = alpha
+            )
+        }.collect { onUpdate.value(it) }
     }
 }

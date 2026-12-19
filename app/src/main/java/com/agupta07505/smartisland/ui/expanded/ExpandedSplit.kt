@@ -52,12 +52,14 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.AppShortcutAction
 import com.agupta07505.smartisland.model.CardDepth
 import com.agupta07505.smartisland.model.CardSteps
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.GestureSensitivity
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PickerSwap
 import com.agupta07505.smartisland.model.SplitMotion
 import com.agupta07505.smartisland.model.SplitPhase
+import com.agupta07505.smartisland.ui.LocalCrossWindowBlurSupported
 import com.agupta07505.smartisland.model.siblingIndices
 import com.agupta07505.smartisland.ui.LocalCardShown
 import kotlinx.coroutines.delay
@@ -408,11 +410,19 @@ private fun SplitCardIsland(
     val sideBySideWanted = split.sideBySideWanted
     val pictureBeside = split.pictureBeside
     var pageHeights by cache.heights
+    val blurSupported = LocalCrossWindowBlurSupported.current
+    val cardOpacity = ExpandedWindowBlurRules.effectiveExpandedSurfaceOpacity(
+        baseOpacity = settings.forCard(splitCard.mode == IslandMode.Music).opacity,
+        expandProgress = 1f,
+        windowBlurEnabled = settings.windowBlurEnabled,
+        crossWindowBlurSupported = blurSupported,
+        splitLayoutActive = true
+    )
     Box(
         modifier = Modifier
             // No fixed height: as tall as the card at its drawn width.
             .islandSurface(
-                settings, settings.forCard(splitCard.mode == IslandMode.Music).opacity,
+                settings, cardOpacity,
                 shadowStrength = { SplitMotion.shadowStrength(splitRaw()) },
                 palette = LocalIslandPalette.current
             )
@@ -518,6 +528,14 @@ private fun SplitPickerIsland(
     val splitEase = draw.ease
     val splitPickerSiblings = split.splitPickerSiblings
     val sideBySideWanted = split.sideBySideWanted
+    val blurSupported = LocalCrossWindowBlurSupported.current
+    val pickerOpacity = ExpandedWindowBlurRules.effectiveExpandedSurfaceOpacity(
+        baseOpacity = maxOf(settings.opacity, SIBLING_PICKER_SURFACE_OPACITY),
+        expandProgress = 1f,
+        windowBlurEnabled = settings.windowBlurEnabled,
+        crossWindowBlurSupported = blurSupported,
+        splitLayoutActive = true
+    )
     SiblingPicker(
         siblings = splitPickerSiblings,
         currentKey = splitCard.key,
@@ -528,7 +546,7 @@ private fun SplitPickerIsland(
         modifier = Modifier
             // No surface fade while it shrinks away
             .islandSurface(
-                settings, maxOf(settings.opacity, SIBLING_PICKER_SURFACE_OPACITY),
+                settings, pickerOpacity,
                 shadowStrength = { SplitMotion.shadowStrength(splitRaw()) },
                 palette = LocalIslandPalette.current
             )
@@ -561,6 +579,14 @@ private fun SplitPictureIsland(
     val islandSteps = if (pictureBeside) besideSteps else (besideHold[0] ?: besideSteps)
     val shown = splitCard.media.getOrNull(islandSteps.pictureIndex ?: mediaExpansion.index)
     val selectorShown = islandSteps.depth == CardDepth.Selector
+    val blurSupported = LocalCrossWindowBlurSupported.current
+    val pictureOpacity = ExpandedWindowBlurRules.effectiveExpandedSurfaceOpacity(
+        baseOpacity = maxOf(settings.opacity, SIBLING_PICKER_SURFACE_OPACITY),
+        expandProgress = 1f,
+        windowBlurEnabled = settings.windowBlurEnabled,
+        crossWindowBlurSupported = blurSupported,
+        splitLayoutActive = true
+    )
     // Like the sibling picker's island
     val islandModifier = Modifier
         .layout { measurable, constraints ->
@@ -572,7 +598,7 @@ private fun SplitPictureIsland(
             layout(placeable.width, hPx) { placeable.place(0, 0) }
         }
         .islandSurface(
-            settings, maxOf(settings.opacity, SIBLING_PICKER_SURFACE_OPACITY),
+            settings, pictureOpacity,
             shadowStrength = { SplitMotion.shadowStrength(splitRaw()) },
             palette = LocalIslandPalette.current
         )

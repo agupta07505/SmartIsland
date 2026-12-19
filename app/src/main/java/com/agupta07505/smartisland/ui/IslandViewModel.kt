@@ -64,6 +64,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal data class ExpandedBlurGeometry(
+    val boundsInWindow: Rect,
+    val cornerRadiusDp: Float,
+    val expandProgress: Float,
+    val visibilityAlpha: Float
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class IslandViewModel(
     private val settingsRepo: SettingsSource,
@@ -240,6 +247,9 @@ class IslandViewModel(
 
     /** Where the single expanded island is on the overlay window. */
     val expandedSurfaceBounds = MutableStateFlow<Rect?>(null)
+
+    /** Live expanded shell geometry fed into the behind-island native blur window. */
+    val expandedBlurGeometry = MutableStateFlow<ExpandedBlurGeometry?>(null)
 
     val autoExpanded = MutableStateFlow(false)
 

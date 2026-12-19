@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
 import com.agupta07505.smartisland.model.BubbleOrigin
 import com.agupta07505.smartisland.model.CutoutTapIntent
 import com.agupta07505.smartisland.model.FlightTapHold
@@ -127,6 +128,9 @@ internal class IslandInteractionState {
     var tapSwapAllowed: Boolean = false
     /** Window bounds of the expanded shell (kept while no swap runs) and of the cutout beside it. */
     var shellBoundsWin: Rect? = null
+    var shellCoords: LayoutCoordinates? by mutableStateOf(null)
+    var shellCoordsVersion by mutableIntStateOf(0)
+    var lastReportedShellRect: Rect? = null
     var cutoutBoundsWin: Rect? = null
     /** Captured at the tap: where the cutout sits against the shell (px) and the shell's smallest scale. */
     var tapSwapDx by mutableFloatStateOf(0f)
