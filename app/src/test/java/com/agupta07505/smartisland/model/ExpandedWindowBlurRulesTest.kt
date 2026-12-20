@@ -269,4 +269,17 @@ class ExpandedWindowBlurRulesTest {
         assertEquals(false, ExpandedWindowBlurRules.isBackgroundBlurOnly(windowBlurEnabled = false, expandedBlurEnabled = true))
         assertEquals(false, ExpandedWindowBlurRules.isBackgroundBlurOnly(windowBlurEnabled = false, expandedBlurEnabled = false))
     }
+
+    @Test
+    fun translucentShadowScaleHidesShadowUnderTranslucentSurfaces() {
+        assertEquals(1f, ExpandedWindowBlurRules.translucentShadowScale(1f), 0.001f)
+        assertEquals(1f, ExpandedWindowBlurRules.translucentShadowScale(0.999f), 0.001f)
+        assertEquals(0f, ExpandedWindowBlurRules.translucentShadowScale(0.96f), 0.001f)
+        assertEquals(0f, ExpandedWindowBlurRules.translucentShadowScale(0.88f), 0.001f)
+        assertEquals(0f, ExpandedWindowBlurRules.translucentShadowScale(0.72f), 0.001f)
+        assertEquals(0f, ExpandedWindowBlurRules.translucentShadowScale(0.2f), 0.001f)
+        assertEquals(0f, ExpandedWindowBlurRules.translucentShadowScale(Float.NaN), 0.001f)
+        val mid = ExpandedWindowBlurRules.translucentShadowScale(0.9795f)
+        assertEquals(0.5f, mid, 0.01f)
+    }
 }

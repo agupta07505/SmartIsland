@@ -109,7 +109,7 @@ internal fun Modifier.islandPillSurface(
             if (settings.enableShadow && settings.shadowElevation > 0f && !layout.isHiding && !twoIslandsDrawn) {
                 Modifier.shellShadow(
                     settings, layout, wiring, palette, edgeSide, edgeMotion != null,
-                    shellRadius, topRoundness, swapSqueeze
+                    shellRadius, topRoundness, swapSqueeze, shellOpacity
                 )
             } else Modifier
         )
@@ -291,7 +291,8 @@ private fun Modifier.shellShadow(
     isEdgeLayout: Boolean,
     shellRadius: () -> Dp,
     topRoundness: () -> Float,
-    swapSqueeze: () -> Offset
+    swapSqueeze: () -> Offset,
+    shellOpacity: () -> Float
 ): Modifier {
     val activeMainShadow = if (wiring.view.expanded) {
         (settings.shadowElevation * 1.5f * palette.shadowScale).dp
@@ -302,7 +303,11 @@ private fun Modifier.shellShadow(
     val edgeTranslucent = isEdgeLayout && settings.opacity < 0.999f
     return islandShellShadow(
         shellRadius, topRoundness, activeMainShadow,
-        { layout.singleShadowAlpha * EdgePillRules.shellShadowShare(edgeTranslucent, layout.expandProgress) },
+        {
+            layout.singleShadowAlpha *
+                EdgePillRules.shellShadowShare(edgeTranslucent, layout.expandProgress) *
+                ExpandedWindowBlurRules.translucentShadowScale(shellOpacity() * layout.singleSurfaceAlpha)
+        },
         edgeSide,
         swapSqueeze
     )

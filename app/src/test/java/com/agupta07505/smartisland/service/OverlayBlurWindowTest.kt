@@ -70,6 +70,7 @@ class OverlayBlurWindowTest {
         assertFalse(blurWindow.isBlurVisible())
         blurWindow.ensureAttached()
         assertFalse(blurWindow.isBlurVisible())
+        assertTrue(blurWindow.hasTransparentContentHierarchy())
         assertEquals(0, blurWindow.currentBlurRadiusPx())
 
         blurWindow.update(

@@ -37,6 +37,21 @@ internal object ExpandedWindowBlurRules {
     /** Minimum allowed surface opacity when native window blur is active. */
     const val MIN_SURFACE_OPACITY = 0.2f
 
+    /** Opacity below which native RenderNode shadows are hidden so they cannot bleed under a translucent card. */
+    const val SHADOW_FADE_START_OPACITY = 0.96f
+
+    /** Full shadow opacity threshold matching opaque surface rendering. */
+    const val SHADOW_FULL_OPACITY = 0.999f
+
+    /** Scales drop shadow strength down to zero for translucent expanded surfaces to avoid inner shadow artifacts. */
+    fun translucentShadowScale(surfaceOpacity: Float): Float {
+        if (!surfaceOpacity.isFinite()) return 0f
+        if (surfaceOpacity >= SHADOW_FULL_OPACITY) return 1f
+        if (surfaceOpacity <= SHADOW_FADE_START_OPACITY) return 0f
+        return ((surfaceOpacity - SHADOW_FADE_START_OPACITY) / (SHADOW_FULL_OPACITY - SHADOW_FADE_START_OPACITY))
+            .coerceIn(0f, 1f)
+    }
+
     /** Inner notification card scrim multiplier when native window blur is active so live blur shows through. */
     const val ACTIVE_BLUR_SCRIM_SCALE = 0.28f
 

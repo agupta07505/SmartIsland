@@ -53,6 +53,7 @@ internal class OverlayBlurWindow(
     val blurAvailable: StateFlow<Boolean> = _blurAvailable.asStateFlow()
 
     private var dialog: Dialog? = null
+    private var contentView: View? = null
     private var backgroundDrawable: GradientDrawable? = null
     private var blurListener: Consumer<Boolean>? = null
     private var lastSpec: WindowBlurSurfaceSpec? = null
@@ -119,8 +120,7 @@ internal class OverlayBlurWindow(
         }
 
         val decor = window.decorView
-        decor.setPadding(0, 0, 0, 0)
-        decor.elevation = 0f
+        clearContainerChrome(content, decor)
         decor.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 val w = view.width
@@ -150,6 +150,7 @@ internal class OverlayBlurWindow(
         }
 
         // Dialog.show() sets DecorView visible; force back to GONE until the island expands.
+        clearContainerChrome(content, decor)
         decor.visibility = View.GONE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             Api31BlurCompat.setBackgroundBlurRadius(window, 0)
@@ -157,6 +158,7 @@ internal class OverlayBlurWindow(
 
         dialog = created
         backgroundDrawable = bgDrawable
+        contentView = content
         lastSpec = null
         lastBlurRadiusPx = 0
         lastCornerRadiusPx = 0f
@@ -249,6 +251,35 @@ internal class OverlayBlurWindow(
 
     internal fun currentCornerRadiusPx(): Float = lastCornerRadiusPx
 
+    internal fun hasTransparentContentHierarchy(): Boolean {
+        val content = contentView ?: return true
+        val decor = dialog?.window?.decorView ?: return true
+        if (content.background != null || content.elevation != 0f) return false
+        var current: View? = content.parent as? View
+        while (current != null && current !== decor) {
+            if (current.background != null || current.elevation != 0f) return false
+            current = current.parent as? View
+        }
+        return decor.elevation == 0f
+    }
+
+    private fun clearContainerChrome(content: View, decor: View) {
+        content.background = null
+        content.elevation = 0f
+        var current: View? = content.parent as? View
+        while (current != null && current !== decor) {
+            current.background = null
+            current.setPadding(0, 0, 0, 0)
+            current.elevation = 0f
+            current = current.parent as? View
+        }
+        decor.setPadding(0, 0, 0, 0)
+        decor.elevation = 0f
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            decor.isForceDarkAllowed = false
+        }
+    }
+
     private fun roundedTransparentBackground(
         cornerRadiusPx: Float,
         widthPx: Int = 0,
@@ -269,6 +300,7 @@ internal class OverlayBlurWindow(
         refreshBlurAvailability()
         val activeDialog = dialog ?: return
         dialog = null
+        contentView = null
         backgroundDrawable = null
         lastSpec = null
         lastBlurRadiusPx = 0

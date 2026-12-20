@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.SmartIslandSettings
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 
 internal val SPLIT_ISLAND_CORNER = 34.dp
 
@@ -58,19 +59,20 @@ internal fun Modifier.islandSurface(
     shadowStrength: (() -> Float)? = null,
     palette: IslandPalette = IslandPalette.Dark
 ): Modifier {
-    val shadowed = if (settings.enableShadow && settings.shadowElevation > 0f && shadowStrength != null) {
+    val shadowScale = ExpandedWindowBlurRules.translucentShadowScale(alpha)
+    val shadowed = if (settings.enableShadow && settings.shadowElevation > 0f && shadowScale > 0f && shadowStrength != null) {
         val elevation = (settings.shadowElevation * 1.5f * palette.shadowScale).dp
         val islandShape = shape
         this.graphicsLayer {
-            shadowElevation = elevation.toPx() * shadowStrength().coerceIn(0f, 1f)
+            shadowElevation = elevation.toPx() * shadowStrength().coerceIn(0f, 1f) * shadowScale
             this.shape = islandShape
             clip = false
             ambientShadowColor = Color.Black
             spotShadowColor = Color.Black
         }
-    } else if (settings.enableShadow && settings.shadowElevation > 0f) {
+    } else if (settings.enableShadow && settings.shadowElevation > 0f && shadowScale > 0f) {
         this.shadow(
-            elevation = (settings.shadowElevation * 1.5f * palette.shadowScale).dp,
+            elevation = (settings.shadowElevation * 1.5f * palette.shadowScale * shadowScale).dp,
             shape = shape,
             clip = false,
             ambientColor = Color.Black,
