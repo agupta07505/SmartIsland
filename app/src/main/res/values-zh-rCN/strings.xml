@@ -1005,4 +1005,6 @@
     <string name="toggle_music_artwork_bg_title">音乐封面背景</string>
     <string name="toggle_music_artwork_bg_desc">在展开的音乐卡片中显示专辑封面背景。关闭后窗口模糊更清晰。</string>
     <string name="background_blur_only_desc">纯净模式：隐藏卡片内模糊、背景图片、光晕、遮罩和渐变，仅保留原生背景模糊。</string>
+    <string name="blur_beta_badge">BETA</string>
+    <string name="blur_beta_warning">测试版：开启此功能可能会导致手机卡顿。</string>
 </resources>

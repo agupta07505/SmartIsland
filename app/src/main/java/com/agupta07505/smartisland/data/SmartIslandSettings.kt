@@ -98,9 +98,9 @@ data class SmartIslandSettings(
     val showSuggestedReplies: Boolean = false,
     val showCopyCodeChip: Boolean = true,
     val enableShadow: Boolean = true,
-    val expandedBlurEnabled: Boolean = true,
+    val expandedBlurEnabled: Boolean = false,
     val expandedBlurRadius: Float = 24f,
-    val windowBlurEnabled: Boolean = true,
+    val windowBlurEnabled: Boolean = false,
     val windowBlurRadius: Float = DEFAULT_WINDOW_BLUR,
     val windowBlurOpacity: Float = DEFAULT_WINDOW_BLUR_OPACITY,
     val mediaBlurEnabled: Boolean = false,
@@ -578,7 +578,7 @@ data class SmartIslandSettings(
         const val DEFAULT_WINDOW_BLUR = 40f
         const val MIN_WINDOW_BLUR = 4f
         const val MAX_WINDOW_BLUR = 60f
-        const val DEFAULT_WINDOW_BLUR_OPACITY = 0.72f
+        const val DEFAULT_WINDOW_BLUR_OPACITY = 0.6f
         const val MIN_GRADIENT_STRENGTH = 0.1f
         const val MAX_GRADIENT_STRENGTH = 1f
         const val MAX_OPACITY = 1f

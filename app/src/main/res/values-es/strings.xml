@@ -1005,4 +1005,6 @@
     <string name="toggle_music_artwork_bg_title">Fondo de carátula musical</string>
     <string name="toggle_music_artwork_bg_desc">Muestra la carátula detrás de la tarjeta de música. Desactívalo para un desenfoque más limpio.</string>
     <string name="background_blur_only_desc">Modo limpio: el arte, el brillo, el oscurecimiento y el degradado se ocultan para mostrar solo el desenfoque de fondo.</string>
+    <string name="blur_beta_badge">BETA</string>
+    <string name="blur_beta_warning">Beta: Activar esta función puede hacer que el teléfono vaya lento.</string>
 </resources>

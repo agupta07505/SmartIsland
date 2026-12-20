@@ -1698,4 +1698,6 @@
     <string name="toggle_music_artwork_bg_title">Music Artwork Background</string>
     <string name="toggle_music_artwork_bg_desc">Show album artwork behind the open music card. Turn off for cleaner window blur.</string>
     <string name="background_blur_only_desc">Clean mode: card artwork blur, backdrops, glow, scrim, and gradient are hidden so only Background Blur is shown.</string>
+    <string name="blur_beta_badge">BETA</string>
+    <string name="blur_beta_warning">Beta: Turning on this feature can make your phone feel laggy.</string>
 </resources>

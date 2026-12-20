@@ -491,12 +491,12 @@ private fun SearchIndexBuilder.addColorEntries() {
     add(
         "color.window_blur", str(R.string.toggle_window_blur_title), color, colorScreen, Icons.Rounded.Palette,
         str(R.string.toggle_window_blur_desc),
-            listOf("blur", "behind", "window", "frosted", "glass", "background", "translucent", "opacity", "both", "android 12")
+            listOf("blur", "behind", "window", "frosted", "glass", "background", "translucent", "opacity", "both", "android 12", "beta")
     )
     add(
         "color.blur", str(R.string.toggle_expanded_blur_title), color, colorScreen, Icons.Rounded.Palette,
         str(R.string.toggle_expanded_blur_desc),
-            listOf("blur", "backdrop", "artwork", "album", "live", "frosted", "glass", "behind", "card", "both", "off")
+            listOf("blur", "backdrop", "artwork", "album", "live", "frosted", "glass", "behind", "card", "both", "off", "beta")
     )
     add(
         "color.notification_backdrop", str(R.string.toggle_notification_backdrop_title), color, colorScreen,

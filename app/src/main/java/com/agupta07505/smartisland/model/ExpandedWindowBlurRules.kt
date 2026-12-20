@@ -29,7 +29,7 @@ internal object ExpandedWindowBlurRules {
     const val MAX_RADIUS_DP = 60f
 
     /** Maximum surface alpha when native blur is actively rendering beneath the expanded island. */
-    const val ACTIVE_BLUR_MAX_SURFACE_OPACITY = 0.72f
+    const val ACTIVE_BLUR_MAX_SURFACE_OPACITY = 0.6f
 
     /** Maximum surface alpha when native blur is requested/unavailable so the card stays translucent. */
     const val FALLBACK_TRANSLUCENT_MAX_OPACITY = 0.88f
@@ -72,6 +72,12 @@ internal object ExpandedWindowBlurRules {
 
     fun clampSurfaceOpacity(opacity: Float): Float =
         if (!opacity.isFinite()) ACTIVE_BLUR_MAX_SURFACE_OPACITY else opacity.coerceIn(MIN_SURFACE_OPACITY, 1f)
+
+    /** True when enabling native background blur from a disabled state should apply recommended defaults. */
+    fun shouldApplyRecommendedWindowBlurDefaults(
+        wasWindowBlurEnabled: Boolean,
+        enablesWindowBlur: Boolean
+    ): Boolean = !wasWindowBlurEnabled && enablesWindowBlur
 
     /**
      * True when native background blur is enabled without card artwork blur (`ExpandedBlurMode.Background`).

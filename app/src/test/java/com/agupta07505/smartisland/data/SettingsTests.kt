@@ -724,17 +724,19 @@ class AutoClearAndScaleSettingsTest {
     @Test
     fun windowBlurDefaultsAndBackupBounds() {
         val d = SmartIslandSettings.Default
-        assertTrue(d.windowBlurEnabled)
+        assertFalse(d.windowBlurEnabled)
+        assertFalse(d.expandedBlurEnabled)
         assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR, d.windowBlurRadius, 0.001f)
+        assertEquals(0.6f, d.windowBlurOpacity, 0.001f)
         assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR_OPACITY, d.windowBlurOpacity, 0.001f)
-        assertEquals(ExpandedBlurMode.Both, d.expandedBlurMode)
-        assertEquals(ExpandedBlurMode.Background, d.copy(expandedBlurEnabled = false).expandedBlurMode)
-        assertEquals(ExpandedBlurMode.Card, d.copy(windowBlurEnabled = false).expandedBlurMode)
-        assertEquals(ExpandedBlurMode.Off, d.copy(windowBlurEnabled = false, expandedBlurEnabled = false).expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Off, d.expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Background, d.copy(windowBlurEnabled = true).expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Card, d.copy(expandedBlurEnabled = true).expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Both, d.copy(windowBlurEnabled = true, expandedBlurEnabled = true).expandedBlurMode)
 
-        val custom = d.copy(windowBlurEnabled = false, windowBlurRadius = 48f, windowBlurOpacity = 0.55f)
+        val custom = d.copy(windowBlurEnabled = true, windowBlurRadius = 48f, windowBlurOpacity = 0.55f)
         val restored = SmartIslandSettings.fromJson(custom.toJson())
-        assertFalse(restored.windowBlurEnabled)
+        assertTrue(restored.windowBlurEnabled)
         assertEquals(48f, restored.windowBlurRadius, 0.001f)
         assertEquals(0.55f, restored.windowBlurOpacity, 0.001f)
 
@@ -746,12 +748,12 @@ class AutoClearAndScaleSettingsTest {
         assertEquals(SmartIslandSettings.MIN_OPACITY, clamped.windowBlurOpacity, 0.001f)
 
         val prefs = androidx.datastore.preferences.core.mutablePreferencesOf(
-            SettingsKeys.WindowBlurEnabled to false,
+            SettingsKeys.WindowBlurEnabled to true,
             SettingsKeys.WindowBlurRadius to Float.NaN,
             SettingsKeys.WindowBlurOpacity to Float.NaN
         )
         val loaded = readSettings(prefs, teardropPhone = false)
-        assertFalse(loaded.windowBlurEnabled)
+        assertTrue(loaded.windowBlurEnabled)
         assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR, loaded.windowBlurRadius, 0.001f)
         assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR_OPACITY, loaded.windowBlurOpacity, 0.001f)
     }

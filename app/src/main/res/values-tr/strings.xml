@@ -1698,4 +1698,6 @@
     <string name="toggle_music_artwork_bg_title">Müzik Kapak Arka Planı</string>
     <string name="toggle_music_artwork_bg_desc">Açık müzik kartının arkasında albüm kapağını gösterir. Daha net pencere bulanıklığı için kapatın.</string>
     <string name="background_blur_only_desc">Temiz mod: kart içi bulanıklık, arka plan görseli, parlama, karartma ve gradyan gizlenir; yalnızca Arka Plan Bulanıklığı gösterilir.</string>
+    <string name="blur_beta_badge">BETA</string>
+    <string name="blur_beta_warning">Beta: Bu özelliği açmak telefonunuzda kasma veya yavaşlamaya neden olabilir.</string>
 </resources>

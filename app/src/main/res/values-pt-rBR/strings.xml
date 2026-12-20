@@ -1005,4 +1005,6 @@
     <string name="toggle_music_artwork_bg_title">Fundo de capa de música</string>
     <string name="toggle_music_artwork_bg_desc">Exibe a capa do álbum atrás do cartão de música. Desative para destacar o desfoque da janela.</string>
     <string name="background_blur_only_desc">Modo limpo: arte, brilho, escurecimento e gradiente ficam ocultos para exibir apenas o desfoque de fundo.</string>
+    <string name="blur_beta_badge">BETA</string>
+    <string name="blur_beta_warning">Beta: Ativar este recurso pode deixar o celular lento.</string>
 </resources>

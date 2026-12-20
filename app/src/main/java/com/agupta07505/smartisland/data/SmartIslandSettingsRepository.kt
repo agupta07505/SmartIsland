@@ -21,6 +21,7 @@ import com.agupta07505.smartisland.model.EdgePillTuning
 import com.agupta07505.smartisland.model.EventColors
 import com.agupta07505.smartisland.model.FloatingWindowMode
 import com.agupta07505.smartisland.model.FoldPosture
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.GestureSensitivity
 import com.agupta07505.smartisland.model.IdleSchedule
 import com.agupta07505.smartisland.model.IdleSlots
@@ -138,6 +139,9 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setEnabled(value: Boolean) = put(SettingsKeys.Enabled, value)
     suspend fun setEnableShadow(value: Boolean) = put(SettingsKeys.EnableShadow, value)
     suspend fun setExpandedBlurMode(mode: ExpandedBlurMode) = editSafely {
+        val wasWindowBlurEnabled = it[SettingsKeys.WindowBlurEnabled]
+            ?: SmartIslandSettings.Default.windowBlurEnabled
+        val enablesWindowBlur = mode == ExpandedBlurMode.Background || mode == ExpandedBlurMode.Both
         if (it[SettingsKeys.MediaBlurEnabled] == null) {
             it[SettingsKeys.MediaBlurEnabled] = it[SettingsKeys.ExpandedBlurEnabled]
                 ?: SmartIslandSettings.Default.mediaBlurEnabled
@@ -147,10 +151,18 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
                 ?: SmartIslandSettings.Default.mediaBlurRadius)
                 .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
         }
-        it[SettingsKeys.WindowBlurEnabled] =
-            mode == ExpandedBlurMode.Background || mode == ExpandedBlurMode.Both
+        it[SettingsKeys.WindowBlurEnabled] = enablesWindowBlur
         it[SettingsKeys.ExpandedBlurEnabled] =
             mode == ExpandedBlurMode.Card || mode == ExpandedBlurMode.Both
+        if (ExpandedWindowBlurRules.shouldApplyRecommendedWindowBlurDefaults(
+                wasWindowBlurEnabled = wasWindowBlurEnabled,
+                enablesWindowBlur = enablesWindowBlur
+            )
+        ) {
+            it[SettingsKeys.WindowBlurRadius] = SmartIslandSettings.DEFAULT_WINDOW_BLUR
+            it[SettingsKeys.WindowBlurOpacity] = SmartIslandSettings.DEFAULT_WINDOW_BLUR_OPACITY
+            it[SettingsKeys.ExpandedTheme] = SmartIslandSettings.EXPANDED_THEME_LIGHT
+        }
     }
     suspend fun setMediaBlurEnabled(value: Boolean) = put(SettingsKeys.MediaBlurEnabled, value)
     suspend fun setMediaBlurRadius(value: Float) = putClamped(SettingsKeys.MediaBlurRadius, value,

@@ -282,4 +282,14 @@ class ExpandedWindowBlurRulesTest {
         val mid = ExpandedWindowBlurRules.translucentShadowScale(0.9795f)
         assertEquals(0.5f, mid, 0.01f)
     }
+
+    @Test
+    fun recommendedDefaultsApplyOnlyWhenWindowBlurTransitionsOn() {
+        assertEquals(0.6f, ExpandedWindowBlurRules.ACTIVE_BLUR_MAX_SURFACE_OPACITY, 0.001f)
+        assertEquals(40f, ExpandedWindowBlurRules.DEFAULT_RADIUS_DP, 0.001f)
+        assertEquals(true, ExpandedWindowBlurRules.shouldApplyRecommendedWindowBlurDefaults(wasWindowBlurEnabled = false, enablesWindowBlur = true))
+        assertEquals(false, ExpandedWindowBlurRules.shouldApplyRecommendedWindowBlurDefaults(wasWindowBlurEnabled = true, enablesWindowBlur = true))
+        assertEquals(false, ExpandedWindowBlurRules.shouldApplyRecommendedWindowBlurDefaults(wasWindowBlurEnabled = false, enablesWindowBlur = false))
+        assertEquals(false, ExpandedWindowBlurRules.shouldApplyRecommendedWindowBlurDefaults(wasWindowBlurEnabled = true, enablesWindowBlur = false))
+    }
 }
