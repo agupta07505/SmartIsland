@@ -10,12 +10,14 @@ package com.agupta07505.smartisland.service
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
@@ -71,12 +73,9 @@ internal class OverlayBlurWindow(
         registerBlurListener()
         if (dialog != null) return
 
-        val bgDrawable = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            setColor(Color.TRANSPARENT)
-            cornerRadius = 0f
-        }
+        val bgDrawable = roundedTransparentBackground(cornerRadiusPx = 0f)
         val content = View(context).apply {
+            background = null
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         val created = Dialog(context, R.style.Theme_SmartIsland_BlurOverlay)
@@ -122,6 +121,19 @@ internal class OverlayBlurWindow(
         val decor = window.decorView
         decor.setPadding(0, 0, 0, 0)
         decor.elevation = 0f
+        decor.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                val w = view.width
+                val h = view.height
+                if (w <= 0 || h <= 0) {
+                    outline.setEmpty()
+                    return
+                }
+                val radius = lastCornerRadiusPx.coerceIn(0f, minOf(w, h) / 2f)
+                outline.setRoundRect(0, 0, w, h, radius)
+            }
+        }
+        decor.clipToOutline = true
         decor.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             Api31BlurCompat.setBackgroundBlurRadius(window, 0)
@@ -165,20 +177,14 @@ internal class OverlayBlurWindow(
         val bg = backgroundDrawable ?: return
 
         runCatchingLogged(TAG, "Failed to update blur window") {
-            if (abs(lastCornerRadiusPx - spec.cornerRadiusPx) > CORNER_EPSILON_PX) {
-                bg.cornerRadius = spec.cornerRadiusPx
-                bg.invalidateSelf()
-                decor.invalidateOutline()
-                decor.invalidate()
-                lastCornerRadiusPx = spec.cornerRadiusPx
-            }
             val prev = lastSpec
-            if (prev == null ||
+            val boundsChanged = prev == null ||
                 prev.leftPx != spec.leftPx ||
                 prev.topPx != spec.topPx ||
                 prev.widthPx != spec.widthPx ||
                 prev.heightPx != spec.heightPx
-            ) {
+            val cornerChanged = prev == null || abs(lastCornerRadiusPx - spec.cornerRadiusPx) > CORNER_EPSILON_PX
+            if (boundsChanged) {
                 val lp = window.attributes
                 lp.gravity = Gravity.TOP or Gravity.START
                 lp.x = spec.leftPx
@@ -187,7 +193,23 @@ internal class OverlayBlurWindow(
                 lp.height = spec.heightPx
                 window.attributes = lp
             }
-            if (lastBlurRadiusPx != spec.blurRadiusPx) {
+            if (cornerChanged) {
+                val freshBg = roundedTransparentBackground(
+                    cornerRadiusPx = spec.cornerRadiusPx,
+                    widthPx = spec.widthPx,
+                    heightPx = spec.heightPx
+                )
+                // Reassigning windowBackground forces DecorView.updateBackgroundBlurCorners() with the live rounded outline.
+                window.setBackgroundDrawable(freshBg)
+                backgroundDrawable = freshBg
+                lastCornerRadiusPx = spec.cornerRadiusPx
+                decor.invalidateOutline()
+                decor.invalidate()
+            } else if (boundsChanged) {
+                bg.setBounds(0, 0, spec.widthPx, spec.heightPx)
+                decor.invalidateOutline()
+            }
+            if (lastBlurRadiusPx != spec.blurRadiusPx || cornerChanged) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     Api31BlurCompat.setBackgroundBlurRadius(window, spec.blurRadiusPx)
                 }
@@ -217,12 +239,28 @@ internal class OverlayBlurWindow(
         }
         lastSpec = null
         lastBlurRadiusPx = 0
+        lastCornerRadiusPx = -1f
     }
 
     internal fun isBlurVisible(): Boolean =
         dialog?.window?.decorView?.visibility == View.VISIBLE && lastBlurRadiusPx > 0
 
     internal fun currentBlurRadiusPx(): Int = lastBlurRadiusPx
+
+    internal fun currentCornerRadiusPx(): Float = lastCornerRadiusPx
+
+    private fun roundedTransparentBackground(
+        cornerRadiusPx: Float,
+        widthPx: Int = 0,
+        heightPx: Int = 0
+    ): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        setColor(Color.TRANSPARENT)
+        cornerRadius = cornerRadiusPx.coerceAtLeast(0f)
+        if (widthPx > 0 && heightPx > 0) {
+            setBounds(0, 0, widthPx, heightPx)
+        }
+    }
 
     /** Releases listeners and dismisses the backing window on overlay shutdown or service destroy. */
     fun destroy() {

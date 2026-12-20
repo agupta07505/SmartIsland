@@ -74,6 +74,8 @@ import com.agupta07505.smartisland.util.HapticKind
 import com.agupta07505.smartisland.util.HapticStrength
 import com.agupta07505.smartisland.util.IslandHaptics
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 
 @Composable
 fun IslandOverlayView(
@@ -782,7 +784,12 @@ private fun ExpandedBlurBoundsEffect(
             if (ui.tapSwapActive) ui.tapSwapP()
 
             val b = coords.boundsInWindow()
-            val rect = Rect(b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt())
+            // Round bounds inward so the backing blur window never overhangs past the rounded island edge.
+            val left = ceil(b.left).toInt()
+            val top = ceil(b.top).toInt()
+            val right = floor(b.right).toInt().coerceAtLeast(left)
+            val bottom = floor(b.bottom).toInt().coerceAtLeast(top)
+            val rect = Rect(left, top, right, bottom)
             val alpha = (layout.hidingFade * pillExit.shellAlpha() * edgeAlphaNow.value() * visibilityNow.value()).coerceIn(0f, 1f)
             ExpandedBlurGeometry(
                 boundsInWindow = rect,

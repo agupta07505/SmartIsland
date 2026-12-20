@@ -84,10 +84,12 @@ class OverlayBlurWindowTest {
         )
         assertTrue(blurWindow.isBlurVisible())
         assertEquals(120, blurWindow.currentBlurRadiusPx())
+        assertEquals(96f, blurWindow.currentCornerRadiusPx(), 0.01f)
 
         blurWindow.clearBlur()
         assertFalse(blurWindow.isBlurVisible())
         assertEquals(0, blurWindow.currentBlurRadiusPx())
+        assertEquals(-1f, blurWindow.currentCornerRadiusPx(), 0.01f)
 
         blurWindow.update(null)
         assertFalse(blurWindow.isBlurVisible())
