@@ -1004,4 +1004,5 @@
     <string name="toggle_notification_backdrop_desc">在展开的通知卡片内显示模糊封面和深色叠加。关闭后窗口模糊更清晰。</string>
     <string name="toggle_music_artwork_bg_title">音乐封面背景</string>
     <string name="toggle_music_artwork_bg_desc">在展开的音乐卡片中显示专辑封面背景。关闭后窗口模糊更清晰。</string>
+    <string name="background_blur_only_desc">纯净模式：隐藏卡片内模糊、背景图片、光晕、遮罩和渐变，仅保留原生背景模糊。</string>
 </resources>

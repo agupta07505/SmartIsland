@@ -75,13 +75,18 @@ internal fun ExpandedStyleCard(
             windowBlurOpacityState = windowBlurOpacity
         )
 
-        SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 4.dp))
+        val backgroundBlurOnly = settings.expandedBlurMode == ExpandedBlurMode.Background
+        AnimatedVisibility(visible = !backgroundBlurOnly) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 4.dp))
 
-        MediaLookBlock(settings, repository, scope, mediaOpacity, mediaBlurRadius)
+                MediaLookBlock(settings, repository, scope, mediaOpacity, mediaBlurRadius)
 
-        SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 4.dp))
+                SettingsDivider(0.2f, modifier = Modifier.padding(vertical = 4.dp))
 
-        GradientBlock(settings, repository, scope, gradientStrength, onPickColor)
+                GradientBlock(settings, repository, scope, gradientStrength, onPickColor)
+            }
+        }
     }
 }
 
@@ -203,48 +208,52 @@ private fun ColumnScope.ExpandedBlurBlock(
                 onValueChangeFinished = { scope.launch { repository.setExpandedBlurRadius(localBlurRadius) } }
             )
         }
-        SettingsDivider(0.15f, modifier = Modifier.padding(vertical = 2.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .searchAnchor("color.notification_backdrop"),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.toggle_notification_backdrop_title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+        if (mode == ExpandedBlurMode.Background) {
+            HintText(stringResource(R.string.background_blur_only_desc))
+        } else {
+            SettingsDivider(0.15f, modifier = Modifier.padding(vertical = 2.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .searchAnchor("color.notification_backdrop"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.toggle_notification_backdrop_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    HintText(stringResource(R.string.toggle_notification_backdrop_desc))
+                }
+                Switch(
+                    checked = settings.enableNotificationBackdrop,
+                    onCheckedChange = { checked -> scope.launch { repository.setEnableNotificationBackdrop(checked) } }
                 )
-                HintText(stringResource(R.string.toggle_notification_backdrop_desc))
             }
-            Switch(
-                checked = settings.enableNotificationBackdrop,
-                onCheckedChange = { checked -> scope.launch { repository.setEnableNotificationBackdrop(checked) } }
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .searchAnchor("color.music_artwork_backdrop"),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.toggle_music_artwork_bg_title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .searchAnchor("color.music_artwork_backdrop"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.toggle_music_artwork_bg_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    HintText(stringResource(R.string.toggle_music_artwork_bg_desc))
+                }
+                Switch(
+                    checked = settings.enableMusicArtworkBackground,
+                    onCheckedChange = { checked -> scope.launch { repository.setEnableMusicArtworkBackground(checked) } }
                 )
-                HintText(stringResource(R.string.toggle_music_artwork_bg_desc))
             }
-            Switch(
-                checked = settings.enableMusicArtworkBackground,
-                onCheckedChange = { checked -> scope.launch { repository.setEnableMusicArtworkBackground(checked) } }
-            )
         }
     }
 }

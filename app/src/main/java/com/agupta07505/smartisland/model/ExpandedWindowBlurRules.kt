@@ -59,6 +59,16 @@ internal object ExpandedWindowBlurRules {
         if (!opacity.isFinite()) ACTIVE_BLUR_MAX_SURFACE_OPACITY else opacity.coerceIn(MIN_SURFACE_OPACITY, 1f)
 
     /**
+     * True when native background blur is enabled without card artwork blur (`ExpandedBlurMode.Background`).
+     * In this mode, inner card artwork, radial glows, scrims, and gradients are hidden so only the
+     * native frosted window blur is visible behind the expanded island.
+     */
+    fun isBackgroundBlurOnly(
+        windowBlurEnabled: Boolean,
+        expandedBlurEnabled: Boolean
+    ): Boolean = windowBlurEnabled && !expandedBlurEnabled
+
+    /**
      * Resolves expanded surface opacity without altering collapsed pill opacity (`expandProgress == 0f`).
      *
      * When native window blur is active, the expanded card eases toward [windowBlurOpacity] (default

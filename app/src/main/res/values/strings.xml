@@ -1697,4 +1697,5 @@
     <string name="toggle_notification_backdrop_desc">Show blurred artwork and dark tint inside open notification cards. Turn off for cleaner window blur.</string>
     <string name="toggle_music_artwork_bg_title">Music Artwork Background</string>
     <string name="toggle_music_artwork_bg_desc">Show album artwork behind the open music card. Turn off for cleaner window blur.</string>
+    <string name="background_blur_only_desc">Clean mode: card artwork blur, backdrops, glow, scrim, and gradient are hidden so only Background Blur is shown.</string>
 </resources>

@@ -49,7 +49,10 @@ internal fun Modifier.widenedBackdrop(widthPx: () -> Int): Modifier = layout { m
 }
 
 internal fun notificationHasPictureBackdrop(notification: IslandNotification, settings: SmartIslandSettings): Boolean {
-    if (!settings.enableNotificationBackdrop || notification.mode == IslandMode.Music) return false
+    if (!settings.enableNotificationBackdrop ||
+        notification.mode == IslandMode.Music ||
+        ExpandedWindowBlurRules.isBackgroundBlurOnly(settings.windowBlurEnabled, settings.expandedBlurEnabled)
+    ) return false
     val artwork = notification.largeIcon ?: notification.icon
     return artwork != null && !artwork.isRecycled
 }

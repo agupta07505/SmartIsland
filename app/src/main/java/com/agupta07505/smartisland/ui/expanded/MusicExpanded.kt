@@ -224,7 +224,13 @@ fun MusicExpanded(
     }
 
     val mediaSettings = remember(settings) { settings.forMedia() }
-    val blurRadiusDp = if (mediaSettings.expandedBlurEnabled) mediaSettings.expandedBlurRadius else null
+    val backgroundBlurOnly = ExpandedWindowBlurRules.isBackgroundBlurOnly(
+        settings.windowBlurEnabled,
+        settings.expandedBlurEnabled
+    )
+    val blurRadiusDp = if (mediaSettings.expandedBlurEnabled && !backgroundBlurOnly) {
+        mediaSettings.expandedBlurRadius
+    } else null
     val artKey = MediaArt.keyFor(notification, blurRadiusDp)
     // on a track change the title shows up first, the art comes a bit later
     val art by rememberMusicArt(notification, blurRadiusDp, artKey)
@@ -239,7 +245,7 @@ fun MusicExpanded(
     // The app's own icon is only a stand-in for a cover, it shows the placeholder instead
     val coverImage = if (coverArt.hasArtwork && !coverArt.isFallbackIcon) coverArt.image else null
     // Artwork behind the card keeps its own look
-    val showsArtworkBackdrop = settings.enableMusicArtworkBackground && artworkImage != null
+    val showsArtworkBackdrop = settings.enableMusicArtworkBackground && !backgroundBlurOnly && artworkImage != null
     val palette = if (showsArtworkBackdrop) IslandPalette.Dark else LocalIslandPalette.current
 
     val lyricsQuery = remember(
@@ -260,7 +266,7 @@ fun MusicExpanded(
                 .fillMaxWidth()
                 .wrapContentHeight()
         ) {
-            if (settings.enableMusicArtworkBackground && artworkImage != null) {
+            if (showsArtworkBackdrop) {
                 val blurSupported = LocalCrossWindowBlurSupported.current
                 val artworkAlpha = ExpandedWindowBlurRules.effectiveMusicArtworkAlpha(
                     windowBlurEnabled = settings.windowBlurEnabled,

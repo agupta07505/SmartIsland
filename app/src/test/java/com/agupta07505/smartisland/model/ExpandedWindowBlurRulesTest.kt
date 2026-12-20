@@ -261,4 +261,12 @@ class ExpandedWindowBlurRulesTest {
         )
         assertEquals(1f, ExpandedWindowBlurRules.effectiveMusicScrimScale(false, true), 0.001f)
     }
+
+    @Test
+    fun backgroundBlurOnlyModeMatchesWindowOnlySelection() {
+        assertEquals(true, ExpandedWindowBlurRules.isBackgroundBlurOnly(windowBlurEnabled = true, expandedBlurEnabled = false))
+        assertEquals(false, ExpandedWindowBlurRules.isBackgroundBlurOnly(windowBlurEnabled = true, expandedBlurEnabled = true))
+        assertEquals(false, ExpandedWindowBlurRules.isBackgroundBlurOnly(windowBlurEnabled = false, expandedBlurEnabled = true))
+        assertEquals(false, ExpandedWindowBlurRules.isBackgroundBlurOnly(windowBlurEnabled = false, expandedBlurEnabled = false))
+    }
 }

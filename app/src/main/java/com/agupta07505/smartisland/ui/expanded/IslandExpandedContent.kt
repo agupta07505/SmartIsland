@@ -225,7 +225,11 @@ private fun EmptyAppsIsland(
                 }
             }
     ) {
-        if (settings.enableNotificationBackdrop) {
+        val backgroundBlurOnly = ExpandedWindowBlurRules.isBackgroundBlurOnly(
+            settings.windowBlurEnabled,
+            settings.expandedBlurEnabled
+        )
+        if (settings.enableNotificationBackdrop && !backgroundBlurOnly) {
             val blurSupported = LocalCrossWindowBlurSupported.current
             val glowScale = if (ExpandedWindowBlurRules.effectiveBackdropScrimScale(
                     windowBlurEnabled = settings.windowBlurEnabled,
@@ -292,7 +296,10 @@ private fun BoxScope.OverscanScrim(
     val pageHeights by cache.heights
     // Light look only: while the island's height catches up with a shorter card
     val overscanPalette = LocalIslandPalette.current
-    if (overscanPalette.isLight && currentNotification != null) {
+    if (overscanPalette.isLight &&
+        currentNotification != null &&
+        !ExpandedWindowBlurRules.isBackgroundBlurOnly(settings.windowBlurEnabled, settings.expandedBlurEnabled)
+    ) {
         val overscanFromDp = pageHeights[currentNotification.key] ?: targetHeight
         val overscanHasPicture = notificationHasPictureBackdrop(currentNotification, settings)
         val overscanScrimScale = cardScrimScale(settings)

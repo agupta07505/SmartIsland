@@ -1004,4 +1004,5 @@
     <string name="toggle_notification_backdrop_desc">通知カード内にぼかした画像と暗めのティントを表示します。オフにすると背面ブラーがより鮮明になります。</string>
     <string name="toggle_music_artwork_bg_title">音楽アートワーク背景</string>
     <string name="toggle_music_artwork_bg_desc">音楽カードの背後にアルバムアートを表示します。オフにすると背面ブラーがより鮮明になります。</string>
+    <string name="background_blur_only_desc">クリーンモード：カード内の画像ブラー、背景、グロー、スクリム、グラデーションを非表示にし、背面ブラーのみ表示します。</string>
 </resources>

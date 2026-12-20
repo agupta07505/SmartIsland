@@ -26,6 +26,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.CollapseMotion
 import com.agupta07505.smartisland.model.EdgePillMotion
 import com.agupta07505.smartisland.model.EdgePillRules
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.MergeStyle
 import com.agupta07505.smartisland.model.SwipeDownPull
 import com.agupta07505.smartisland.model.SwipeSideways
@@ -123,7 +124,10 @@ internal fun Modifier.islandPillSurface(
         .islandShellSurface(
             radius = shellRadius,
             topRoundness = topRoundness,
-            brush = expandedGradientBrush(settings, palette)?.takeIf { wiring.view.expanded },
+            brush = expandedGradientBrush(settings, palette)?.takeIf {
+                wiring.view.expanded &&
+                    !ExpandedWindowBlurRules.isBackgroundBlurOnly(settings.windowBlurEnabled, settings.expandedBlurEnabled)
+            },
             color = layout.pillBackgroundColor,
             expandedColor = if (palette.isLight) palette.surface else null,
             expandedFraction = { layout.expandProgress },
