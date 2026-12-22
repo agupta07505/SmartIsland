@@ -84,6 +84,13 @@ object DynamicStatusBarRules {
     /** Wait (ms) after returning to idle before restoring icons so shrink animations finish cleanly. */
     const val RESTORE_SETTLE_MS = 380L
 
+    /**
+     * An open card keeps a round bubble beside the pill on the cutout's spot: 2 other events ([cutoutCount] of 3 or
+     * more), or the sibling picker's button
+     */
+    fun bubbleBesideOpenCard(expanded: Boolean, cutoutCount: Int, siblingPicker: Boolean): Boolean =
+        expanded && (cutoutCount >= 3 || siblingPicker)
+
     fun needsHide(
         islandEnabled: Boolean,
         suppressed: Boolean,
@@ -95,9 +102,14 @@ object DynamicStatusBarRules {
         pulseBusy: Boolean,
         tickHold: Boolean,
         contentWidthDp: Float,
-        baseWidthDp: Float
+        baseWidthDp: Float,
+        /** Open card with a round bubble beside the pill on the cutout's spot ([bubbleBesideOpenCard]). */
+        bubbleBesideCard: Boolean = false
     ): Boolean {
-        if (!islandEnabled || suppressed || expanded || appsLauncherOpen || widgetIslandOpen) return false
+        if (!islandEnabled || suppressed || appsLauncherOpen || widgetIslandOpen) return false
+        // An open card sits under the status bar and its lone pill is no wider than the collapsed one; a bubble beside
+        // that pill reaches into the status bar icons just as the collapsed pill's bubble does
+        if (expanded) return bubbleBesideCard
         return faceIdActive ||
             secondaryApart ||
             pulseBusy ||

@@ -40,8 +40,10 @@ import com.agupta07505.smartisland.model.TorchCard
 import com.agupta07505.smartisland.model.TorchTimeout
 import com.agupta07505.smartisland.model.appGroupKey
 import com.agupta07505.smartisland.model.cardClosesWidgetIsland
+import com.agupta07505.smartisland.model.cutoutCardCount
 import com.agupta07505.smartisland.model.nextAppGroupIndex
 import com.agupta07505.smartisland.model.nextSiblingIndex
+import com.agupta07505.smartisland.model.siblingPickerCutoutActive
 import com.agupta07505.smartisland.util.AppEventRules
 import com.agupta07505.smartisland.util.DynamicStatusBarRules
 import com.agupta07505.smartisland.util.ExpandedSelection
@@ -440,6 +442,16 @@ class IslandViewModel(
         val tickHold: Boolean
     )
 
+    /** The open card has a round bubble beside the pill on the cutout's spot. */
+    private val bubbleBesideOpenCard = combine(visibleNotifications, selectedIndex, expanded) { cards, index, open ->
+        val current = index.coerceIn(0, (cards.size - 1).coerceAtLeast(0))
+        DynamicStatusBarRules.bubbleBesideOpenCard(
+            expanded = open,
+            cutoutCount = cutoutCardCount(cards, open, current),
+            siblingPicker = siblingPickerCutoutActive(cards, current, open)
+        )
+    }.distinctUntilChanged()
+
     /** True whenever the pill has grown or opened past its idle size and needs status bar room. */
     val pillNeedsStatusBarClear: StateFlow<Boolean> = combine(
         combine(displaySettings, settings, expanded, appsLauncherOpen, widgetIsland.open) {
@@ -456,8 +468,9 @@ class IslandViewModel(
         combine(shadeOpen, pillHidden, fullscreenHidden, islandExemption) {
             shade, hidden, fullscreen, exempt ->
             shade || hidden || fullscreen || exempt == ExemptMode.Off
-        }
-    ) { size, motion, suppressed ->
+        },
+        bubbleBesideOpenCard
+    ) { size, motion, suppressed, bubbleBeside ->
         DynamicStatusBarRules.needsHide(
             islandEnabled = size.enabled,
             suppressed = suppressed,
@@ -468,7 +481,8 @@ class IslandViewModel(
             pulseBusy = motion.pulseBusy,
             tickHold = motion.tickHold,
             contentWidthDp = size.contentWidthDp,
-            baseWidthDp = size.baseWidthDp
+            baseWidthDp = size.baseWidthDp,
+            bubbleBesideCard = bubbleBeside
         )
     }.distinctUntilChanged().stateIn(
         scope = viewModelScope,
