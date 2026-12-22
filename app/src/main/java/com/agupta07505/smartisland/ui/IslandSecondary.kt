@@ -53,6 +53,9 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.shouldShowIdleDot
 import com.agupta07505.smartisland.model.BubbleIntoCutout
 import com.agupta07505.smartisland.model.BubbleOrigin
+import com.agupta07505.smartisland.model.CutoutSlotPlan
+import com.agupta07505.smartisland.model.CutoutSlots
+import com.agupta07505.smartisland.model.CutoutSpot
 import com.agupta07505.smartisland.model.ExpandMotion
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
@@ -92,10 +95,20 @@ internal class IslandSecondary(
     val cornerPillCenterRel: Dp,
     private val circleSize: Dp,
     private val miniPillWidth: Dp,
-    private val swell: State<Float>?
+    private val swell: State<Float>?,
+    /**
+     * 2 cutouts beside the open card and the bubble was merged into the pill (or hidden) as the card opened: it comes
+     * in with the pill on the cutout's spot instead of popping in
+     */
+    private val arrivesWithPill: Boolean = false
 ) {
     /** 1 at rest, bigger while the bubble swells with a pulse. */
     val swellScale: Float get() = swell?.value ?: 1f
+
+    /** Share of the bubble that has come in beside the open card (1 when it was already out). */
+    val arrivalAlpha: Float get() = if (arrivesWithPill) anims.tertiaryAlpha.value.coerceIn(0f, 1f) else 1f
+
+    val arrivalScale: Float get() = if (arrivesWithPill) anims.tertiaryScale.value else 1f
 
     /** Secondary bubble is the pill on the cutout's spot (the picker button and a round bubble are not). */
     val holdsPillSpot: Boolean get() = cards.secondaryIsPill
@@ -150,7 +163,9 @@ internal class SecondaryCards(
     val tertiaryNotification: IslandNotification?,
     val tertiaryIndex: Int,
     val secondaryIsPill: Boolean,
-    val showTertiaryPill: Boolean
+    val showTertiaryPill: Boolean,
+    /** Open card with 2 other events beside it: the round bubble holds 1, the pill on the cutout's spot the other. */
+    val twoCutouts: Boolean = false
 )
 
 private fun secondaryCardsOf(
@@ -158,7 +173,14 @@ private fun secondaryCardsOf(
     safeIndex: Int,
     expanded: Boolean,
     layout: IslandLayout,
-    pulsingId: String?
+    pulsingId: String?,
+    /**
+     * [0] what the cutouts beside the open card held at the last pick, null while there is nothing to keep; [1] what
+     * the bubble and the pill held, kept after the island closed so the pill that fades out keeps its event
+     */
+    slotMemory: Array<CutoutSlots?>,
+    /** Cutout a running tap swap lands the outgoing card on. */
+    landing: CutoutSpot
 ): SecondaryCards {
     // a pulsing card takes the cutout, the bubble holds the best one besides it
     val basisIndex = if (expanded) safeIndex else PulseBubble.basisIndex(notifications, pulsingId, safeIndex)
@@ -167,11 +189,32 @@ private fun secondaryCardsOf(
         nextSameAppIndex(notifications, safeIndex)
     } else -1
     val sameAppCompanion = sameAppIndex >= 0
-    val secondaryNotification = notifications.getOrNull(secondaryCardIndex(notifications, basisIndex, sameAppRule))
+    val compactShapes = layout.compactShapes
+    val twoCutouts = expanded && !sameAppCompanion && compactShapes.size == 2
+    // Open card with a pill on the cutout's spot besides the bubble (or the picker button): each keeps its event while
+    // the island stays open, and a card a tap swap sends off lands on the cutout that was tapped
+    val picked = if (twoCutouts || sameAppCompanion) {
+        CutoutSlotPlan.pick(notifications, safeIndex, slotMemory[0], landing, bubbleShown = twoCutouts)
+    } else null
+    slotMemory[0] = picked?.slots
+    if (picked != null && twoCutouts) slotMemory[1] = picked.slots else if (expanded) slotMemory[1] = null
+    val secondaryPick = if (twoCutouts && picked != null) {
+        picked.bubbleIndex
+    } else secondaryCardIndex(notifications, basisIndex, sameAppRule)
+    val secondaryNotification = notifications.getOrNull(secondaryPick)
     val secondaryIndex = if (secondaryNotification != null) {
         notifications.indexOfFirst { it.key == secondaryNotification.key }
     } else -1
-    val tertiaryNotification = if (notifications.size >= 3) {
+    // Closing: the pill on the cutout's spot keeps its event while it fades out
+    val closingPillKey = if (expanded) null else slotMemory[1]?.pillKey
+    val closingPill = if (closingPillKey == null) null else notifications.firstOrNull {
+        it.key == closingPillKey && it.key != notifications.getOrNull(safeIndex)?.key
+    }
+    val tertiaryNotification = if (picked != null) {
+        notifications.getOrNull(picked.pillIndex)
+    } else if (closingPill != null) {
+        closingPill
+    } else if (notifications.size >= 3) {
         notifications.getOrNull(
             tertiaryCardIndex(notifications, basisIndex, secondaryIndex)
         )
@@ -179,7 +222,6 @@ private fun secondaryCardsOf(
     val tertiaryIndex = if (tertiaryNotification != null) {
         notifications.indexOfFirst { it.key == tertiaryNotification.key }
     } else -1
-    val compactShapes = layout.compactShapes
     val secondaryIsPill = !sameAppCompanion &&
         compactShapes.singleOrNull() == CompactNotificationShape.MiniPill
     val showTertiaryPill = (compactShapes.size == 2 || sameAppCompanion) && tertiaryNotification != null
@@ -190,7 +232,8 @@ private fun secondaryCardsOf(
         tertiaryNotification = tertiaryNotification,
         tertiaryIndex = tertiaryIndex,
         secondaryIsPill = secondaryIsPill,
-        showTertiaryPill = showTertiaryPill
+        showTertiaryPill = showTertiaryPill,
+        twoCutouts = twoCutouts && secondaryNotification != null && showTertiaryPill
     )
 }
 
@@ -601,12 +644,18 @@ internal fun rememberIslandSecondary(
     /** Collapsed pulse that takes the cutout: the bubble holds what it displaced and waits to merge until it is over. */
     pulsingId: String? = null,
     pulseBusy: Boolean = false,
-    swell: State<Float>? = null
+    swell: State<Float>? = null,
+    /** Cutout the running tap swap was started from ([TapSwap] ids), 0 when none runs. */
+    swapCutoutId: Int = 0
 ): IslandSecondary {
     val miniPillWidth = layout.miniPillWidth
     val circleSize = layout.circleSize
     val animSpeed = settings.animationSpeed(isLandscape)
-    val cards = secondaryCardsOf(notifications, safeIndex, expanded, layout, pulsingId)
+    val slotMemory = remember { arrayOfNulls<CutoutSlots>(2) }
+    val cards = secondaryCardsOf(
+        notifications, safeIndex, expanded, layout, pulsingId, slotMemory,
+        CutoutSlotPlan.spotOf(if (tapSwapRunning) swapCutoutId else 0)
+    )
     // the expanded window is always full width
     val cornerPillCenterRel = layout.mainCenter - screenCenter
     val flight = rememberBubbleFlight(settings, layout, cards, expanded, isLandscape, bubbleOpen, onFlightChange)
@@ -629,6 +678,20 @@ internal fun rememberIslandSecondary(
     )
     SideEffect {
         if (!expanded) flight.bubbleWasOut.value = anims.secondaryAlpha.value > 0.5f && merge.anim.value < 0.1f
+    }
+    // 2 cutouts beside the open card: a bubble that was out stays where it is, one that was merged into the pill (or
+    // hidden) as the card opened comes in with the pill on the cutout's spot. Read as the card opens, before the merge
+    // is put back
+    val wasExpanded = remember { booleanArrayOf(expanded) }
+    val arrivesWithPill = remember { booleanArrayOf(false) }
+    val opening = expanded && !wasExpanded[0]
+    SideEffect { wasExpanded[0] = expanded }
+    if (!cards.twoCutouts) {
+        arrivesWithPill[0] = false
+    } else if (opening) {
+        arrivesWithPill[0] = Snapshot.withoutReadObservation {
+            anims.secondaryAlpha.value <= 0.5f || merge.anim.value >= 0.1f
+        }
     }
     // While a tap swap runs nothing glides: the picker bubble and the pill's spot appear in place (a flight that is
     // still running when a swap starts is cut short, the picker is then simply there)
@@ -669,7 +732,8 @@ internal fun rememberIslandSecondary(
         cornerPillCenterRel = cornerPillCenterRel,
         circleSize = circleSize,
         miniPillWidth = miniPillWidth,
-        swell = swell
+        swell = swell,
+        arrivesWithPill = arrivesWithPill[0]
     )
 }
 

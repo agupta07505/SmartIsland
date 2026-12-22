@@ -87,10 +87,12 @@ class NotchCompanionsTest {
 
         val thirdList = listOf(card("a", "app.one"), card("b", "app.two"), card("c", "app.three"))
         val thirdPlan = notchCompanionPlan(thirdList, 0, expanded = true)
+        // 2 other events: the next one takes the pill's spot, the one after it stays beside the card as a bubble
         assertTrue(thirdPlan.pillStays)
         assertEquals(1, thirdPlan.pillCardIndex)
-        assertFalse(thirdPlan.earShown)
-        assertEquals(-1, thirdPlan.earCardIndex)
+        assertTrue(thirdPlan.earShown)
+        assertEquals(NotchEarContent.OtherEvent, thirdPlan.earContent)
+        assertEquals(2, thirdPlan.earCardIndex)
 
         val pickerList = listOf(card("a1", "app.one"), card("a2", "app.one"))
         val pickerPlan = notchCompanionPlan(pickerList, 0, expanded = true)

@@ -4,6 +4,14 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [Unreleased]
+
+### Added
+- **Two cutouts beside the open card**: with three or more events, the expanded island again shows two other events at once, the pill on the collapsed cutout's spot and a round bubble beside it (portrait, notch mode, landscape classic and the landscape edge layout). With two events the single cutout is unchanged.
+- Each cutout keeps its event while the island stays open, and a tap swap lands the outgoing card on the cutout that was tapped, so the cutout shows what just landed on it (`CutoutSlots.kt`).
+- A bubble that was merged into the pill fades and scales in together with the pill instead of popping in; in the edge layout the second bubble grows in as the first one glides onto the pill's spot.
+- The bubble beside the pill moves aside while a pulse grows that pill over an open card.
+
 ## [7.9.2] - 2026-12-13
 
 ### Fixed

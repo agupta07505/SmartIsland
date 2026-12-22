@@ -427,7 +427,8 @@ fun IslandOverlayView(
         bubbleOpen = ui.openedFromBubble,
         pulsingId = bubblePulsingId,
         pulseBusy = layout.peakFade != null && collapsedPulse.busy,
-        swell = bubbleSwell.scale
+        swell = bubbleSwell.scale,
+        swapCutoutId = if (ui.tapSwapActive) ui.tapSwapCutoutId else 0
     )
     BubbleSwellEffect(bubbleSwell, swellPulsingId, secondary.cards.secondaryNotification?.key, animSpeedNow, collapsedPulse.morphedFromId)
     AnimScaleProbeEffect()

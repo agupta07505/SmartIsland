@@ -250,7 +250,9 @@ internal fun EdgeCompanions(
             ear = ear,
             bubbleShape = bubbleShape,
             presence = thirdEar,
-            thirdIndex = thirdIndex
+            thirdIndex = thirdIndex,
+            thirdActive = thirdActive,
+            flight = flight
         )
     }
 }
@@ -692,7 +694,9 @@ private fun EdgeThirdBubble(
     ear: EdgeRect,
     bubbleShape: Shape,
     presence: EarPresence,
-    thirdIndex: Int
+    thirdIndex: Int,
+    thirdActive: Boolean,
+    flight: EdgeBubbleFlight
 ) {
     val ui = shared.ui
     val wiring = shared.wiring
@@ -705,13 +709,20 @@ private fun EdgeThirdBubble(
     val onPageSelected = shared.onPageSelected
     val thirdPresence = presence.presence
     val thirdPop = presence.pop
+    val moveA = flight.moveA
+    val flying by flight.flyingState
     Box(
         modifier = Modifier
             .offset(x = ear.left.dp, y = ear.top.dp)
             .size(ear.width.dp, ear.height.dp)
             .graphicsLayer {
-                alpha = thirdPresence.value * ui.cutoutSwapAlpha(TapSwap.CUTOUT_EDGE_THIRD)
-                val grow = thirdPop.value * switchScaleAnim.value
+                // Grows in the bubble's old spot while the bubble glides to the pill, as the picker's button does
+                val thirdFlies = flying && thirdActive
+                val arrival = if (thirdFlies) BubbleIntoCutout.pickerArrival(moveA.value) else 0f
+                alpha = (if (flying) arrival else 1f) * thirdPresence.value *
+                    ui.cutoutSwapAlpha(TapSwap.CUTOUT_EDGE_THIRD)
+                val arrivalScale = if (thirdFlies) BubbleIntoCutout.pickerScale(moveA.value) else 1f
+                val grow = thirdPop.value * arrivalScale * switchScaleAnim.value
                 scaleX = grow
                 scaleY = grow
                 translationY = earLeanPx()

@@ -41,9 +41,22 @@ class IslandOverlayLayoutTest {
             listOf(CompactNotificationShape.Circle),
             compactNotificationShapes(notificationCount = 3, expanded = false)
         )
+        // 2 or more other events beside the open card: the pill on the cutout's spot and a round bubble
         assertEquals(
-            listOf(CompactNotificationShape.MiniPill),
+            listOf(CompactNotificationShape.MiniPill, CompactNotificationShape.Circle),
             compactNotificationShapes(notificationCount = 3, expanded = true)
+        )
+        assertEquals(
+            listOf(CompactNotificationShape.MiniPill, CompactNotificationShape.Circle),
+            compactNotificationShapes(notificationCount = 5, expanded = true)
+        )
+        assertEquals(
+            listOf(CompactNotificationShape.Circle),
+            compactNotificationShapes(notificationCount = 5, expanded = false)
+        )
+        assertEquals(
+            emptyList<CompactNotificationShape>(),
+            compactNotificationShapes(notificationCount = 1, expanded = true)
         )
     }
 

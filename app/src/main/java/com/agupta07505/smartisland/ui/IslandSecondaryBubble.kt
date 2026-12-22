@@ -72,8 +72,9 @@ private fun GraphicsLayerScope.applySecondaryBubbleLayer(
     // Landscape exit: the secondary rides along with the pill (same slide and fade)
     val joined = bubbleMerge && merge > 0f && mergeJoin(merge, contact) > 0f
     alpha = if (joined) 0f else (secondary.anims.secondaryAlpha.value * mergeBubbleAlpha(merge) * pillExit.pillAlpha() * layout.hidingFade *
-        ui.cutoutSwapAlpha(secondary.cutoutId) * secondary.pickerArrival())
-    val bubbleScale = secondary.anims.secondaryScale.value * switchScaleAnim.value * secondary.pickerScale() * secondary.swellScale
+        ui.cutoutSwapAlpha(secondary.cutoutId) * secondary.pickerArrival() * secondary.arrivalAlpha)
+    val bubbleScale = secondary.anims.secondaryScale.value * switchScaleAnim.value * secondary.pickerScale() * secondary.swellScale *
+        secondary.arrivalScale
     var moveX = travel * merge
     if (bubbleMerge) {
         // Bubble style: push, then join (ui/MergeBubble.kt)
@@ -99,7 +100,17 @@ private fun GraphicsLayerScope.applySecondaryBubbleLayer(
     // The swipe's lean carries the bubble with the pill
     val leanPx = secondaryLeanPx(ui, layout, secondary, settings, wiring.view.expanded, screenWidthDp, density)
     // The wide pulse grows the pill toward the bubble, which rides out with the growing edge instead of being covered
-    val pulseShiftPx = if (wiring.view.expanded) 0f else {
+    val pulseShiftPx = if (wiring.view.expanded) {
+        // The pulse over an open card grows the pill on the cutout's spot the same way: a bubble that stays beside
+        // that pill rides out with it (the bubble that is the pill itself is covered by the pulse, it does not move)
+        val over = layout.overCard
+        if (over == null || secondary.holdsPillSpot) 0f else {
+            PulseBubble.shiftDp(
+                settings.width * PILL_PULSE_WIDTH_FRACTION * over.pulseNow, layout.pulseAnchorSide,
+                layout.isCircleLeft, over.centreShiftNow
+            ).dp.toPx()
+        }
+    } else {
         PulseBubble.shiftDp(
             layout.widePulseGrowDp, layout.pulseAnchorSide, layout.isCircleLeft, layout.pulseCentreShiftDp
         ).dp.toPx()
