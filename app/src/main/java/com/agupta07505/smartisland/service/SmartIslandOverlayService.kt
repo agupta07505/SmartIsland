@@ -774,13 +774,14 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     private fun launchWindowBlurCollector() {
         val blurAvailability: StateFlow<Boolean> = blurWindow?.blurAvailable ?: blurFallbackAvailable
+        // Geometry updates are applied synchronously in onExpandedBlurGeometry; this collector only tracks
+        // lifecycle/settings/visibility changes and reads the latest geometry to avoid syncing twice per frame.
         val primaryState = combine(
             viewModel.expanded,
-            viewModel.expandedBlurGeometry,
             viewModel.displaySettings,
             blurAvailability
-        ) { expanded, geometry, settings, blurAvailable ->
-            WindowBlurPrimaryState(expanded, geometry, settings, blurAvailable)
+        ) { expanded, settings, blurAvailable ->
+            WindowBlurPrimaryState(expanded, settings, blurAvailable)
         }
         val visibilityState = combine(
             viewModel.fullscreenHidden,
@@ -801,7 +802,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                     val (fullscreenHidden, _, locked) = visibility
                     syncBlurWindow(
                         expanded = primary.expanded,
-                        geometry = primary.geometry,
+                        geometry = viewModel.expandedBlurGeometry.value,
                         settings = primary.settings,
                         blurAvailable = primary.blurAvailable,
                         fullscreenHidden = fullscreenHidden,
@@ -826,6 +827,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         val overlayVisible = !destroyed &&
             settings.enabled &&
             view != null &&
+            view.isAttachedToWindow &&
             view.visibility == View.VISIBLE &&
             !fullscreenHidden &&
             !hideOverlay(settings, locked, isLandscape) &&
@@ -1050,6 +1052,9 @@ class SmartIslandOverlayService : AccessibilityService() {
                         crossWindowBlurSupported = activeBlur.blurAvailable,
                         onExpandedBlurGeometry = { geom ->
                             viewModel.expandedBlurGeometry.value = geom
+                            // Applied in the frame it was measured so the blur tracks the card edge without a
+                            // coroutine hop on expand, drag, or immediate hide/disable.
+                            if (!destroyed) syncBlurWindow(geometry = geom)
                         }
                     )
                 }
@@ -1073,7 +1078,10 @@ class SmartIslandOverlayService : AccessibilityService() {
                 touchableRegion.setupTouchableRegion(this)
             }
             // Attach blur backing window strictly before islandView so WindowManager keeps blur beneath the island.
-            activeBlur.ensureAttached()
+            // Isolate failures so an OEM window error can never prevent the main island overlay from attaching.
+            runCatchingLogged(TAG, "Blur backing window attach failed") {
+                activeBlur.ensureAttached()
+            } ?: activeBlur.destroy()
             runCatchingLogged(TAG, "windowManager.addView failed") {
                 windowManager.addView(islandView, collapsedParams(viewModel.displaySettings.value))
             } ?: run {
@@ -1265,10 +1273,12 @@ class SmartIslandOverlayService : AccessibilityService() {
         }
 
         val params = overlayLayoutParams(w, h, currentFlags, currentX, currentY, currentSoftInputMode)
-        lastParams = params
-        runCatchingLogged(TAG, "Failed to update view layout") {
+        val updated = runCatchingLogged(TAG, "Failed to update view layout") {
             windowManager.updateViewLayout(view, params)
-        }
+            true
+        } ?: false
+        if (!updated) return
+        lastParams = params
         if (expanded && !isHidden) {
             syncBlurWindow(expanded = true, settings = settings, locked = isLocked)
         }
@@ -1361,7 +1371,6 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     private data class WindowBlurPrimaryState(
         val expanded: Boolean,
-        val geometry: com.agupta07505.smartisland.ui.ExpandedBlurGeometry?,
         val settings: SmartIslandSettings,
         val blurAvailable: Boolean
     )

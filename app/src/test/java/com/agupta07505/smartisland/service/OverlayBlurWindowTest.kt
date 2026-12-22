@@ -87,6 +87,41 @@ class OverlayBlurWindowTest {
         assertEquals(120, blurWindow.currentBlurRadiusPx())
         assertEquals(96f, blurWindow.currentCornerRadiusPx(), 0.01f)
 
+        // Identical spec is a no-op; pure translation keeps corners/blur intact; corner changes update cleanly.
+        blurWindow.update(
+            WindowBlurSurfaceSpec(
+                leftPx = 30,
+                topPx = 48,
+                widthPx = 960,
+                heightPx = 420,
+                cornerRadiusPx = 96f,
+                blurRadiusPx = 120
+            )
+        )
+        blurWindow.update(
+            WindowBlurSurfaceSpec(
+                leftPx = 45,
+                topPx = 52,
+                widthPx = 960,
+                heightPx = 420,
+                cornerRadiusPx = 96f,
+                blurRadiusPx = 120
+            )
+        )
+        assertEquals(96f, blurWindow.currentCornerRadiusPx(), 0.01f)
+        blurWindow.update(
+            WindowBlurSurfaceSpec(
+                leftPx = 45,
+                topPx = 52,
+                widthPx = 960,
+                heightPx = 420,
+                cornerRadiusPx = 72f,
+                blurRadiusPx = 100
+            )
+        )
+        assertEquals(72f, blurWindow.currentCornerRadiusPx(), 0.01f)
+        assertEquals(100, blurWindow.currentBlurRadiusPx())
+
         blurWindow.clearBlur()
         assertFalse(blurWindow.isBlurVisible())
         assertEquals(0, blurWindow.currentBlurRadiusPx())

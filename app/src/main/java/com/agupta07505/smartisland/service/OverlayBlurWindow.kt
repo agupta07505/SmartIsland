@@ -54,6 +54,8 @@ internal class OverlayBlurWindow(
 
     private var dialog: Dialog? = null
     private var contentView: View? = null
+    private var primaryBackground: GradientDrawable? = null
+    private var secondaryBackground: GradientDrawable? = null
     private var backgroundDrawable: GradientDrawable? = null
     private var blurListener: Consumer<Boolean>? = null
     private var lastSpec: WindowBlurSurfaceSpec? = null
@@ -75,6 +77,7 @@ internal class OverlayBlurWindow(
         if (dialog != null) return
 
         val bgDrawable = roundedTransparentBackground(cornerRadiusPx = 0f)
+        val altDrawable = roundedTransparentBackground(cornerRadiusPx = 0f)
         val content = View(context).apply {
             background = null
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -157,6 +160,8 @@ internal class OverlayBlurWindow(
         }
 
         dialog = created
+        primaryBackground = bgDrawable
+        secondaryBackground = altDrawable
         backgroundDrawable = bgDrawable
         contentView = content
         lastSpec = null
@@ -177,14 +182,18 @@ internal class OverlayBlurWindow(
         val window = activeDialog.window ?: return
         val decor = window.decorView
         val bg = backgroundDrawable ?: return
+        // Same bounds, corners and radius as the frame before, and already on screen: nothing to send to the window
+        if (spec == lastSpec && decor.visibility == View.VISIBLE) return
 
         runCatchingLogged(TAG, "Failed to update blur window") {
             val prev = lastSpec
-            val boundsChanged = prev == null ||
-                prev.leftPx != spec.leftPx ||
-                prev.topPx != spec.topPx ||
+            val sizeChanged = prev == null ||
                 prev.widthPx != spec.widthPx ||
                 prev.heightPx != spec.heightPx
+            val boundsChanged = prev == null ||
+                sizeChanged ||
+                prev.leftPx != spec.leftPx ||
+                prev.topPx != spec.topPx
             val cornerChanged = prev == null || abs(lastCornerRadiusPx - spec.cornerRadiusPx) > CORNER_EPSILON_PX
             if (boundsChanged) {
                 val lp = window.attributes
@@ -196,18 +205,21 @@ internal class OverlayBlurWindow(
                 window.attributes = lp
             }
             if (cornerChanged) {
-                val freshBg = roundedTransparentBackground(
-                    cornerRadiusPx = spec.cornerRadiusPx,
-                    widthPx = spec.widthPx,
-                    heightPx = spec.heightPx
-                )
-                // Reassigning windowBackground forces DecorView.updateBackgroundBlurCorners() with the live rounded outline.
-                window.setBackgroundDrawable(freshBg)
-                backgroundDrawable = freshBg
+                val nextBg = (if (bg === primaryBackground) secondaryBackground else primaryBackground)
+                    ?: roundedTransparentBackground(
+                        cornerRadiusPx = spec.cornerRadiusPx,
+                        widthPx = spec.widthPx,
+                        heightPx = spec.heightPx
+                    )
+                nextBg.cornerRadius = spec.cornerRadiusPx.coerceAtLeast(0f)
+                nextBg.setBounds(0, 0, spec.widthPx, spec.heightPx)
+                // Swapping between two drawable instances forces DecorView.updateBackgroundBlurCorners() without allocating per frame.
+                window.setBackgroundDrawable(nextBg)
+                backgroundDrawable = nextBg
                 lastCornerRadiusPx = spec.cornerRadiusPx
                 decor.invalidateOutline()
                 decor.invalidate()
-            } else if (boundsChanged) {
+            } else if (sizeChanged) {
                 bg.setBounds(0, 0, spec.widthPx, spec.heightPx)
                 decor.invalidateOutline()
             }
@@ -301,6 +313,8 @@ internal class OverlayBlurWindow(
         val activeDialog = dialog ?: return
         dialog = null
         contentView = null
+        primaryBackground = null
+        secondaryBackground = null
         backgroundDrawable = null
         lastSpec = null
         lastBlurRadiusPx = 0
@@ -370,7 +384,11 @@ internal class OverlayBlurWindow(
 
     companion object {
         private const val TAG = "OverlayBlurWindow"
-        private const val CORNER_EPSILON_PX = 0.25f
+        /**
+         * A corner change below this is not worth a new window background: the spring's long tail moves the radius by
+         * fractions of a pixel for many frames
+         */
+        private const val CORNER_EPSILON_PX = 0.75f
         private const val BLUR_WINDOW_FLAGS =
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or

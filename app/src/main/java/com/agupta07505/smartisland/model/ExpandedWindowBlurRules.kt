@@ -194,12 +194,16 @@ internal object ExpandedWindowBlurRules {
 
         val progress = expandProgress.coerceIn(0f, 1f)
         val alpha = visibilityAlpha.coerceIn(0f, 1f)
-        val factor = progress * alpha
-        if (factor <= 0.01f) return null
+        val rawFactor = progress * alpha
+        if (rawFactor <= 0.01f) return null
+        // Snap the spring tail to exact target blur so the final frames stop triggering blur-radius updates.
+        val factor = if (rawFactor >= 0.995f) 1f else rawFactor
 
         val targetBlurPx = clampRadiusDp(blurRadiusDp) * density
-        val blurRadiusPx = (targetBlurPx * factor).roundToInt().coerceAtLeast(0)
-        if (blurRadiusPx <= 0) return null
+        val rawBlurPx = (targetBlurPx * factor).roundToInt().coerceAtLeast(0)
+        if (rawBlurPx <= 0) return null
+        // Step by 2px mid-animation to cut SurfaceFlinger blur-radius IPC churn while landing on the exact target.
+        val blurRadiusPx = if (factor < 1f && rawBlurPx >= 2) rawBlurPx and 1.inv() else rawBlurPx
 
         val maxCornerPx = minOf(widthPx, heightPx) / 2f
         val rawCornerPx = if (cornerRadiusDp.isFinite()) cornerRadiusDp.coerceAtLeast(0f) * density else 0f

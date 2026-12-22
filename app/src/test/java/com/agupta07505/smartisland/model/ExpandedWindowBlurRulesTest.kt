@@ -110,6 +110,50 @@ class ExpandedWindowBlurRulesTest {
         assertEquals(10f, smallBoxSpec.cornerRadiusPx, 0.01f)
         // Half-open spring scales the 80px target blur proportionally to 40px.
         assertEquals(40, smallBoxSpec.blurRadiusPx)
+
+        // Spring tail snaps cleanly to the exact target radius (even odd targets like 33dp * 3 = 99px).
+        val springTailSpec = ExpandedWindowBlurRules.resolveBlurSpec(
+            expanded = true,
+            overlayVisible = true,
+            apiSupported = true,
+            crossWindowBlurEnabled = true,
+            blurEnabled = true,
+            blurRadiusDp = 33f,
+            density = 3f,
+            expandProgress = 0.996f,
+            visibilityAlpha = 1f,
+            windowOriginXPx = 0,
+            windowOriginYPx = 0,
+            boundsLeftPx = 0,
+            boundsTopPx = 0,
+            boundsRightPx = 300,
+            boundsBottomPx = 200,
+            cornerRadiusDp = 34f
+        )
+        assertNotNull(springTailSpec)
+        assertEquals(99, springTailSpec!!.blurRadiusPx)
+
+        // Mid-animation blur steps by 2px to reduce SurfaceFlinger blur-radius IPC churn (99 * 0.515 -> 51 -> 50).
+        val midOddSpec = ExpandedWindowBlurRules.resolveBlurSpec(
+            expanded = true,
+            overlayVisible = true,
+            apiSupported = true,
+            crossWindowBlurEnabled = true,
+            blurEnabled = true,
+            blurRadiusDp = 33f,
+            density = 3f,
+            expandProgress = 0.515f,
+            visibilityAlpha = 1f,
+            windowOriginXPx = 0,
+            windowOriginYPx = 0,
+            boundsLeftPx = 0,
+            boundsTopPx = 0,
+            boundsRightPx = 300,
+            boundsBottomPx = 200,
+            cornerRadiusDp = 34f
+        )
+        assertNotNull(midOddSpec)
+        assertEquals(50, midOddSpec!!.blurRadiusPx)
     }
 
     @Test

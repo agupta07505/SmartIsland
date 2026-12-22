@@ -73,6 +73,7 @@ import com.agupta07505.smartisland.ui.expanded.LocalStepDrag
 import com.agupta07505.smartisland.util.HapticKind
 import com.agupta07505.smartisland.util.HapticStrength
 import com.agupta07505.smartisland.util.IslandHaptics
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -758,17 +759,23 @@ private fun ExpandedBlurBoundsEffect(
     val cornerNow = rememberUpdatedState(cornerRadiusDp)
     val edgeAlphaNow = rememberUpdatedState(edgeAlpha)
     val visibilityNow = rememberUpdatedState(blurVisibilityAlpha)
+    // The layout is a new object on every recomposition of the island: read through state, the flow below follows it
+    // without being torn down and started again each time
+    val layoutNow = rememberUpdatedState(layout)
+    val pillExitNow = rememberUpdatedState(pillExit)
 
     DisposableEffect(Unit) {
         onDispose { onUpdate.value(null) }
     }
 
-    LaunchedEffect(active, ui, layout, pillExit, edgeLayoutOn) {
+    LaunchedEffect(active, ui, edgeLayoutOn) {
         if (!active) {
             onUpdate.value(null)
             return@LaunchedEffect
         }
         snapshotFlow {
+            val layout = layoutNow.value
+            val pillExit = pillExitNow.value
             val coords = ui.shellCoords?.takeIf { it.isAttached } ?: return@snapshotFlow null
             ui.shellCoordsVersion
             // Read animated size and layer transform inputs so snapshotFlow tracks both layout and drag frames.
@@ -798,6 +805,6 @@ private fun ExpandedBlurBoundsEffect(
                 expandProgress = layout.expandProgress,
                 visibilityAlpha = alpha
             )
-        }.collect { onUpdate.value(it) }
+        }.distinctUntilChanged().collect { onUpdate.value(it) }
     }
 }
