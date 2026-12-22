@@ -668,7 +668,7 @@ private class HomePermissions(
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:${context.packageName}")
                 )
-                context.startActivity(intent)
+                runCatching { context.startActivity(intent) }
             }
         }
     }

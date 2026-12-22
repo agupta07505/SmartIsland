@@ -69,13 +69,13 @@ object MediaArt {
     }
 
     fun glyphBitmap(n: IslandNotification): Bitmap? {
-        val large = n.largeIcon
+        val large = n.largeIcon?.takeIf { !it.isRecycled }
         synchronized(lastGlyphs) {
             if (large != null) {
                 lastGlyphs[n.key] = large
                 return large
             }
-            return lastGlyphs[n.key] ?: n.icon
+            return lastGlyphs[n.key]?.takeIf { !it.isRecycled } ?: n.icon?.takeIf { !it.isRecycled }
         }
     }
 
@@ -86,14 +86,16 @@ object MediaArt {
     fun quick(n: IslandNotification?, blurRadiusDp: Float? = null): Result {
         // No picture of its own yet (a track change, it comes a moment later): keep the cover shown before, not the app
         // icon
-        if (n != null && n.largeIcon == null) lastGood(n.key, blurRadiusDp)?.let { return it }
-        val small = n?.largeIcon ?: n?.icon
+        val largeIcon = n?.largeIcon?.takeIf { !it.isRecycled }
+        val appIcon = n?.icon?.takeIf { !it.isRecycled }
+        if (n != null && largeIcon == null) lastGood(n.key, blurRadiusDp)?.let { return it }
+        val small = largeIcon ?: appIcon
         return Result(
             image = small?.let { runCatchingLogged("MediaArt", "quick artwork failed") { it.asImageBitmap() } },
             tint = small?.let { ArtworkPalette.fromBitmap(it) },
             hasArtwork = small != null,
             explicit = false,
-            isFallbackIcon = n != null && n.largeIcon == null && n.icon != null
+            isFallbackIcon = n != null && largeIcon == null && appIcon != null
         )
     }
 
@@ -108,6 +110,7 @@ object MediaArt {
             runCatchingLogged("MediaArt", "Failed to create MediaController") { MediaController(context, token) }
         }
         val meta = runCatchingLogged("MediaArt", "Failed to read the metadata") { controller?.metadata }
+        val targetEdge = if (blurRadiusDp == null) MAX_EDGE_PX else BLUR_WORK_EDGE_PX
         val sessionArt = meta?.let { m ->
             runCatchingLogged("MediaArt", "Failed to extract metadata artwork") {
                 val uriArt = sequenceOf(
@@ -117,28 +120,27 @@ object MediaArt {
                 ).mapNotNull { key ->
                     m.getString(key)?.takeIf { it.isNotBlank() }?.let(Uri::parse)
                 }.mapNotNull { uri ->
-                    quietly {
-                        context.contentResolver.openInputStream(uri)
-                            ?.use { stream -> BitmapFactory.decodeStream(stream) }
-                    }
+                    quietly { decodeUriSampled(context, uri, targetEdge) }
                 }.firstOrNull()
 
                 uriArt
-                    ?: m.getBitmap(MediaMetadata.METADATA_KEY_ART)
-                    ?: m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-                    ?: m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+                    ?: m.getBitmap(MediaMetadata.METADATA_KEY_ART)?.takeIf { !it.isRecycled }
+                    ?: m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)?.takeIf { !it.isRecycled }
+                    ?: m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)?.takeIf { !it.isRecycled }
             }
         }
+        val largeIcon = n.largeIcon?.takeIf { !it.isRecycled }
+        val appIcon = n.icon?.takeIf { !it.isRecycled }
         // The session's own artwork first (full size, what the shade draws), the notification's large icon is only 128
         // px
-        val source = sessionArt ?: n.largeIcon ?: n.icon
+        val source = sessionArt ?: largeIcon ?: appIcon
         val readable = source?.let { toReadable(it) }
         AppLogRecorder.i(
             "MediaArt",
             "artwork sizes session=${sessionArt?.let { "${it.width}x${it.height}" } ?: "none"} " +
-                "largeIcon=${n.largeIcon?.let { "${it.width}x${it.height}" } ?: "none"} " +
-                "icon=${n.icon?.let { "${it.width}x${it.height}" } ?: "none"} " +
-                "used=${if (sessionArt != null) "session" else if (n.largeIcon != null) "largeIcon" else if (n.icon != null) "icon" else "none"} " +
+                "largeIcon=${largeIcon?.let { "${it.width}x${it.height}" } ?: "none"} " +
+                "icon=${appIcon?.let { "${it.width}x${it.height}" } ?: "none"} " +
+                "used=${if (sessionArt != null) "session" else if (largeIcon != null) "largeIcon" else if (appIcon != null) "icon" else "none"} " +
                 "pkg=${n.packageName} blur=$blurRadiusDp"
         )
         val result = Result(
@@ -147,7 +149,7 @@ object MediaArt {
             hasArtwork = source != null,
             explicit = meta?.let { mediaIsExplicit(it) } == true,
             fromSession = sessionArt != null,
-            isFallbackIcon = sessionArt == null && n.largeIcon == null && n.icon != null
+            isFallbackIcon = sessionArt == null && largeIcon == null && appIcon != null
         )
         if (!result.isFallbackIcon && result.hasArtwork) {
             synchronized(lastGoodCovers) { lastGoodCovers[goodKey(n.key, blurRadiusDp)] = result }
@@ -167,8 +169,38 @@ object MediaArt {
         return reduce(readable, blurRadiusDp)
     }
 
-    private fun toReadable(bitmap: Bitmap): Bitmap? =
-        if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
+    private fun toReadable(bitmap: Bitmap): Bitmap? {
+        if (bitmap.isRecycled) return null
+        return if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
+    }
+
+    private fun decodeUriSampled(context: Context, uri: Uri, maxEdge: Int): Bitmap? {
+        val resolver = context.contentResolver
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, bounds)
+        } ?: return null
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = computeInSampleSize(bounds.outWidth, bounds.outHeight, maxEdge)
+        }
+        return resolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, options)
+        }
+    }
+
+    internal fun computeInSampleSize(width: Int, height: Int, maxEdge: Int): Int {
+        if (width <= 0 || height <= 0 || maxEdge <= 0) return 1
+        var sample = 1
+        var w = width
+        var h = height
+        while (maxOf(w, h) / 2 >= maxEdge) {
+            sample *= 2
+            w /= 2
+            h /= 2
+        }
+        return sample
+    }
 
     private fun reduce(source: Bitmap, blurRadiusDp: Float?): Bitmap? =
             runCatchingLogged("MediaArt", "Failed to reduce the artwork") {

@@ -285,8 +285,12 @@ fun MusicExpanded(
                 mediaShadeColors(settings, artworkTint, artwork != null, palette.isLight)
             }
             val isExplicit = art.explicit
-            val launcherIcon = remember(notification?.icon) { notification?.icon?.asImageBitmap() }
-            val smallIcon = remember(notification?.smallIcon) { notification?.smallIcon?.asImageBitmap() }
+            val launcherIcon = remember(notification?.icon) {
+                notification?.icon?.takeIf { !it.isRecycled }?.asImageBitmap()
+            }
+            val smallIcon = remember(notification?.smallIcon) {
+                notification?.smallIcon?.takeIf { !it.isRecycled }?.asImageBitmap()
+            }
             val customs = (controls.leftCustom + controls.rightCustom).take(MEDIA_SHADE_MAX_CUSTOM)
             // No labels for streams without a length: the bar cannot seek there either
             val hasDuration = durationMs != null && durationMs > 0
@@ -584,27 +588,6 @@ private fun BoxScope.MusicArtworkBackdrop(
                         listOf(
                             Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_TOP * scrimScale),
                             Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_BOTTOM * scrimScale)
-                        )
-                    )
-                )
-        )
-    }
-    if (artworkAlpha >= 1f) {
-        Image(
-            bitmap = artworkImage,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            filterQuality = FilterQuality.High,
-            modifier = Modifier.matchParentSize()
-        )
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_TOP),
-                            Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_BOTTOM)
                         )
                     )
                 )

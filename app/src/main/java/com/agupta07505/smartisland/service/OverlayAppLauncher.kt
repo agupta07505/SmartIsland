@@ -159,44 +159,48 @@ internal class OverlayAppLauncher(
             { action -> runCatchingLogged(TAG, "Global action $action failed") { performGlobalAction(action) }
             ?: false }
         bridge.openIntentFloating = { intent ->
-            val settings = viewModel.settings.value
-            when (floatingWindowRoute(settings.floatingWindowEnabled, settings.floatingWindowMode)) {
-                FloatingWindowRoute.Off -> false
-                FloatingWindowRoute.System -> {
-                    runCatchingLogged(TAG, "Failed to open a page in a floating window") {
-                        startActivity(Intent(intent)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
-                            systemFreeformBundle())
-                        true
-                    } ?: false
-                }
-                // LMO Freeform opens an activity by package and class
-                FloatingWindowRoute.Lmo -> {
-                    val lmo = LmoFreeform
-                    val component = if (lmo.isInstalled(service)) {
-                        intent.component
-                            ?: packageManager.resolveActivity(intent, 0)
-                                ?.activityInfo?.let { ComponentName(it.packageName, it.name) }
-                    } else null
-                    if (component == null) {
-                        false
-                    } else {
-                        runCatchingLogged(TAG, "Failed to ask LMO Freeform for a page") {
-                            sendBroadcast(lmo.startIntent(component))
+            if (!isReady()) false else {
+                val settings = viewModel.settings.value
+                when (floatingWindowRoute(settings.floatingWindowEnabled, settings.floatingWindowMode)) {
+                    FloatingWindowRoute.Off -> false
+                    FloatingWindowRoute.System -> {
+                        runCatchingLogged(TAG, "Failed to open a page in a floating window") {
+                            startActivity(Intent(intent)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
+                                systemFreeformBundle())
                             true
                         } ?: false
+                    }
+                    // LMO Freeform opens an activity by package and class
+                    FloatingWindowRoute.Lmo -> {
+                        val lmo = LmoFreeform
+                        val component = if (lmo.isInstalled(service)) {
+                            intent.component
+                                ?: packageManager.resolveActivity(intent, 0)
+                                    ?.activityInfo?.let { ComponentName(it.packageName, it.name) }
+                        } else null
+                        if (component == null) {
+                            false
+                        } else {
+                            runCatchingLogged(TAG, "Failed to ask LMO Freeform for a page") {
+                                sendBroadcast(lmo.startIntent(component))
+                                true
+                            } ?: false
+                        }
                     }
                 }
             }
         }
         bridge.openFloating = { packageName ->
-            val settings = viewModel.settings.value
-            val route = floatingWindowRoute(settings.floatingWindowEnabled, settings.floatingWindowMode)
-            if (route == FloatingWindowRoute.Off) {
-                false
-            } else {
-                openAppInFloatingWindow(packageName)
-                true
+            if (!isReady()) false else {
+                val settings = viewModel.settings.value
+                val route = floatingWindowRoute(settings.floatingWindowEnabled, settings.floatingWindowMode)
+                if (route == FloatingWindowRoute.Off) {
+                    false
+                } else {
+                    openAppInFloatingWindow(packageName)
+                    true
+                }
             }
         }
     }
