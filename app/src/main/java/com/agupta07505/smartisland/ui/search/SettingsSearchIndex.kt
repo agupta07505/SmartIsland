@@ -91,7 +91,6 @@ private class SearchIndexBuilder(val str: (Int) -> String) {
 }
 
 internal fun buildSettingsSearchIndex(
-    showDemoSection: Boolean = false,
     str: (Int) -> String
 ): List<SettingsSearchEntry> {
     val index = SearchIndexBuilder(str)
@@ -109,7 +108,7 @@ internal fun buildSettingsSearchIndex(
     index.addBackupEntries()
     index.addPermissionEntries()
     index.addScreenEntries()
-    if (showDemoSection) index.addDemoEntry()
+    index.addDemoEntry()
     return index.out
 }
 
@@ -306,6 +305,21 @@ private fun SearchIndexBuilder.addNotificationRuleEntries() {
     npToggle(
         "hide_when_idle", R.string.toggle_auto_hide_idle_title, R.string.toggle_auto_hide_idle_desc,
         listOf("hide", "idle", "pill", "inactive", "clean", "minimal")
+    )
+    npToggle(
+        "hide_completely_when_idle", R.string.toggle_hide_completely_idle_title,
+        R.string.toggle_hide_completely_idle_desc,
+        listOf("hide", "completely", "invisible", "dot", "camera hole", "idle", "pill")
+    )
+    npToggle(
+        "compact_notification_arrival", R.string.toggle_compact_notification_arrival_title,
+        R.string.toggle_compact_notification_arrival_desc,
+        listOf("compact", "pulse", "banner", "wide", "ticker", "notification", "arrival")
+    )
+    npToggle(
+        "volume_only_on_key_press", R.string.toggle_volume_only_key_press_title,
+        R.string.toggle_volume_only_key_press_desc,
+        listOf("volume", "button", "key", "per app", "sound assistant", "popup")
     )
     npToggle(
         "bluetooth_battery", R.string.toggle_bluetooth_battery_title, R.string.toggle_bluetooth_battery_desc,

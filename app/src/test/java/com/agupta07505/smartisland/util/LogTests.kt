@@ -556,6 +556,17 @@ class FaceUnlockLogTest {
         assertEquals(FaceUnlockLogEvent.End, FaceUnlockLog.classify(timedOut))
     }
 
+    @Test
+    fun genericAuthErrorCanceledIsIgnored() {
+        assertNull(FaceUnlockLog.classify("D/FaceService: onAuthenticationError(5, Canceled)"))
+        assertNull(FaceUnlockLog.classify("D/FaceService: onAuthenticationError errorCode=5"))
+        assertNull(FaceUnlockLog.classify("D/FaceService: onAuthenticationError errMsgId: 5"))
+        assertEquals(
+            FaceUnlockLogEvent.Failure,
+            FaceUnlockLog.classify("D/FaceService: onAuthenticationError(3, Timeout)")
+        )
+    }
+
     private val appFingerprintMatched = "10-17 15:53:32.388  2007  3690 V Biometrics/AuthenticationClient: onAuthenticated(true), ID:744165582, Owner: com.android.settings, isBP: true, listener: com.android.server.biometrics.sensors.ClientMonitorCallbackConverter@a1bdb1f, requireConfirmation: false, user: 0, clientMonitor: {[2243] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.android.settings, cookie=1467723854, requestId=65, userId=0}"
 
     @Test

@@ -50,7 +50,8 @@ object QuickPresets {
     fun holeCentreFor(place: PresetPlace, screenWidthDp: Float, holeWidthDp: Float): Float {
         if (place == PresetPlace.Centre) return 0f
         val fromEdge = EDGE_MARGIN_DP + SideCamera.bandWidthDp(holeWidthDp) / 2f
-        val offset = (screenWidthDp / 2f - fromEdge).coerceIn(0f, MAX_PILL_X_DP)
+        val maxOffset = maxOf(MAX_PILL_X_DP, screenWidthDp / 2f)
+        val offset = (screenWidthDp / 2f - fromEdge).coerceIn(0f, maxOffset)
         return if (place == PresetPlace.Left) -offset else offset
     }
 

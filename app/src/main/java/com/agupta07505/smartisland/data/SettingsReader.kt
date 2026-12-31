@@ -336,7 +336,6 @@ private fun SmartIslandSettings.readAppBehaviour(prefs: Preferences): SmartIslan
         showMusicLyrics = prefs[SettingsKeys.ShowMusicLyrics] ?: defaults.showMusicLyrics,
         enableBatteryMode = prefs[SettingsKeys.EnableBatteryMode] ?: defaults.enableBatteryMode,
         developerModeEnabled = prefs[SettingsKeys.DeveloperModeEnabled] ?: defaults.developerModeEnabled,
-        showDemoSection = prefs[SettingsKeys.ShowDemoSection] ?: defaults.showDemoSection,
         recordLogs = prefs[SettingsKeys.RecordLogs] ?: defaults.recordLogs,
         autoExpandDuringDnd = prefs[SettingsKeys.AutoExpandDuringDnd] ?: defaults.autoExpandDuringDnd
     )
@@ -475,6 +474,10 @@ private fun SmartIslandSettings.readTimings(prefs: Preferences): SmartIslandSett
     val defaults = SmartIslandSettings.Default
     return copy(
         hideWhenIdle = prefs[SettingsKeys.HideWhenIdle] ?: defaults.hideWhenIdle,
+        hideCompletelyWhenIdle = prefs[SettingsKeys.HideCompletelyWhenIdle] ?: defaults.hideCompletelyWhenIdle,
+        compactNotificationArrival = prefs[SettingsKeys.CompactNotificationArrival]
+            ?: defaults.compactNotificationArrival,
+        volumeOnlyOnKeyPress = prefs[SettingsKeys.VolumeOnlyOnKeyPress] ?: defaults.volumeOnlyOnKeyPress,
         autoHidePill = prefs[SettingsKeys.AutoHidePill] ?: defaults.autoHidePill,
         autoHideTimeoutSeconds = prefs[SettingsKeys.AutoHideTimeoutSeconds] ?: defaults.autoHideTimeoutSeconds,
         notificationAutoClearSeconds = SmartIslandSettings.normalizeAutoClearSeconds(

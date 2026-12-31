@@ -5,6 +5,7 @@ boolean auto_expand_on_notification
 boolean auto_hide_pill
 boolean battery_only_when_charging
 boolean camera_cutout_manual
+boolean compact_notification_arrival
 boolean content_pill_same_as_idle
 boolean content_pill_same_as_idle_landscape
 boolean cutout_fit_done
@@ -28,6 +29,7 @@ boolean fingerprint_animation_enabled
 boolean floating_window_enabled
 boolean font_mix_enabled
 boolean hide_all_on_lock_screen
+boolean hide_completely_when_idle
 boolean hide_from_notification_shade
 boolean hide_in_fullscreen
 boolean hide_in_shade
@@ -58,7 +60,6 @@ boolean navigation_enabled
 boolean no_cutout_prompt_done
 boolean notifications_enabled
 boolean oled_black
-boolean show_demo_section
 boolean record_logs
 boolean show_bluetooth_battery
 boolean show_copy_code_chip
@@ -79,6 +80,7 @@ boolean status_bar_hide_notification_icons
 boolean status_bar_hide_persistent
 boolean torch_strobe_acknowledged
 boolean utility_calculator_floating
+boolean volume_only_on_key_press
 boolean weather_hide_at_night
 boolean weather_icon_animated
 boolean weather_icon_pause_on_saver

@@ -337,17 +337,20 @@ internal fun DownloadUploadCollapsedRight(
         label = "transferDoneColor"
     )
 
-    val infiniteTransition = rememberInfiniteTransition(label = "downloadUploadAnim")
-
-    val motionFraction by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1400, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "arrowFlow"
-    )
+    val screenOn = rememberScreenInteractive()
+    val motionFraction = if (!completed && screenOn) {
+        rememberInfiniteTransition(label = "downloadUploadAnim").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1400, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "arrowFlow"
+        ).value
+    } else {
+        0.5f
+    }
 
     val arrowAlpha = when {
         motionFraction < 0.2f -> motionFraction / 0.2f

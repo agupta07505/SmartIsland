@@ -72,7 +72,7 @@ class SettingsSearchIndexTest {
         assertEquals(FeatureDetailSection.entries.toSet(), reachable)
 
         val tabs = index.map { it.target }.filterIsInstance<SearchTarget.Tab>().map { it.tab }.toSet()
-        assertEquals(setOf(StudioTab.Studio, StudioTab.Position, StudioTab.Settings), tabs)
+        assertEquals(StudioTab.entries.toSet(), tabs)
     }
 
     @Test

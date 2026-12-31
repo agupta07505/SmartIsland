@@ -206,13 +206,13 @@ object CameraCutoutDetector {
             ?: return fallbackInfo(context)
 
         val metrics = context.resources.displayMetrics
-        val screenWidthPx = metrics.widthPixels
         val density = metrics.density
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // The display manager's own display first
             val display = (context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)
                 ?.getDisplay(Display.DEFAULT_DISPLAY) ?: windowManager.defaultDisplay
+            val screenWidthPx = display?.let { realSizePx(it, context).first } ?: metrics.widthPixels
             val cutout: DisplayCutout? = display?.cutout
 
             val boundingRects = cutout?.boundingRects

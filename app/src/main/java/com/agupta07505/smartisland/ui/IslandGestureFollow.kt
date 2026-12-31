@@ -43,6 +43,7 @@ import com.agupta07505.smartisland.util.swipeIsNoOp
 import com.agupta07505.smartisland.util.swipeNeighbourHint
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.hypot
 
 /** One pointer event of the touch; true when the touch is over. */
 internal fun TouchState.onPointerChange(change: PointerInputChange): Boolean {
@@ -127,7 +128,11 @@ private fun TouchState.followDrag(change: PointerInputChange, dragAmountX: Float
     updateStepDrag()
     updatePillCloseDrag()
     updateSwipeDownPull()
-    if (!textSelectedNow()) change.consume()
+    val dragCommitted = hypot(rawDragX, rawDragY) > tapSlop ||
+        pillOpenMode == 1 ||
+        stepFollowsFinger(stepMode) ||
+        pillCloseMode == 1
+    if (!textSelectedNow() && dragCommitted) change.consume()
     if (abs(dragAccumulatorY) > 5f * density || abs(dragAccumulatorX) > 5f * density) {
         holdJob.cancel()
     }

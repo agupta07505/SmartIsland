@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import com.agupta07505.smartisland.ui.rememberScreenInteractive
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -154,11 +155,12 @@ private class RecorderPulse(val alpha: Float, val scale: Float)
 
 @Composable
 private fun rememberRecorderPulse(): RecorderPulse {
-    // No pulse while the card waits collapsed (pre-composed)
+    // No pulse while the card waits collapsed (pre-composed) or the screen is off
     val cardShown = LocalCardShown.current
+    val screenOn = rememberScreenInteractive()
     var pulseAlpha = 0.95f
     var pulseScale = 1f
-    if (cardShown) {
+    if (cardShown && screenOn) {
         val pulse = rememberInfiniteTransition(label = "recorderPulse")
         val alphaAnim by pulse.animateFloat(
             initialValue = 0.3f,

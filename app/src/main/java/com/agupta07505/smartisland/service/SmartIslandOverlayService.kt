@@ -47,6 +47,7 @@ import com.agupta07505.smartisland.model.BackStepRules
 import com.agupta07505.smartisland.model.ExemptMode
 import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.IslandMode
+import com.agupta07505.smartisland.model.LandscapeLayoutStyle
 import com.agupta07505.smartisland.model.cutoutCardCount
 import com.agupta07505.smartisland.model.hasSecondaryCutout
 import com.agupta07505.smartisland.ui.CollapsedGroupSpan
@@ -217,8 +218,13 @@ class SmartIslandOverlayService : AccessibilityService() {
             lastKeyguardPollMs = nowMs
             val locked = isKeyguardLocked()
             if (isLockScreenActive != locked) {
+                val unlockedNow = isLockScreenActive && !locked
                 isLockScreenActive = locked
-                if (locked) viewModel.widgetIsland.close(snap = true)
+                if (locked) {
+                    viewModel.widgetIsland.close(snap = true)
+                } else if (unlockedNow) {
+                    faceUnlock.onUserPresent()
+                }
                 applyWindowLayout()
             }
 
@@ -1210,9 +1216,12 @@ class SmartIslandOverlayService : AccessibilityService() {
         // the landscape edge layout needs the tall window for the cutout target, also while a fullscreen app hides it
         val fullscreenEdgeTarget = isLandscape && viewModel.fullscreenHidden.value &&
             geometry.fullscreenCutoutTouchRectPx(settings, true) != null
-        val edgeNow = isTouchableRegionSupported.value &&
-            (geometry.edgeTouchRectPx(settings, isLandscape, visibleCount) != null || fullscreenEdgeTarget)
-        val preGrown = isTouchableRegionSupported.value && (visibleCount > 0 || edgeNow) && !isHidden && !isStatic
+        val isEdgeLandscape = isLandscape && LandscapeLayoutStyle.isEdge(settings.landscapeLayoutStyle)
+        val edgeTouchRect = if (isEdgeLandscape) geometry.edgeTouchRectPx(settings, true, visibleCount) else null
+        val edgeNow = isTouchableRegionSupported.value && (edgeTouchRect != null || fullscreenEdgeTarget)
+        val edgeStaticFullWindow = isStatic && isEdgeLandscape && (visibleCount > 0 || edgeTouchRect != null)
+        val preGrown = (isTouchableRegionSupported.value && (visibleCount > 0 || edgeNow) && !isHidden && !isStatic) ||
+            edgeStaticFullWindow
         // the square scan is taller than the collapsed window
         val faceIdState = FaceIdController.state.value
         val fullWindow = expanded || widgetWindowOpen || viewModel.rotationMorphActive.value ||
@@ -1222,10 +1231,11 @@ class SmartIslandOverlayService : AccessibilityService() {
         } else {
             maxOf(
                 ((settings.height + 16f + topShiftDp) * density).toInt(),
-                dotRect?.bottom ?: 0
+                dotRect?.bottom ?: 0,
+                edgeTouchRect?.bottom ?: 0
             )
         }
-        val w = if (fullWindow || isTouchableRegionSupported.value) {
+        val w = if (fullWindow || isTouchableRegionSupported.value || edgeStaticFullWindow) {
             WindowManager.LayoutParams.MATCH_PARENT
         } else {
             (groupWidthPx + 32f * density).toInt()

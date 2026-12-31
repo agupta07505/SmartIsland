@@ -152,6 +152,8 @@ class QuickPresetsSideTest {
         }
 
         assertEquals(0f, QuickPresets.holeCentreFor(PresetPlace.Centre, 392f, 30f), 0.001f)
+        val unfoldedRight = QuickPresets.holeCentreFor(PresetPlace.Right, 840f, 24f)
+        assertTrue("expected unfolded right cutout beyond 300dp, got $unfoldedRight", unfoldedRight > 300f)
     }
 
     @Test fun automaticHoleIsNeverMoved() {

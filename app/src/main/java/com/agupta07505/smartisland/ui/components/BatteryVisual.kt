@@ -14,6 +14,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import com.agupta07505.smartisland.ui.rememberScreenInteractive
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.graphics.Color
@@ -89,6 +90,7 @@ private val SolidPulse: State<Float> = mutableFloatStateOf(1f)
 /** Low fades softly, Full and PluggedIn glow slowly, the rest stay solid. */
 @Composable
 fun rememberBatteryPulse(visual: BatteryVisual): State<Float> {
+    if (!rememberScreenInteractive()) return SolidPulse
     val transition = rememberInfiniteTransition(label = "batteryPulse")
     return when (visual) {
         BatteryVisual.Low, BatteryVisual.PluggedOut -> transition.animateFloat(

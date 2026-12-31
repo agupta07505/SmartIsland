@@ -401,6 +401,9 @@ class CutoutPlacementTest {
         val big = CutoutPlacement.xRangeDp(SmartIslandSettings.CUTOUT_STYLE_CENTER, widthDp, 30f)
         assertTrue(big.endInclusive < small.endInclusive)
         assertTrue(big.start > small.start)
+
+        val unfoldedLeft = CutoutPlacement.xRangeDp(SmartIslandSettings.CUTOUT_STYLE_LEFT, 840f, 20f)
+        assertTrue("expected unfolded range beyond 300dp, got $unfoldedLeft", unfoldedLeft.endInclusive > 300f)
     }
 
     private fun teardrop(x: Float = 0f, notch: Boolean = false) =

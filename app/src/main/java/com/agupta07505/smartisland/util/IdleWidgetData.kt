@@ -389,6 +389,7 @@ private suspend fun keepWeatherFresh(
 ) {
     // a reading fetched for another city or provider is not shown
     data.weather = IdleWeather.cachedFor(context, weather)
+    val manual = weather.refreshMs <= 0L
     while (true) {
         val latest = IdleWeather.cachedFor(context, weather)
         if (latest != null && latest.fetchedAtMs > (data.weather?.fetchedAtMs ?: 0L)) data.weather = latest
@@ -401,6 +402,8 @@ private suspend fun keepWeatherFresh(
             val fresh = IdleWeather.fetch(context, weather)
             if (fresh != null) data.weather = fresh
         }
+        // Manual mode fetches at most once when empty; Settings refresh triggers refreshNonce to re-run this effect.
+        if (manual) break
         val shownAge = System.currentTimeMillis() - (data.weather?.fetchedAtMs ?: 0L)
         // a failed lookup is retried in a few minutes
         delay(WeatherRefresh.waitMs(weather.refreshMs, data.weather != null, shownAge))

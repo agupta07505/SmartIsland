@@ -66,9 +66,9 @@ fun WavyMusicSeekBar(
         label = "waveAmount"
     )
 
-    // Phase only ticks while the wave is visible (playing, or still settling flat), a paused flat bar runs no animation
-    // so it asks for no frames
-    val waveVisible = (isPlaying || waveAmount > 0f) && LocalCardShown.current
+    // Phase only ticks while the wave is visible (playing, or still settling flat) and screen is on
+    val screenOn = rememberScreenInteractive()
+    val waveVisible = (isPlaying || waveAmount > 0f) && LocalCardShown.current && screenOn
     val phaseState: State<Float> = if (waveVisible) {
         rememberInfiniteTransition(label = "wavySeekBarPhase").animateFloat(
             initialValue = 0f,

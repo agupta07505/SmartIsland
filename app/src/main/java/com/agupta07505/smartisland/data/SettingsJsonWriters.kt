@@ -81,6 +81,9 @@ settingsObj.put("disabledEvents", disabledEventsArray)
 
 internal fun SmartIslandSettings.putDisplayAndExpandedStyle(settingsObj: JSONObject) {
 settingsObj.put("hideWhenIdle", hideWhenIdle)
+settingsObj.put("hideCompletelyWhenIdle", hideCompletelyWhenIdle)
+settingsObj.put("compactNotificationArrival", compactNotificationArrival)
+settingsObj.put("volumeOnlyOnKeyPress", volumeOnlyOnKeyPress)
 settingsObj.put("autoHidePill", autoHidePill)
 settingsObj.put("autoHideTimeoutSeconds", autoHideTimeoutSeconds)
 settingsObj.put("notificationAutoClearSeconds", notificationAutoClearSeconds)
@@ -128,7 +131,6 @@ notificationCooldownSystemEvents.forEach { cooldownSystemEventsArray.put(it) }
 settingsObj.put("notificationCooldownSystemEvents", cooldownSystemEventsArray)
 
 settingsObj.put("developerModeEnabled", developerModeEnabled)
-settingsObj.put("showDemoSection", showDemoSection)
 settingsObj.put("recordLogs", recordLogs)
 settingsObj.put("faceUnlockMode", faceUnlockMode)
 settingsObj.put("faceIdStyle", faceIdStyle)

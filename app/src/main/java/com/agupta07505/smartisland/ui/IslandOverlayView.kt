@@ -257,7 +257,8 @@ fun IslandOverlayView(
         notchMode = settings.enableNotchMode || edgeStyleEarly,
         screenWidthDp = screenWidth.value,
         animSpeed = settings.animationSpeed(isLandscape),
-        pillOnScreen = !pillHidden && !(settings.autoHidePill && ui.isAutoHidden)
+        pillOnScreen = !pillHidden && !(settings.autoHidePill && ui.isAutoHidden) &&
+            !(settings.idleCutout && settings.hideCompletelyWhenIdle)
     )
     @Suppress("NAME_SHADOWING")
     val settings = pillExit.frozenNow ?: settings

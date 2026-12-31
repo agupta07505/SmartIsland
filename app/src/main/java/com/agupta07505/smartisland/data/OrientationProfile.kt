@@ -56,9 +56,14 @@ fun SmartIslandSettings.forOrientation(
         CutoutPlacement.placedFor(this, state.screenWidthDp) ?: state.portraitCutout
     }
     // Keep the orientation's idle placement when the display reports no camera.
-    val holeWidth = hole?.widthDp ?: FALLBACK_CUTOUT_SIZE_DP
+    val rawWidth = hole?.widthDp ?: FALLBACK_CUTOUT_SIZE_DP
+    val rawHeight = hole?.heightDp ?: FALLBACK_CUTOUT_SIZE_DP
+    // Near-square punch-hole bounds can differ slightly in aspect; shrink to a tight circle inside the lens.
+    val nearSquare = maxOf(rawWidth, rawHeight) <= minOf(rawWidth, rawHeight) * 1.35f
+    val holeWidth = if (nearSquare) minOf(rawWidth, rawHeight) else rawWidth
+    val holeHeight = if (nearSquare) minOf(rawWidth, rawHeight) else rawHeight
     val width = if (state.screenWidthDp > 0f) minOf(holeWidth, state.screenWidthDp) else holeWidth
-    val height = hole?.heightDp ?: FALLBACK_CUTOUT_SIZE_DP
+    val height = holeHeight
     val reach = (state.screenWidthDp - width).coerceAtLeast(0f) / 2f
     return profile.copy(
         idleCutout = true,
@@ -169,7 +174,7 @@ fun SmartIslandSettings.edgePulses(state: OrientationState): Boolean =
 
 /** Whether the collapsed pill pulses at all now: always in portrait, see [landscapeClassicPulses] and [edgePulses] in landscape. */
 fun SmartIslandSettings.collapsedPulses(state: OrientationState): Boolean =
-    !state.isLandscape || landscapeClassicPulses(state) || edgePulses(state)
+    !compactNotificationArrival && (!state.isLandscape || landscapeClassicPulses(state) || edgePulses(state))
 
 fun SmartIslandSettings.withContentPillWidth(screenWidthDp: Float): SmartIslandSettings {
     val stretched = contentPillWidthDp(screenWidthDp)

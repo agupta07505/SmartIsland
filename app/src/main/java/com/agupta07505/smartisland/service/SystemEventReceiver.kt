@@ -71,16 +71,26 @@ class SystemEventReceiver(
         private const val PLUGGED_IN_DISPLAY_MS = IslandTimings.PLUGGED_IN_CARD_MS
     }
 
+    private fun bluetoothDeviceExtra(intent: Intent): BluetoothDevice? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+        }
+
+    private fun bluetoothDeviceAddress(device: BluetoothDevice?): String? =
+        try {
+            device?.address
+        } catch (_: SecurityException) {
+            null
+        }
+
     override fun onReceive(context: Context, intent: Intent) {
         runCatchingLogged(TAG, "Broadcast callback failed") {
             when (intent.action) {
                 BluetoothDevice.ACTION_ACL_CONNECTED -> {
-                    val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
-                    } else {
-                        @Suppress("DEPRECATION")
-                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-                    }
+                    val device = bluetoothDeviceExtra(intent)
                     val deviceName = try {
                         device?.name?.takeIf { it.isNotBlank() } ?: "Bluetooth Device"
                     } catch (e: SecurityException) {
@@ -92,7 +102,7 @@ class SystemEventReceiver(
                         return@runCatchingLogged
                     }
 
-                    val address = device?.address
+                    val address = bluetoothDeviceAddress(device)
                     val now = System.currentTimeMillis()
 
                     // Debounce, a device active or reconnected within the window does not auto-expand (no popup loops)
@@ -136,6 +146,11 @@ class SystemEventReceiver(
                     )
                 }
                 "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED" -> {
+                    val batteryDevice = bluetoothDeviceExtra(intent)
+                    val batteryAddress = bluetoothDeviceAddress(batteryDevice)
+                    if (activeBluetoothAddress != null && batteryAddress != activeBluetoothAddress) {
+                        return@runCatchingLogged
+                    }
                     val batteryLevel = intent.getIntExtra("android.bluetooth.device.extra.BATTERY_LEVEL", -1)
                     if (batteryLevel in 0..100) {
                         val existing = notificationRepository.notifications.value.find { it.key == "system_bluetooth" }
@@ -152,13 +167,8 @@ class SystemEventReceiver(
                     }
                 }
                 BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
-                    val disconnectedDevice = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
-                    } else {
-                        @Suppress("DEPRECATION")
-                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-                    }
-                    val disconnectedAddress = disconnectedDevice?.address
+                    val disconnectedDevice = bluetoothDeviceExtra(intent)
+                    val disconnectedAddress = bluetoothDeviceAddress(disconnectedDevice)
 
                     // Only when the disconnected device is the active one (or unknown), a smartwatch must not remove
                     // the card while earbuds are connected

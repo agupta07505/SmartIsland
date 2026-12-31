@@ -26,8 +26,9 @@ object CutoutPlacement {
     fun xRangeDp(style: String, screenWidthDp: Float, radiusDp: Float): ClosedFloatingPointRange<Float> {
         val half = screenWidthDp / 2f
         val anchor = anchorXDp(style, screenWidthDp)
-        val min = (-half + radiusDp - anchor).coerceIn(SmartIslandSettings.MIN_CUTOUT_X, 0f)
-        val max = (half - radiusDp - anchor).coerceIn(0f, SmartIslandSettings.MAX_CUTOUT_X)
+        val maxReach = maxOf(SmartIslandSettings.MAX_CUTOUT_X, half)
+        val min = (-half + radiusDp - anchor).coerceIn(-maxReach, 0f)
+        val max = (half - radiusDp - anchor).coerceIn(0f, maxReach)
         return min..max
     }
 

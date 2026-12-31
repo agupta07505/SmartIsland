@@ -198,8 +198,8 @@ internal fun SizeAndPositionCard(
                 range = if (sideActive) {
                     -xNudge.coerceAtLeast(1f)..xNudge.coerceAtLeast(1f)
                 } else {
-                    (-(screenWidthDp / 2f)).coerceIn(SmartIslandSettings.MIN_X_OFFSET, 0f)..(screenWidthDp / 2f)
-                        .coerceIn(0f, SmartIslandSettings.MAX_X_OFFSET)
+                    val maxX = maxOf(SmartIslandSettings.MAX_X_OFFSET, screenWidthDp / 2f)
+                    (-(screenWidthDp / 2f)).coerceIn(-maxX, 0f)..(screenWidthDp / 2f).coerceIn(0f, maxX)
                 },
                 enabled = !sideActive || xNudge >= 1f,
                 onValueChange = { localXOffset = it; livePill(localWidth, localHeight, it, localYOffset) },

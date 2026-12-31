@@ -363,8 +363,6 @@
     <string name="card_developer_options_title">Geliştirici Seçenekleri</string>
     <string name="card_developer_options_desc">Tanılama, sistem bilgisi ve günlük dışa aktarma</string>
     <string name="detail_title_developer_options">Geliştirici Seçenekleri</string>
-    <string name="dev_show_demo_title">Demo bölümünü göster</string>
-    <string name="dev_show_demo_desc">Örnek kartları önizlemek için Demo sekmesini ekler. Varsayılan olarak gizlidir.</string>
     <string name="dev_record_logs_title">Uygulama Günlüklerini Kaydet</string>
     <string name="dev_record_logs_desc">Hataları gidermeye yardımcı olmak için etkinlik ayrıntılarını ve hata günlüklerini kaydeder</string>
     <string name="status_recording_active">KAYIT AKTİF</string>

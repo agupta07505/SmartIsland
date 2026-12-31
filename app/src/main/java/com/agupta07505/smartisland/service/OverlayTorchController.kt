@@ -25,6 +25,7 @@ import com.agupta07505.smartisland.model.IslandNotificationAction
 import com.agupta07505.smartisland.model.TorchCard
 import com.agupta07505.smartisland.ui.IslandViewModel
 import com.agupta07505.smartisland.util.AppLogRecorder
+import com.agupta07505.smartisland.util.TorchCapabilities
 import com.agupta07505.smartisland.util.TorchController
 import com.agupta07505.smartisland.util.TorchPatterns
 import com.agupta07505.smartisland.util.UtilityBridge
@@ -95,7 +96,10 @@ internal class OverlayTorchController(
             cameraManager?.registerTorchCallback(torchCallback, torchHandler)
             torchCallbackRegistered = true
             // The island's own flashlight tile reports its switch at the tap, the camera's callback comes later
-            UtilityBridge.torchToggled = { on -> applySystemTorch(on, busy = false, lone = true) }
+            UtilityBridge.torchToggled = { on ->
+                lastReportedTorchOn = on
+                applySystemTorch(on, busy = false, lone = true)
+            }
         } catch (e: Exception) {
             AppLogRecorder.e(TAG, "registerTorchCallback failed", e)
         }
@@ -120,6 +124,12 @@ internal class OverlayTorchController(
 
     private var torchOffJob: Job? = null
     @Volatile private var cameraBusy = false
+    @Volatile private var lastReportedTorchOn = false
+
+    private fun isFlashlightCamera(cameraId: String): Boolean {
+        val expected = TorchCapabilities.detect(context)?.cameraId
+        return expected == null || cameraId == expected
+    }
 
     /**
      * Runs on [torchThread]. Everything here up to the hand-over is confined to that thread: the flip clock, the burst
@@ -127,10 +137,14 @@ internal class OverlayTorchController(
      */
     private val torchCallback = object : CameraManager.TorchCallback() {
         override fun onTorchModeUnavailable(cameraId: String) {
+            if (!isFlashlightCamera(cameraId)) return
             cameraBusy = true
+            clearExternalPattern()
         }
 
         override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+            if (!isFlashlightCamera(cameraId)) return
+            lastReportedTorchOn = enabled
             val busy = cameraBusy
             if (!enabled) cameraBusy = false
             // Every flip counts here, a pattern's too: a lone flip after a quiet spell is a person, not a handover
@@ -198,6 +212,22 @@ internal class OverlayTorchController(
             externalPattern = null
             TorchController.setExternal(null)
             TorchController.setExternalLit(false)
+            // If the torch already turned off while externalPattern suppressed settleOff, finish settling now.
+            if (!lastReportedTorchOn && TorchPatterns.active == null && !TorchController.drivesTorch()) {
+                scope.launch {
+                    if (isDestroyed() || !viewModelHolder.ready) return@launch
+                    if (!lastReportedTorchOn && externalPattern == null && TorchPatterns.active == null) {
+                        settleTorchOff()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun settleTorchOff() {
+        TorchController.onSystemTorch(false)
+        if (TorchCard.endsEventWhenDark(viewModel.torchCardOpenNow())) {
+            notificationRepository.removeNotification(TORCH_EVENT_KEY)
         }
     }
 
@@ -233,22 +263,16 @@ internal class OverlayTorchController(
             )
         } else {
             // The torch passes through off when a pattern hands over to a steady light, that must not close the event
-            val settleOff = {
-                TorchController.onSystemTorch(false)
-                if (TorchCard.endsEventWhenDark(viewModel.torchCardOpenNow())) {
-                    notificationRepository.removeNotification(TORCH_EVENT_KEY)
-                }
-            }
             // A plain switch-off (the card, the tile, the shade) shows at once. Only a flip right behind another one
             // waits, as the torch passes through off when a pattern hands over and between a strobe's flashes
             if (lone && externalPattern == null) {
-                settleOff()
+                settleTorchOff()
             } else {
                 torchOffJob = scope.launch {
                     delay(TORCH_OFF_GRACE_MS)
                     // Another app's strobe or SOS has dark gaps longer than the grace: the torch is still in use then
                     if (externalPattern != null) return@launch
-                    settleOff()
+                    settleTorchOff()
                 }
             }
         }

@@ -235,7 +235,6 @@ private fun SmartIslandSettings.writeAppBehaviour(prefs: MutablePreferences) {
     prefs[SettingsKeys.ShowMusicLyrics] = showMusicLyrics
     prefs[SettingsKeys.EnableBatteryMode] = enableBatteryMode
     prefs[SettingsKeys.DeveloperModeEnabled] = developerModeEnabled
-    prefs[SettingsKeys.ShowDemoSection] = showDemoSection
     prefs[SettingsKeys.RecordLogs] = recordLogs
     prefs[SettingsKeys.AutoExpandDuringDnd] = autoExpandDuringDnd
 }
@@ -334,6 +333,9 @@ private fun SmartIslandSettings.writeLandscape(prefs: MutablePreferences) {
 
 private fun SmartIslandSettings.writeTimings(prefs: MutablePreferences) {
     prefs[SettingsKeys.HideWhenIdle] = hideWhenIdle
+    prefs[SettingsKeys.HideCompletelyWhenIdle] = hideCompletelyWhenIdle
+    prefs[SettingsKeys.CompactNotificationArrival] = compactNotificationArrival
+    prefs[SettingsKeys.VolumeOnlyOnKeyPress] = volumeOnlyOnKeyPress
     prefs[SettingsKeys.AutoHidePill] = autoHidePill
     prefs[SettingsKeys.AutoHideTimeoutSeconds] = autoHideTimeoutSeconds
         .coerceIn(SmartIslandSettings.MIN_AUTO_HIDE_SECONDS, SmartIslandSettings.MAX_AUTO_HIDE_SECONDS)

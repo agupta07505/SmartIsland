@@ -52,6 +52,7 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import com.agupta07505.smartisland.ui.rememberScreenInteractive
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -166,9 +167,10 @@ fun MusicExpanded(
 
     val livePosition = remember(positionMs, controller) { mutableLongStateOf(getEstimatedPosition(positionMs)) }
 
-    // a pre-composed card that waits collapsed (LocalCardShown = false) ticks slowly
+    // a pre-composed card that waits collapsed (LocalCardShown = false) ticks slowly; pause while screen is off
     val cardShown by rememberUpdatedState(LocalCardShown.current)
-    if (localIsPlaying) {
+    val screenOn = rememberScreenInteractive()
+    if (localIsPlaying && screenOn) {
         LaunchedEffect(controller, positionMs) {
             while (true) {
                 if (System.currentTimeMillis() - lastSeekTimeMs[0] > 1500L) {

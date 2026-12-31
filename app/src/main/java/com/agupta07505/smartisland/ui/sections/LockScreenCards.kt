@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.BluetoothConnected
+import androidx.compose.material.icons.rounded.CloseFullscreen
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Fullscreen
@@ -323,6 +325,37 @@ internal fun DisplayRulesCard(
             icon = Icons.Rounded.VisibilityOff,
             checked = settings.hideWhenIdle,
             onCheckedChange = scope.saveToggle(repository::setHideWhenIdle)
+        )
+        if (settings.hideWhenIdle) {
+            SettingsDivider(0.2f)
+            ToggleRowItem(
+                searchKey = "np.hide_completely_when_idle",
+                title = stringResource(R.string.toggle_hide_completely_idle_title),
+                subtitle = stringResource(R.string.toggle_hide_completely_idle_desc),
+                icon = Icons.Rounded.VisibilityOff,
+                checked = settings.hideCompletelyWhenIdle,
+                onCheckedChange = scope.saveToggle(repository::setHideCompletelyWhenIdle)
+            )
+        }
+        SettingsDivider(0.2f)
+
+        ToggleRowItem(
+            searchKey = "np.compact_notification_arrival",
+            title = stringResource(R.string.toggle_compact_notification_arrival_title),
+            subtitle = stringResource(R.string.toggle_compact_notification_arrival_desc),
+            icon = Icons.Rounded.CloseFullscreen,
+            checked = settings.compactNotificationArrival,
+            onCheckedChange = scope.saveToggle(repository::setCompactNotificationArrival)
+        )
+        SettingsDivider(0.2f)
+
+        ToggleRowItem(
+            searchKey = "np.volume_only_on_key_press",
+            title = stringResource(R.string.toggle_volume_only_key_press_title),
+            subtitle = stringResource(R.string.toggle_volume_only_key_press_desc),
+            icon = Icons.AutoMirrored.Rounded.VolumeUp,
+            checked = settings.volumeOnlyOnKeyPress,
+            onCheckedChange = scope.saveToggle(repository::setVolumeOnlyOnKeyPress)
         )
         SettingsDivider(0.2f)
 

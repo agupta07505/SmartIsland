@@ -220,7 +220,13 @@
     <string name="toggle_mirror_only_title">Hide from Notification Shade</string>
     <string name="toggle_mirror_only_desc">Show alerts only in the island and remove them from the system shade</string>
     <string name="toggle_auto_hide_idle_title">Auto-Hide Pill When Idle</string>
-    <string name="toggle_auto_hide_idle_desc">Hide the pill when there are no alerts, music or live events</string>
+    <string name="toggle_auto_hide_idle_desc">Shrink the pill to the camera cutout (or hide it completely) when there are no alerts, music or live events</string>
+    <string name="toggle_hide_completely_idle_title">Hide Pill Completely</string>
+    <string name="toggle_hide_completely_idle_desc">Fade the idle pill away completely instead of leaving a dot at the camera cutout</string>
+    <string name="toggle_compact_notification_arrival_title">Keep Arrival Pill Compact</string>
+    <string name="toggle_compact_notification_arrival_desc">Keep notifications at compact pill width instead of widening into a scrolling text banner</string>
+    <string name="toggle_volume_only_key_press_title">Volume Island Only on Button Press</string>
+    <string name="toggle_volume_only_key_press_desc">Only show the volume popup after pressing hardware volume keys (ignores automatic per-app volume changes)</string>
     <string name="landscape_layout_style_title">Landscape layout</string>
     <string name="landscape_layout_style_classic">Classic</string>
     <string name="landscape_layout_style_edge">Edge pill</string>
@@ -363,8 +369,6 @@
     <string name="card_developer_options_title">Developer Options</string>
     <string name="card_developer_options_desc">Diagnostics, system info &amp; log export</string>
     <string name="detail_title_developer_options">Developer Options</string>
-    <string name="dev_show_demo_title">Show Demo section</string>
-    <string name="dev_show_demo_desc">Add the Demo tab for previewing sample cards. Hidden by default.</string>
     <string name="dev_record_logs_title">Record App Logs</string>
     <string name="dev_record_logs_desc">Save activity details and error logs to help troubleshoot bugs</string>
     <string name="status_recording_active">RECORDING ACTIVE</string>
@@ -392,7 +396,7 @@
     <string name="circle_position_card_title">Second Bubble Position</string>
     <string name="circle_position_card_desc">Choose whether the extra small circle sits left or right of the main pill.</string>
     <string name="circle_position_side_camera_note">Fixed on the side away from the camera.</string>
-    <string name="x_offset_side_camera_note">Side camera: the pill sits on the camera, this only nudges it.</string>
+    <string name="x_offset_side_camera_note">Side camera: the pill sits on the camera, this only nudges it. Change side under Camera cutout.</string>
     <string name="circle_position_right">Right Side</string>
     <string name="circle_position_left">Left Side</string>
     <string name="tab_demo">Demo</string>

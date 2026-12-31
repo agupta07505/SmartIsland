@@ -86,6 +86,10 @@ object FaceUnlockLog {
 
     // errorId 5 is a cancel, not a failure
     private val MIUI_FACE_ERROR = Regex("FaceService:\\s*onError\\b.*errorId:\\s*(\\d+)")
+    private val GENERIC_AUTH_CANCELED = Regex(
+        "onAuthenticationError(?:\\(\\s*5\\b|\\b.*\\b(?:error(?:Code|Id)?|errMsgId)\\s*[:=]\\s*5\\b)",
+        RegexOption.IGNORE_CASE
+    )
 
     fun isStrongSuccess(line: String): Boolean = STRONG_SUCCESS.any { it.containsMatchIn(line) }
 
@@ -108,6 +112,7 @@ object FaceUnlockLog {
         if (IGNORED.any { it.containsMatchIn(line) }) return null
         if (FINISHED_OK.containsMatchIn(line)) return null
         MIUI_FACE_ERROR.find(line)?.let { return if (it.groupValues[1] == "5") null else FaceUnlockLogEvent.End }
+        if (GENERIC_AUTH_CANCELED.containsMatchIn(line)) return null
         if (END.containsMatchIn(line)) return FaceUnlockLogEvent.End
         if (FAILURE.any { it.containsMatchIn(line) }) return FaceUnlockLogEvent.Failure
         if (SUCCESS.any { it.containsMatchIn(line) }) return FaceUnlockLogEvent.Success

@@ -68,16 +68,20 @@ import com.agupta07505.smartisland.R
 @Composable
 internal fun ScreenRecordingCollapsedGlyph(settings: SmartIslandSettings = SmartIslandSettings.Default,
         paused: Boolean = false) {
-    val infiniteTransition = rememberInfiniteTransition(label = "collapsedRecordingPulse")
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 800, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseAlpha"
-    )
+    val screenOn = rememberScreenInteractive()
+    val pulseAlpha = if (!paused && screenOn) {
+        rememberInfiniteTransition(label = "collapsedRecordingPulse").animateFloat(
+            initialValue = 0.4f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 800, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "pulseAlpha"
+        ).value
+    } else {
+        if (paused) 0.5f else 1f
+    }
 
     val recordingColor = Color(settings.screenRecordingColor)
 
@@ -102,16 +106,20 @@ internal fun ScreenRecordingCollapsedGlyph(settings: SmartIslandSettings = Smart
 @Composable
 internal fun AudioRecordingCollapsedGlyph(settings: SmartIslandSettings = SmartIslandSettings.Default,
         paused: Boolean = false) {
-    val infiniteTransition = rememberInfiniteTransition(label = "collapsedAudioPulse")
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.5f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 800, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "audioPulseAlpha"
-    )
+    val screenOn = rememberScreenInteractive()
+    val pulseAlpha = if (!paused && screenOn) {
+        rememberInfiniteTransition(label = "collapsedAudioPulse").animateFloat(
+            initialValue = 0.5f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 800, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "audioPulseAlpha"
+        ).value
+    } else {
+        if (paused) 0.5f else 1f
+    }
     val color = Color(settings.screenRecordingColor)
     val sizeDp = settings.pillGlyphDp(22f)
     Box(
@@ -140,16 +148,20 @@ internal fun TimerCollapsedGlyph(notification: IslandNotification?,
         TimerStopwatchParser.isIslandTimerPaused(notification)
     }
     val timerFraction = rememberTimerFraction(notification, isPaused)
-    val infiniteTransition = rememberInfiniteTransition(label = "timerPulse")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 0.92f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "timerPulseScale"
-    )
+    val screenOn = rememberScreenInteractive()
+    val pulseScale = if (!isPaused && screenOn) {
+        rememberInfiniteTransition(label = "timerPulse").animateFloat(
+            initialValue = 0.92f,
+            targetValue = 1.08f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "timerPulseScale"
+        ).value
+    } else {
+        1f
+    }
 
     val sizeDp = settings.pillGlyphDp(22f)
     Box(

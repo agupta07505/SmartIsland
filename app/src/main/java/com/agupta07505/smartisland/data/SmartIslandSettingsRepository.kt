@@ -301,6 +301,9 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     }
 
     suspend fun setHideWhenIdle(value: Boolean) = put(SettingsKeys.HideWhenIdle, value)
+    suspend fun setHideCompletelyWhenIdle(value: Boolean) = put(SettingsKeys.HideCompletelyWhenIdle, value)
+    suspend fun setCompactNotificationArrival(value: Boolean) = put(SettingsKeys.CompactNotificationArrival, value)
+    suspend fun setVolumeOnlyOnKeyPress(value: Boolean) = put(SettingsKeys.VolumeOnlyOnKeyPress, value)
 
     suspend fun setAutoHidePill(value: Boolean) = put(SettingsKeys.AutoHidePill, value)
     suspend fun setAutoHideTimeoutSeconds(value: Int) = putClamped(SettingsKeys.AutoHideTimeoutSeconds, value,
@@ -674,7 +677,6 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setAppFaceIdStyle(value: String) = editSafely {
         it[SettingsKeys.AppFaceIdStyle] = if (value == "cutout" || value == "square_tick") value else "square"
     }
-    suspend fun setShowDemoSection(value: Boolean) = put(SettingsKeys.ShowDemoSection, value)
     suspend fun setRecordLogs(value: Boolean) = put(SettingsKeys.RecordLogs, value)
     suspend fun switchLayoutMode(toNotch: Boolean, compactFallback: CutoutFitPlan? = null) = editSafely {
         SettingsLayoutWriter.switchLayoutMode(it, toNotch, compactFallback, teardropPhone)

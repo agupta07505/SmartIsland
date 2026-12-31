@@ -140,19 +140,25 @@ internal fun AudioVisualizer(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val infiniteTransition = rememberInfiniteTransition(label = "audio_visualizer")
+        val screenOn = rememberScreenInteractive()
+        val animating = isPlaying && screenOn
+        val infiniteTransition = if (animating) rememberInfiniteTransition(label = "audio_visualizer") else null
         val heights = listOf(0.3f to 0.9f, 0.5f to 1.0f, 0.2f to 0.7f)
 
         heights.forEachIndexed { index, (min, max) ->
-            val heightFraction by infiniteTransition.animateFloat(
-                initialValue = min,
-                targetValue = if (isPlaying) max else min,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 350 + index * 80, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Reverse
-                ),
-                label = "bar_$index"
-            )
+            val heightFraction = if (infiniteTransition != null) {
+                infiniteTransition.animateFloat(
+                    initialValue = min,
+                    targetValue = max,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 350 + index * 80, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "bar_$index"
+                ).value
+            } else {
+                min
+            }
 
             Box(
                 modifier = Modifier
