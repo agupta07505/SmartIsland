@@ -16,7 +16,11 @@ import android.media.MediaPlayer
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.NotificationListenerService.Ranking
@@ -47,7 +51,8 @@ internal data class CapturedNotificationRanking(
     val importance: Int,
     val soundUri: Uri?,
     val audioAttributes: AudioAttributes?,
-    val matchesInterruptionFilter: Boolean
+    val matchesInterruptionFilter: Boolean,
+    val shouldVibrate: Boolean = false
 )
 
 internal data class AndroidResourceRef(
@@ -152,13 +157,20 @@ internal class NotificationSoundPlayer(
     fun play(sbn: StatusBarNotification, captured: CapturedNotificationRanking? = null) {
         if (!AppEventRules.maySound(settings().disabledSoundPackages, sbn.packageName)) return
         val resolvedCaptured = captured?.takeIf { it.hasChannel } ?: captureRanking(sbn.key, null, ranking()) ?: captured
-        if (blockedByDoNotDisturb(sbn, resolvedCaptured)) return
+        if (blockedByDoNotDisturb(sbn, resolvedCaptured)) {
+            AppLogRecorder.d(TAG, "sound skipped (DND) for ${sbn.packageName}")
+            return
+        }
 
         val now = SystemClock.elapsedRealtime()
         if (!claimSoundSlot(sbn.key, sbn.packageName, now)) return
 
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-        if (audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+        val ringerMode = audioManager.ringerMode
+        if (ringerMode == AudioManager.RINGER_MODE_SILENT) {
+            AppLogRecorder.d(TAG, "sound skipped (silent ringer) for ${sbn.packageName}")
+            return
+        }
 
         val notification = sbn.notification
         val onlyAlertOnce = (notification.flags and Notification.FLAG_ONLY_ALERT_ONCE) != 0
@@ -166,6 +178,23 @@ internal class NotificationSoundPlayer(
         val payloadSoundUri = notification.sound?.toString()
         @Suppress("DEPRECATION")
         val payloadDefaults = notification.defaults
+        @Suppress("DEPRECATION")
+        val payloadVibrate = notification.vibrate
+        val audioAttributes = resolvedCaptured?.audioAttributes ?: notification.audioAttributes
+
+        val shouldVibrate = if (resolvedCaptured?.hasChannel == true) {
+            resolvedCaptured.importance >= NotificationManager.IMPORTANCE_DEFAULT &&
+                resolvedCaptured.shouldVibrate && !onlyAlertOnce
+        } else {
+            !onlyAlertOnce && ((payloadDefaults and Notification.DEFAULT_VIBRATE) != 0 || payloadVibrate != null)
+        }
+        if (shouldVibrate) {
+            replayVibration(audioAttributes)
+        }
+        if (ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+            AppLogRecorder.d(TAG, "sound skipped (vibrate ringer) for ${sbn.packageName}")
+            return
+        }
 
         val targetUriString = NotificationSoundRules.selectSoundUriString(
             hasChannel = resolvedCaptured?.hasChannel == true,
@@ -174,13 +203,43 @@ internal class NotificationSoundPlayer(
             payloadSoundUri = payloadSoundUri,
             payloadDefaults = payloadDefaults,
             onlyAlertOnce = onlyAlertOnce
-        ) ?: return
-
-        val audioAttributes = resolvedCaptured?.audioAttributes ?: notification.audioAttributes
+        )
+        if (targetUriString == null) {
+            AppLogRecorder.d(
+                TAG,
+                "sound skipped (no sound URI) pkg=${sbn.packageName} hasChannel=${resolvedCaptured?.hasChannel == true} " +
+                    "imp=${resolvedCaptured?.importance}"
+            )
+            return
+        }
 
         playScope.launch {
             runSuspendCatchingLogged(TAG, "Failed to play notification sound for ${sbn.packageName}") {
                 playResolvedSound(targetUriString, audioAttributes)
+            }
+        }
+    }
+
+    private fun replayVibration(explicitAttrs: AudioAttributes?) {
+        runCatchingLogged(TAG, "Notification vibration replay failed") {
+            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            } ?: return@runCatchingLogged
+            if (!vibrator.hasVibrator()) return@runCatchingLogged
+            val attrs = explicitAttrs ?: AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .build()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val effect = VibrationEffect.createOneShot(180L, VibrationEffect.DEFAULT_AMPLITUDE)
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(effect, attrs)
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(180L, attrs)
             }
         }
     }
@@ -224,9 +283,10 @@ internal class NotificationSoundPlayer(
             ?: Settings.System.DEFAULT_NOTIFICATION_URI
         val candidates = listOfNotNull(actualDefault?.toString(), fallbackUri?.toString()).distinct()
         for (candidate in candidates) {
-            if (tryPlayViaRingtone(candidate, attrs)) return
             if (tryPlayViaMediaPlayer(candidate, attrs)) return
+            if (tryPlayViaRingtone(candidate, attrs)) return
         }
+        AppLogRecorder.w(TAG, "Every default notification sound attempt failed for $candidates")
     }
 
     private fun tryPlayUri(uriString: String, attrs: AudioAttributes): Boolean {
@@ -252,7 +312,8 @@ internal class NotificationSoundPlayer(
             } finally {
                 runCatching { afd.close() }
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            AppLogRecorder.w(TAG, "Android resource sound failed for ${ref.packageName}/${ref.nameOrId}", e)
             false
         }
     }
@@ -311,7 +372,8 @@ internal class NotificationSoundPlayer(
             }
             mp.start()
             true
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            AppLogRecorder.w(TAG, "MediaPlayer sound failed", e)
             releasePlayer(mp)
             false
         }
@@ -332,7 +394,8 @@ internal class NotificationSoundPlayer(
             }
             ringtone.play()
             true
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            AppLogRecorder.w(TAG, "Ringtone sound failed for $uriString", e)
             false
         }
     }
@@ -377,7 +440,8 @@ internal class NotificationSoundPlayer(
                 importance = channel?.importance ?: rank.importance,
                 soundUri = channel?.sound,
                 audioAttributes = channel?.audioAttributes,
-                matchesInterruptionFilter = rank.matchesInterruptionFilter()
+                matchesInterruptionFilter = rank.matchesInterruptionFilter(),
+                shouldVibrate = channel?.shouldVibrate() == true
             )
         }
     }

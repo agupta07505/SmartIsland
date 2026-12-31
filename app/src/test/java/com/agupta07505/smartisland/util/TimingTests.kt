@@ -1067,6 +1067,25 @@ class TransferExpiryTest {
         )
         assertEquals(emptyList<String>(), TransferExpiry.keysToExpire(cards, now, 15))
     }
+
+    @Test
+    fun liveActivityExpirationAndTerminalStatus() {
+        val activeFresh = card("fresh", IslandMode.LiveActivity, postedMs = now - 5 * min)
+            .copy(title = "Driver arriving in 4 min", text = "Heading to you")
+        val activeStale = card("stale", IslandMode.LiveActivity, postedMs = now - 130 * min)
+            .copy(title = "Driver on the way", text = "En route")
+        val doneFresh = card("done_fresh", IslandMode.LiveActivity, postedMs = now - 30_000L)
+            .copy(title = "Order delivered", text = "Enjoy your meal")
+        val doneExpired = card("done_old", IslandMode.LiveActivity, postedMs = now - 5 * min)
+            .copy(title = "Ride completed", text = "Thanks for riding")
+        assertEquals(
+            listOf("stale", "done_old"),
+            TransferExpiry.liveActivityKeysToExpire(
+                listOf(activeFresh, activeStale, doneFresh, doneExpired),
+                now
+            )
+        )
+    }
 }
 
 class UsageForegroundTrackerTest {

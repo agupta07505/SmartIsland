@@ -30,6 +30,7 @@ import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.data.SmartIslandCommand
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.CallActionRole
 import com.agupta07505.smartisland.model.IslandEvent
 import com.agupta07505.smartisland.model.IslandMode
@@ -83,7 +84,6 @@ import com.agupta07505.smartisland.util.runCatchingLogged
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
 import com.agupta07505.smartisland.util.toIslandMode
 import com.agupta07505.smartisland.util.transferKind
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,9 +94,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class SmartIslandNotificationListenerService : NotificationListenerService() {
     @Volatile private var currentSettings = SmartIslandSettings.Default
     private val admission by lazy { NotificationAdmission(this) { currentSettings } }
@@ -134,9 +132,9 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         clock = SystemClock::elapsedRealtime
     )
 
-    @Inject lateinit var repository: SmartIslandSettingsRepository
-    @Inject lateinit var notificationRepository: INotificationRepository
-    @Inject lateinit var historyRepository: INotificationHistoryRepository
+    lateinit var repository: SmartIslandSettingsRepository
+    lateinit var notificationRepository: INotificationRepository
+    lateinit var historyRepository: INotificationHistoryRepository
     private val historyRecorder by lazy { NotificationHistoryRecorder(serviceScope) { historyRepository } }
     private val cooldownReleaseJobs = ConcurrentHashMap<String, Job>()
     private val dismissedMediaTracks = ConcurrentHashMap<String, String>()
@@ -154,6 +152,15 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
 
     override fun onCreate() {
         super.onCreate()
+        if (!::repository.isInitialized) {
+            repository = SmartIslandRepositories.settingsRepository(this)
+        }
+        if (!::notificationRepository.isInitialized) {
+            notificationRepository = SmartIslandRepositories.notificationRepository(this)
+        }
+        if (!::historyRepository.isInitialized) {
+            historyRepository = SmartIslandRepositories.historyRepository(this)
+        }
         AppLogRecorder.restore(applicationContext)
         runCatchingLogged(TAG, "Failed to register view button receiver") {
             ContextCompat.registerReceiver(
@@ -414,10 +421,11 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             while (true) {
                 delay(30_000L)
                 val minutes = currentSettings.transferExpiryMinutes
-                val keys = TransferExpiry.keysToExpire(
-                    notificationRepository.notifications.value, System.currentTimeMillis(), minutes
-                )
-                keys.forEach { key ->
+                val now = System.currentTimeMillis()
+                val cards = notificationRepository.notifications.value
+                val keys = TransferExpiry.keysToExpire(cards, now, minutes) +
+                    TransferExpiry.liveActivityKeysToExpire(cards, now)
+                keys.distinct().forEach { key ->
                     latePictures.cancel(key)
                     clearSuppressed(key)
                     notificationRepository.removeNotification(key)
@@ -867,7 +875,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             connectingText = connectingText,
             isShadeFixCard = isShadeFixCard,
             timerFinished = timerFinished,
-            capturedRanking = capturedRanking
+            capturedRanking = capturedRanking,
+            isNowRinging = isNowRinging
         )
         val card = buildParams
         val updatedAlert = existingNotif != null && PostedNotificationRules.isUpdatedAlert(
@@ -1112,7 +1121,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         connectingText: String?,
         isShadeFixCard: Boolean,
         timerFinished: Boolean = false,
-        capturedRanking: CapturedNotificationRanking? = null
+        capturedRanking: CapturedNotificationRanking? = null,
+        isNowRinging: Boolean = false
     ): IslandNotification {
         val sbn = content.sbn
         val notification = content.notification
@@ -1173,6 +1183,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                     TimerStopwatchParser.isTimerPaused(notification))),
             isSilent = mode == IslandMode.Notification && isSilentNotification(sbn, capturedRanking = capturedRanking),
             callStatusText = connectingText.orEmpty(),
+            callRingingHint = isNowRinging,
             media = content.pictures,
             readerText = if (content.pictures.isNotEmpty()) {
                 runCatchingLogged(TAG, "Picture reader text could not be read") {

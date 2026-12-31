@@ -89,6 +89,21 @@ internal class OverlayTorchController(
                         .collect { done -> if (done) notificationRepository.removeNotification(TORCH_EVENT_KEY) }
                 }
             }
+            scope.launch {
+                runSuspendCatchingLogged(TAG, "Torch call ringing watcher failed") {
+                    notificationRepository.notifications
+                        .map { list -> list.any { it.isCallRinging } }
+                        .distinctUntilChanged()
+                        .collect { ringing ->
+                            if (ringing && !TorchController.drivesTorch() && TorchPatterns.active == null) {
+                                torchOnJob?.cancel()
+                                clearExternalPattern()
+                                TorchController.onSystemTorch(false)
+                                notificationRepository.removeNotification(TORCH_EVENT_KEY)
+                            }
+                        }
+                }
+            }
             // The island froze as soon as another app started strobing. Handle the torch callbacks off the main thread.
             val thread = HandlerThread("SmartIslandTorch").also { it.start() }
             torchThread = thread
@@ -98,7 +113,7 @@ internal class OverlayTorchController(
             // The island's own flashlight tile reports its switch at the tap, the camera's callback comes later
             UtilityBridge.torchToggled = { on ->
                 lastReportedTorchOn = on
-                applySystemTorch(on, busy = false, lone = true)
+                applySystemTorch(on, busy = false, lone = true, fromOwnTile = true)
             }
         } catch (e: Exception) {
             AppLogRecorder.e(TAG, "registerTorchCallback failed", e)
@@ -122,6 +137,7 @@ internal class OverlayTorchController(
     private var torchThread: HandlerThread? = null
     private var torchHandler: Handler = Handler(Looper.getMainLooper())
 
+    private var torchOnJob: Job? = null
     private var torchOffJob: Job? = null
     @Volatile private var cameraBusy = false
     @Volatile private var lastReportedTorchOn = false
@@ -235,33 +251,29 @@ internal class OverlayTorchController(
     private var lastTorchFlipAt = 0L
 
     /** [lone]: the flip came after a quiet spell, so it is no gap of a strobe or a handover and needs no grace. */
-    private fun applySystemTorch(enabled: Boolean, busy: Boolean, lone: Boolean = false) {
+    private fun applySystemTorch(enabled: Boolean, busy: Boolean, lone: Boolean = false, fromOwnTile: Boolean = false) {
         if (isDestroyed() || !viewModelHolder.ready) return
         if (TorchPatterns.active != null) return
         if (enabled && !TorchCard.followsSystemTorch(busy, callRinging())) return
         torchOffJob?.cancel()
         if (enabled) {
-            TorchController.onSystemTorch(true)
-            // The island's own tile already posted it ahead of the camera's answer: posting again would only count
-            // as a second arrival for the anti-spam check
-            if (notificationRepository.notifications.value.any { it.key == TORCH_EVENT_KEY }) return
-            notificationRepository.postSystemEvent(
-                IslandNotification(
-                    key = TORCH_EVENT_KEY,
-                    packageName = "com.android.systemui",
-                    appName = "Flashlight",
-                    title = "Flashlight ON",
-                    text = "Tap to turn off",
-                    mode = IslandMode.Flashlight,
-                    timeMillis = System.currentTimeMillis(),
-                    actionIntents = listOf(
-                        IslandNotificationAction("Turn Off", null)
-                    )
-                ),
-                IslandEvent.FLASHLIGHT.id,
-                viewModel.displaySettings.value
-            )
+            if (fromOwnTile || TorchController.drivesTorch()) {
+                torchOnJob?.cancel()
+                postTorchEvent()
+            } else {
+                // Brief confirm delay lets an incoming-call notification arrive before a flash-for-calls blink posts.
+                torchOnJob?.cancel()
+                torchOnJob = scope.launch {
+                    delay(TORCH_ON_CONFIRM_MS)
+                    if (isDestroyed() || !viewModelHolder.ready || !lastReportedTorchOn) return@launch
+                    if (TorchPatterns.active != null || !TorchCard.followsSystemTorch(cameraBusy, callRinging())) {
+                        return@launch
+                    }
+                    postTorchEvent()
+                }
+            }
         } else {
+            torchOnJob?.cancel()
             // The torch passes through off when a pattern hands over to a steady light, that must not close the event
             // A plain switch-off (the card, the tile, the shade) shows at once. Only a flip right behind another one
             // waits, as the torch passes through off when a pattern hands over and between a strobe's flashes
@@ -278,6 +290,29 @@ internal class OverlayTorchController(
         }
     }
 
+    private fun postTorchEvent() {
+        TorchController.onSystemTorch(true)
+        // The island's own tile already posted it ahead of the camera's answer: posting again would only count
+        // as a second arrival for the anti-spam check
+        if (notificationRepository.notifications.value.any { it.key == TORCH_EVENT_KEY }) return
+        notificationRepository.postSystemEvent(
+            IslandNotification(
+                key = TORCH_EVENT_KEY,
+                packageName = "com.android.systemui",
+                appName = "Flashlight",
+                title = "Flashlight ON",
+                text = "Tap to turn off",
+                mode = IslandMode.Flashlight,
+                timeMillis = System.currentTimeMillis(),
+                actionIntents = listOf(
+                    IslandNotificationAction("Turn Off", null)
+                )
+            ),
+            IslandEvent.FLASHLIGHT.id,
+            viewModel.displaySettings.value
+        )
+    }
+
     /** The ring's flash alert blinks the torch while a call rings; the ringtone audio mode covers silent ringing too. */
     private fun callRinging(): Boolean =
         notificationRepository.notifications.value.any { it.isCallRinging } ||
@@ -285,6 +320,7 @@ internal class OverlayTorchController(
 
     private companion object {
         const val TAG = "SmartIslandOverlayService"
+        const val TORCH_ON_CONFIRM_MS = 280L
         const val TORCH_OFF_GRACE_MS = 400L
         /** Flips closer together than this belong to 1 burst, as from another app's strobe. */
         const val TORCH_BURST_GAP_MS = 250L

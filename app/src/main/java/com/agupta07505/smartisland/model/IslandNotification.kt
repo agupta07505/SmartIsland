@@ -8,6 +8,7 @@
 package com.agupta07505.smartisland.model
 
 import android.app.PendingIntent
+import android.app.RemoteInput
 import android.graphics.Bitmap
 import android.media.session.MediaSession
 
@@ -68,7 +69,9 @@ data class IslandNotification(
     /** One-tap chips: the replies the app gives and the ones Android's assistant suggests. */
     val suggestedReplies: List<String> = emptyList(),
     /** A Copy code action Android's assistant added, it is not among the app's own actions. */
-    val systemCopyAction: IslandNotificationAction? = null
+    val systemCopyAction: IslandNotificationAction? = null,
+    /** Set by the listener when CallStyle or action detection marks this call as actively ringing. */
+    val callRingingHint: Boolean = false
 ) {
     val isLoud: Boolean
         get() = !isSilent
@@ -83,7 +86,7 @@ data class IslandNotification(
         get() = callStatusText.isNotBlank()
 
     val isCallRinging: Boolean
-        get() = actionIntents.any { action ->
+        get() = callRingingHint || actionIntents.any { action ->
             VoipCallDetector.classifyCallAction(action.title) ==
                 CallActionRole.Answer
         }
@@ -95,5 +98,6 @@ data class IslandNotificationAction(
     val remoteInputKey: String? = null,
     val hasRemoteInput: Boolean = false,
     val icon: Bitmap? = null,
-    val viaView: Boolean = false
+    val viaView: Boolean = false,
+    val remoteInput: RemoteInput? = null
 )

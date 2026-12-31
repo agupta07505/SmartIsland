@@ -25,22 +25,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.UtilityLayout
 import com.agupta07505.smartisland.ui.SmartIslandTheme
 import com.agupta07505.smartisland.util.UtilityWidgets
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
-import javax.inject.Inject
 
 /** See-through activity in its own task holding only the dialog, so choosing never brings the settings screen up. */
-@AndroidEntryPoint
 class PickerActivity : ComponentActivity() {
-    @Inject lateinit var settingsRepository: SmartIslandSettingsRepository
+    lateinit var settingsRepository: SmartIslandSettingsRepository
 
     private var kind by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!::settingsRepository.isInitialized) {
+            settingsRepository = SmartIslandRepositories.settingsRepository(this)
+        }
         kind = PickerKinds.resolve(intent?.getStringExtra(EXTRA_KIND))
         if (kind == null) { finish(); return }
 

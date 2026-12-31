@@ -25,6 +25,7 @@ import com.agupta07505.smartisland.model.IslandEvent
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandTimings
+import com.agupta07505.smartisland.util.AppLogRecorder
 import com.agupta07505.smartisland.util.postSystemEvent
 import com.agupta07505.smartisland.util.quietly
 import com.agupta07505.smartisland.util.runCatchingLogged
@@ -99,10 +100,12 @@ class SystemEventReceiver(
 
                     // Smartwatches, trackers and peripherals must not hijack the island with connection alerts
                     if (isIgnoredBluetoothDevice(device, deviceName)) {
+                        AppLogRecorder.d(TAG, "BT ignored device=$deviceName")
                         return@runCatchingLogged
                     }
 
                     val address = bluetoothDeviceAddress(device)
+                    AppLogRecorder.d(TAG, "BT connected name=$deviceName hasAddress=${address != null}")
                     val now = System.currentTimeMillis()
 
                     // Debounce, a device active or reconnected within the window does not auto-expand (no popup loops)
@@ -169,6 +172,7 @@ class SystemEventReceiver(
                 BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
                     val disconnectedDevice = bluetoothDeviceExtra(intent)
                     val disconnectedAddress = bluetoothDeviceAddress(disconnectedDevice)
+                    AppLogRecorder.d(TAG, "BT disconnected hasAddress=${disconnectedAddress != null}")
 
                     // Only when the disconnected device is the active one (or unknown), a smartwatch must not remove
                     // the card while earbuds are connected

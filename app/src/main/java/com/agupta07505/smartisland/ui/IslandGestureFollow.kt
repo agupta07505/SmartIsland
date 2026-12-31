@@ -76,7 +76,7 @@ internal fun TouchState.onPointerChange(change: PointerInputChange): Boolean {
     val dragAmountY = change.positionChange().y
     val dragAmountX = change.positionChange().x
     if (wasExpandedAtStart && (childScrolled ||
-            (change.isConsumed && abs(dragAmountY) > abs(dragAmountX)) ||
+            change.isConsumed ||
             // a drag on the picker rows belongs to the list even at its top/bottom edge
             siblingPickerOwnsDrag(
                 pickerOpenAtStart, downYDp, dragAmountX, dragAmountY,
@@ -128,7 +128,7 @@ private fun TouchState.followDrag(change: PointerInputChange, dragAmountX: Float
     updateStepDrag()
     updatePillCloseDrag()
     updateSwipeDownPull()
-    val dragCommitted = hypot(rawDragX, rawDragY) > tapSlop ||
+    val dragCommitted = hypot(rawDragX, rawDragY) > maxOf(tapSlop, 10f * density) ||
         pillOpenMode == 1 ||
         stepFollowsFinger(stepMode) ||
         pillCloseMode == 1

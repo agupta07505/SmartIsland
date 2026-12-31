@@ -43,6 +43,7 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.data.collapsedCompanionSizeDp
 import com.agupta07505.smartisland.data.forOrientation
+import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.BackStepRules
 import com.agupta07505.smartisland.model.ExemptMode
 import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
@@ -74,7 +75,6 @@ import com.agupta07505.smartisland.util.UsageForegroundSource
 import com.agupta07505.smartisland.util.UtilityBridge
 import com.agupta07505.smartisland.util.runCatchingLogged
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,13 +91,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class SmartIslandOverlayService : AccessibilityService() {
     private lateinit var windowManager: WindowManager
-    @Inject lateinit var repository: SmartIslandSettingsRepository
-    @Inject lateinit var notificationRepository: INotificationRepository
+    lateinit var repository: SmartIslandSettingsRepository
+    lateinit var notificationRepository: INotificationRepository
     private var islandView: OverlayComposeView? = null
     private var blurWindow: OverlayBlurWindow? = null
     private val blurFallbackAvailable = MutableStateFlow(false)
@@ -408,6 +406,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     override fun onKeyEvent(event: KeyEvent?): Boolean {
         if (destroyed || !viewModelHolder.ready || event == null) return false
         if (event.action == KeyEvent.ACTION_DOWN &&
+            event.repeatCount == 0 &&
             (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
                 event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
                 event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE)
@@ -469,6 +468,12 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     override fun onCreate() {
         super.onCreate()
+        if (!::repository.isInitialized) {
+            repository = SmartIslandRepositories.settingsRepository(this)
+        }
+        if (!::notificationRepository.isInitialized) {
+            notificationRepository = SmartIslandRepositories.notificationRepository(this)
+        }
         destroyed = false
         // the system animator duration scale (Developer options / Remove animations)
         SystemAnimScale.start(this)
@@ -552,14 +557,17 @@ class SmartIslandOverlayService : AccessibilityService() {
             addAction(Intent.ACTION_BATTERY_LOW)
             addAction(Intent.ACTION_BATTERY_OKAY)
             addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+        }
+        val btFilter = IntentFilter().apply {
             addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
             addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
             addAction("android.bluetooth.device.action.BATTERY_LEVEL_CHANGED")
         }
 
-        // Android 13+ requires an explicit export flag
+        // Android 13+ requires an explicit export flag; Bluetooth broadcasts come from com.android.bluetooth (UID 1002).
         runCatchingLogged(TAG, "registerReceiver failed") {
             registerNotExported(systemEventReceiver, filter)
+            registerExported(systemEventReceiver, btFilter)
             systemEventReceiverRegistered = true
         }
 
@@ -583,6 +591,34 @@ class SmartIslandOverlayService : AccessibilityService() {
         } else {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(receiver, filter)
+        }
+    }
+
+    /** Exported where required (Android 13+) for non-system-UID broadcasts such as com.android.bluetooth. */
+    private fun registerExported(receiver: BroadcastReceiver, filter: IntentFilter) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(receiver, filter)
+        }
+    }
+
+    private fun updateKeyEventFilter() {
+        if (destroyed || !viewModelHolder.ready) return
+        runCatchingLogged(TAG, "Failed to update key event filter flag") {
+            val info = serviceInfo ?: return@runCatchingLogged
+            val wanted = viewModel.displaySettings.value.volumeOnlyOnKeyPress ||
+                viewModel.expanded.value ||
+                viewModel.widgetIsland.open.value
+            val current = (info.flags and android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0
+            if (current == wanted) return@runCatchingLogged
+            info.flags = if (wanted) {
+                info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+            } else {
+                info.flags and android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS.inv()
+            }
+            serviceInfo = info
         }
     }
 
@@ -625,6 +661,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                     if (destroyed) return@collect
                     AppLogRecorder.applySetting(applicationContext, settings.recordLogs)
                     updateOverlaySession(settings.enabled)
+                    updateKeyEventFilter()
                 }
             }
         }
@@ -675,6 +712,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                     collapseJob?.cancel()
                     if (expanded) {
                         isWindowExpanded = true
+                        updateKeyEventFilter()
                         updateWindowLayoutParams(true, viewModel.displaySettings.value)
                     } else {
                         viewModel.expandedBlurGeometry.value = null
@@ -682,6 +720,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                         collapseJob = serviceScope.launch {
                             delay(AUTO_COLLAPSE_DELAY_MS)
                             isWindowExpanded = false
+                            updateKeyEventFilter()
                             updateWindowLayoutParams(false, viewModel.displaySettings.value)
                         }
                     }

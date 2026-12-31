@@ -84,7 +84,7 @@ private fun sendRemoteReply(
     val bundle = Bundle()
     val key = action.remoteInputKey ?: "key_text_reply"
     bundle.putCharSequence(key, text)
-    val remoteInput = RemoteInput.Builder(key).build()
+    val remoteInput = action.remoteInput ?: RemoteInput.Builder(key).build()
     RemoteInput.addResultsToIntent(arrayOf(remoteInput), intent, bundle)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         RemoteInput.setResultsSource(
@@ -94,15 +94,21 @@ private fun sendRemoteReply(
     }
 
     return action.deliverReply { pendingIntent ->
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val options = ActivityOptions.makeBasic()
-                .setPendingIntentBackgroundActivityStartMode(
-                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
-                )
-                .toBundle()
-            pendingIntent.send(context, 0, intent, null, null, null, options)
-        } else {
-            pendingIntent.send(context, 0, intent)
+        val attempts = buildList<() -> Unit> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                add {
+                    val options = ActivityOptions.makeBasic()
+                        .setPendingIntentBackgroundActivityStartMode(
+                            ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                        )
+                        .toBundle()
+                    pendingIntent.send(context, 0, intent, null, null, null, options)
+                }
+            }
+            add { pendingIntent.send(context, 0, intent) }
+        }
+        if (!com.agupta07505.smartisland.util.SendAttempts.anySucceeds(attempts)) {
+            throw IllegalStateException("Every reply PendingIntent send attempt failed")
         }
     }
 }

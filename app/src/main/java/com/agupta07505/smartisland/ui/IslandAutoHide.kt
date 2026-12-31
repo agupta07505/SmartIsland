@@ -37,7 +37,7 @@ internal fun AutoHideEffects(
         ui.touch()
     }
 
-    val somethingRunning = keepsPillVisible(notifications)
+    val somethingRunning = preventsAutoHide(notifications)
     val holding = AutoHideHold.holds(holdLayout, pulseBusy, ui.pillTouchActive || ui.pillOpen.active)
     val heldEndedMs = remember { LongArray(1) }
 
@@ -82,3 +82,12 @@ internal fun keepsPillVisible(notifications: List<IslandNotification>): Boolean 
         else -> false
     }
 }
+
+/** Whether [AutoHideEffects] must keep the pill visible instead of auto-hiding it. */
+internal fun preventsAutoHide(notifications: List<IslandNotification>): Boolean =
+    keepsPillVisible(notifications) || notifications.any { n ->
+        n.mode == IslandMode.Hotspot ||
+            n.mode == IslandMode.Flashlight ||
+            n.mode == IslandMode.Navigation ||
+            n.mode == IslandMode.LiveActivity
+    }

@@ -11,6 +11,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.util.AppLogRecorder
 import com.agupta07505.smartisland.util.ShizukuManager
 import com.agupta07505.smartisland.util.StatusBarHider
@@ -18,18 +19,13 @@ import com.agupta07505.smartisland.util.StatusBarPlan
 import com.agupta07505.smartisland.util.StatusBarReapplier
 import com.agupta07505.smartisland.util.runCatchingLogged
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class AutostartReceiver : BroadcastReceiver() {
-
-    @Inject lateinit var settingsRepository: SmartIslandSettingsRepository
 
     override fun onReceive(context: Context, intent: Intent) {
         runCatchingLogged("AutostartReceiver", "Autostart broadcast callback failed") {
@@ -40,6 +36,7 @@ class AutostartReceiver : BroadcastReceiver() {
                 action != Intent.ACTION_USER_PRESENT
             ) return@runCatchingLogged
 
+            val settingsRepository = SmartIslandRepositories.settingsRepository(context)
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
@@ -61,7 +58,7 @@ class AutostartReceiver : BroadcastReceiver() {
                                     StatusBarHider.restoreDynamic(context)
                                 }
                             } else {
-                                handleStatusBar(action, settings.statusBarHidePersistent, settings.statusBarPlan())
+                                handleStatusBar(settingsRepository, action, settings.statusBarHidePersistent, settings.statusBarPlan())
                             }
                         }
                     }
@@ -74,7 +71,12 @@ class AutostartReceiver : BroadcastReceiver() {
         }
     }
 
-    private suspend fun handleStatusBar(action: String, persistent: Boolean, plan: StatusBarPlan) {
+    private suspend fun handleStatusBar(
+        settingsRepository: SmartIslandSettingsRepository,
+        action: String,
+        persistent: Boolean,
+        plan: StatusBarPlan
+    ) {
         // Shizuku comes up some seconds after boot
         val ready = StatusBarReapplier.awaitShizuku(timeoutMs = SHIZUKU_WAIT_MS)
         val boot = action == Intent.ACTION_BOOT_COMPLETED
