@@ -1291,8 +1291,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         val watchOutside = if (expanded && !passiveOpen && !isInput && isTouchableRegionSupported.value) {
             WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         } else 0
-        val decorativeDot = settings.idleCutout && !settings.enableAppShortcuts && !fullWindow &&
-            geometry.edgeHiddenTouchRectPx(settings, isLandscape, visibleCount) == null
+        val decorativeDot = settings.idleCutout && !settings.enableAppShortcuts && !viewModel.pillHidden.value &&
+            !fullWindow && geometry.edgeHiddenTouchRectPx(settings, isLandscape, visibleCount) == null
         val noTouch = if (isStatic || decorativeDot) WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE else 0
         val currentFlags = focusFlags or watchOutside or noTouch or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or

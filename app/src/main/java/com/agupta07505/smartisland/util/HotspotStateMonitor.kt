@@ -161,16 +161,7 @@ class HotspotStateMonitor(
     }
 
     /** Active tether interface with a gateway-style address, i.e. x.x.x.1 on a /24. */
-    private fun tetherInterfaceUp(): Boolean = quietly(false) {
-        NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().any { nif ->
-            nif.isUp && !nif.isLoopback && isTetherInterface(nif.name) &&
-                nif.interfaceAddresses.any { a ->
-                    val addr = a.address as? Inet4Address
-                    addr != null && addr.isSiteLocalAddress && a.networkPrefixLength.toInt() == 24 &&
-                        addr.address[3] == 1.toByte()
-                }
-        }
-    }
+    private fun tetherInterfaceUp(): Boolean = Companion.tetherInterfaceUp()
 
     companion object {
         private const val TAG = "HotspotStateMonitor"
@@ -185,5 +176,17 @@ class HotspotStateMonitor(
         private val TETHER_PREFIXES = listOf("ap", "swlan", "softap", "wlan1", "wlan2", "rndis", "ncm", "bt-pan")
 
         fun isTetherInterface(name: String): Boolean = TETHER_PREFIXES.any { name.startsWith(it) }
+
+        /** Active tether interface with a gateway-style address, i.e. x.x.x.1 on a /24. */
+        internal fun tetherInterfaceUp(): Boolean = quietly(false) {
+            NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().any { nif ->
+                nif.isUp && !nif.isLoopback && isTetherInterface(nif.name) &&
+                    nif.interfaceAddresses.any { a ->
+                        val addr = a.address as? Inet4Address
+                        addr != null && addr.isSiteLocalAddress && a.networkPrefixLength.toInt() == 24 &&
+                            addr.address[3] == 1.toByte()
+                    }
+            }
+        }
     }
 }

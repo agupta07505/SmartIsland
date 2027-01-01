@@ -126,7 +126,15 @@ object NotificationFilter {
             return "message-sync-text"
         }
 
-        if (isWearableConnectionNotification(packageName, titleText)) {
+        val wearableText = listOfNotNull(
+            title,
+            extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
+            extras?.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString(),
+            extras?.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString(),
+            quietly { extras?.getCharSequence(Notification.EXTRA_INFO_TEXT)?.toString() },
+            notification.tickerText?.toString()
+        ).joinToString(" ").lowercase()
+        if (isWearableConnectionNotification(packageName, wearableText)) {
             return "wearable-connection"
         }
 

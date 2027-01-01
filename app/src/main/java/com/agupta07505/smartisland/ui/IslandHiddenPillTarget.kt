@@ -17,10 +17,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.SmartIslandSettings
+import com.agupta07505.smartisland.model.CUTOUT_TARGET_MIN_HEIGHT_DP
+import com.agupta07505.smartisland.model.CUTOUT_TARGET_MIN_WIDTH_DP
 
 /**
  * Invisible touch target over the pill's spot while it is hidden: a tap reveals the pill (auto-hide), brings back
- * put-away idle cards, or opens the shortcuts
+ * put-away idle cards, or opens the shortcuts, and a long press unhides a user-hidden pill
  */
 @Composable
 internal fun HiddenPillTouchTarget(
@@ -30,24 +32,33 @@ internal fun HiddenPillTouchTarget(
     ui: IslandInteractionState
 ) {
     if (layout.isHiding && !wiring.view.expanded) {
+        val targetWidth = if (wiring.view.pillHidden) maxOf(settings.width, CUTOUT_TARGET_MIN_WIDTH_DP) else settings.width
+        val targetHeight = if (wiring.view.pillHidden) maxOf(settings.height, CUTOUT_TARGET_MIN_HEIGHT_DP) else settings.height
         Box(
             modifier = Modifier
-                .width(settings.width.dp)
-                .height(settings.height.dp)
+                .width(targetWidth.dp)
+                .height(targetHeight.dp)
                 .graphicsLayer {
                     translationX = layout.collapsedMainOffset.toPx()
                 }
-                .pointerInput(Unit) {
-                    detectTapGestures {
-                        if (settings.autoHidePill && ui.isAutoHidden) {
-                            ui.isAutoHidden = false
-                            ui.touch()
-                        } else if (wiring.view.notifications.isEmpty() && wiring.view.hasIdleStoredCards) {
-                            wiring.actions.idle.revealCards()
-                        } else if (wiring.view.notifications.isNotEmpty()) {
-                            wiring.actions.expand.toggle()
+                .pointerInput(wiring.view.pillHidden) {
+                    detectTapGestures(
+                        onLongPress = if (wiring.view.pillHidden) {
+                            { wiring.actions.idle.togglePillHidden() }
+                        } else {
+                            null
+                        },
+                        onTap = {
+                            if (settings.autoHidePill && ui.isAutoHidden) {
+                                ui.isAutoHidden = false
+                                ui.touch()
+                            } else if (wiring.view.notifications.isEmpty() && wiring.view.hasIdleStoredCards) {
+                                wiring.actions.idle.revealCards()
+                            } else if (wiring.view.notifications.isNotEmpty()) {
+                                wiring.actions.expand.toggle()
+                            }
                         }
-                    }
+                    )
                 }
         )
     }

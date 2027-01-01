@@ -223,7 +223,8 @@ fun IslandOverlayView(
             readingExpandedText = readingExpandedText,
             siblingPickerOpen = siblingPickerOpen,
             hasIdleStoredCards = hasIdleStoredCards,
-            textSelecting = textSelecting
+            textSelecting = textSelecting,
+            pillHidden = pillHidden
         )
     )
     ExpandCollapseHapticEffect(expanded, wiring, launcherOpen = appsLauncherOpen)

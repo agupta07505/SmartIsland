@@ -13,6 +13,8 @@ import android.content.res.Configuration
 import android.graphics.Region
 import android.view.View
 import androidx.compose.ui.platform.AbstractComposeView
+import com.agupta07505.smartisland.model.CUTOUT_TARGET_MIN_HEIGHT_DP
+import com.agupta07505.smartisland.model.CUTOUT_TARGET_MIN_WIDTH_DP
 import com.agupta07505.smartisland.model.ExemptMode
 import com.agupta07505.smartisland.ui.IslandViewModel
 import com.agupta07505.smartisland.util.AppLogRecorder
@@ -76,7 +78,8 @@ internal class OverlayTouchableRegion(
                         val settingsVal = viewModel.displaySettings.value
                         val notificationsCount = viewModel.visibleNotifications.value.size
                         val idleDot = settingsVal.idleCutout && !isExpanded && !viewModel.widgetIsland.open.value
-                        val isIdleHidden = idleDot && !settingsVal.enableAppShortcuts
+                        val pillHidden = viewModel.pillHidden.value
+                        val isIdleHidden = idleDot && !settingsVal.enableAppShortcuts && !pillHidden
                         if (viewModel.fullscreenHidden.value && !isGone && !isIdleHidden) {
                             // A fullscreen app is in front: only the camera cutout takes a touch, the rest is the app's
                             setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
@@ -129,13 +132,22 @@ internal class OverlayTouchableRegion(
                                 return@runCatchingLogged
                             }
                             if (idleDot) {
-                                val width = settingsVal.width * density
+                                val width = if (pillHidden) {
+                                    maxOf(settingsVal.width, CUTOUT_TARGET_MIN_WIDTH_DP) * density
+                                } else {
+                                    settingsVal.width * density
+                                }
+                                val height = if (pillHidden) {
+                                    maxOf(settingsVal.height, CUTOUT_TARGET_MIN_HEIGHT_DP) * density
+                                } else {
+                                    settingsVal.height * density
+                                }
                                 val left = geometry.placedMainLeftPx(settingsVal, landscape, screenWidth.toFloat(), density, width)
                                 val top = if (landscape) settingsVal.yOffset * density else 0f
                                 val region = touchableRegionField.get(insets) as? Region ?: return@runCatchingLogged
                                 region.set(
                                     left.toInt(), top.toInt(),
-                                    ceil(left + width).toInt(), ceil(top + settingsVal.height * density).toInt()
+                                    ceil(left + width).toInt(), ceil(top + height).toInt()
                                 )
                                 return@runCatchingLogged
                             }

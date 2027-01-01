@@ -9,6 +9,8 @@ package com.agupta07505.smartisland.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.AutoHideHold
@@ -29,10 +31,19 @@ internal fun AutoHideEffects(
     pulseBusy: Boolean,
     holdLayout: Boolean
 ) {
-    // A new card, or a music card on a new track, shows the pill again, the same track reposted (re-entering the app)
-    // does not
-    LaunchedEffect(autoHideResetKeys(notifications), selectedIndex) {
+    // Only a genuinely new card, track/volume change, or user card switch reveals an auto-hidden pill;
+    // dropping/expiring a background card while another stays must not pop the pill back out.
+    val previousResetKeys = remember { mutableStateOf<List<String>?>(null) }
+    val previousSelectedIndex = remember { mutableIntStateOf(selectedIndex) }
+    val resetKeys = autoHideResetKeys(notifications)
+    LaunchedEffect(resetKeys, selectedIndex) {
+        val prevKeys = previousResetKeys.value
+        val prevIndex = previousSelectedIndex.intValue
+        previousResetKeys.value = resetKeys
+        previousSelectedIndex.intValue = selectedIndex
         if (notifications.isEmpty()) return@LaunchedEffect
+        val shouldReveal = shouldRevealAutoHiddenPill(prevKeys, resetKeys, prevIndex, selectedIndex)
+        if (!shouldReveal) return@LaunchedEffect
         ui.isAutoHidden = false
         ui.touch()
     }
@@ -61,6 +72,18 @@ internal fun AutoHideEffects(
         delay(timeoutMs)
         ui.isAutoHidden = true
     }
+}
+
+internal fun shouldRevealAutoHiddenPill(
+    prevKeys: List<String>?,
+    currentKeys: List<String>,
+    prevSelectedIndex: Int,
+    selectedIndex: Int
+): Boolean {
+    if (currentKeys.isEmpty()) return false
+    if (prevKeys == null) return true
+    if (currentKeys.any { it !in prevKeys }) return true
+    return selectedIndex != prevSelectedIndex && prevKeys.all { it in currentKeys }
 }
 
 internal fun autoHideResetKeys(notifications: List<IslandNotification>): List<String> = notifications.map { n ->

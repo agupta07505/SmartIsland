@@ -124,6 +124,15 @@ class RecordingClockTest {
         assertEquals(4_000L, frozenReposted.frozenMs)
         assertEquals(4_000L, frozenReposted.elapsedMs(999_000L))
 
+        val zeroFrozen = RecordingClock.State(startMillis = 0L, frozenMs = 0L)
+        val recovered = RecordingClock.next(zeroFrozen, 164_000L, paused = true, finished = false, parsedMs = 12_000L, chronometerBaseMs = null)
+        assertEquals(12_000L, recovered.frozenMs)
+        val recoveredFallback = RecordingClock.next(
+            zeroFrozen, 164_000L, paused = true, finished = false, parsedMs = null,
+            chronometerBaseMs = null, fallbackFrozenMs = 9_000L
+        )
+        assertEquals(9_000L, recoveredFallback.frozenMs)
+
         val fallback = RecordingClock.withoutPostAge(125_000L, 5_000L)
         val state = RecordingClock.next(
             null, 900_000L, paused = true, finished = false, parsedMs = null,
@@ -659,6 +668,12 @@ class TimerStopwatchParserTest {
     fun timerFinishedDetection() {
         val extras = extrasOf(title = "Timer", text = "Time's up")
         assertTrue(TimerStopwatchParser.isTimerFinished(notificationOf(extras)))
+
+        val zeroForeground = notificationOf(
+            extrasOf(title = "Timer", text = "00:00"),
+            flags = Notification.FLAG_FOREGROUND_SERVICE
+        )
+        assertFalse(TimerStopwatchParser.isTimerFinished(zeroForeground))
     }
 
     @Test

@@ -219,6 +219,22 @@ class NotificationAdmissionTest {
         assertFalse(admission.shouldBeIslandOnly(notification, IslandMode.Music))
         assertFalse(admission.shouldHideFromShade(notification, IslandMode.Music, "com.spotify.music"))
     }
+
+    @Test
+    fun alarmAndNonCallFullScreenNeverIslandOnly() {
+        val alarm = mockk<Notification>(relaxed = true).apply {
+            category = Notification.CATEGORY_ALARM
+        }
+        assertFalse(admission.shouldBeIslandOnly(alarm, IslandMode.Notification, "com.google.android.deskclock"))
+        assertFalse(admission.shouldHideFromShade(alarm, IslandMode.Notification, "com.google.android.deskclock"))
+
+        val fullScreen = mockk<Notification>(relaxed = true).apply {
+            category = Notification.CATEGORY_MESSAGE
+            fullScreenIntent = mockk()
+        }
+        assertFalse(admission.shouldBeIslandOnly(fullScreen, IslandMode.Notification, "com.example.alarm"))
+        assertFalse(admission.shouldHideFromShade(fullScreen, IslandMode.Notification, "com.example.alarm"))
+    }
 }
 
 class NotificationModeRulesTest {

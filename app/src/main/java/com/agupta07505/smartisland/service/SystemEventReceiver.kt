@@ -51,6 +51,7 @@ class SystemEventReceiver(
 
     private var activeBluetoothAddress: String? = null
     private var lastBluetoothAddress: String? = null
+    private var lastBluetoothName: String? = null
     private var lastBluetoothConnectedTime: Long = 0L
 
     fun release() {
@@ -108,15 +109,19 @@ class SystemEventReceiver(
                     AppLogRecorder.d(TAG, "BT connected name=$deviceName hasAddress=${address != null}")
                     val now = System.currentTimeMillis()
 
-                    // Debounce, a device active or reconnected within the window does not auto-expand (no popup loops)
-                    val isRecentReconnection = address != null &&
-                        address == lastBluetoothAddress &&
+                    // Debounce: repeated reconnects within the window must not re-pop or re-expand the island
+                    val sameDevice = if (address != null) {
+                        address == lastBluetoothAddress
+                    } else {
+                        lastBluetoothAddress == null && deviceName == lastBluetoothName
+                    }
+                    val isRecentReconnection = sameDevice &&
                         lastBluetoothConnectedTime > 0L &&
                         (now - lastBluetoothConnectedTime < BLUETOOTH_DEBOUNCE_MS)
-                    val autoExpand = !isRecentReconnection
 
                     activeBluetoothAddress = address
                     lastBluetoothAddress = address
+                    lastBluetoothName = deviceName
                     lastBluetoothConnectedTime = now
 
                     var batteryLevel = intent.getIntExtra("android.bluetooth.device.extra.BATTERY_LEVEL", -1)
@@ -131,6 +136,16 @@ class SystemEventReceiver(
                     } else {
                         "Connected"
                     }
+                    if (isRecentReconnection) {
+                        val existingBt = quietly {
+                            notificationRepository.notifications.value.find { it.key == "system_bluetooth" }
+                        }
+                        if (address == null || (existingBt != null && existingBt.text == statusText)) {
+                            AppLogRecorder.d(TAG, "BT reconnect suppressed within debounce window")
+                            return@runCatchingLogged
+                        }
+                    }
+                    val autoExpand = !isRecentReconnection
                     notificationRepository.postSystemEvent(
                         IslandNotification(
                             key = "system_bluetooth",
@@ -174,10 +189,10 @@ class SystemEventReceiver(
                     val disconnectedAddress = bluetoothDeviceAddress(disconnectedDevice)
                     AppLogRecorder.d(TAG, "BT disconnected hasAddress=${disconnectedAddress != null}")
 
-                    // Only when the disconnected device is the active one (or unknown), a smartwatch must not remove
-                    // the card while earbuds are connected
-                    if (activeBluetoothAddress == null || disconnectedAddress == null
-                        || disconnectedAddress == activeBluetoothAddress) {
+                    // Only when the disconnected device matches the active one (or both lack an address)
+                    if (disconnectedAddress == activeBluetoothAddress ||
+                        (activeBluetoothAddress == null && disconnectedAddress == null)
+                    ) {
                         activeBluetoothAddress = null
                         notificationRepository.removeNotification("system_bluetooth")
                     }
@@ -447,11 +462,6 @@ class SystemEventReceiver(
         val majorClass = bluetoothClass?.majorDeviceClass
         val deviceClass = bluetoothClass?.deviceClass
 
-        // Earbuds, headphones, car audio, speakers, headsets are allowed.
-        if (majorClass == BluetoothClass.Device.Major.AUDIO_VIDEO) {
-            return false
-        }
-
         // Wearables, health sensors and peripherals (mice, keyboards, controllers) are filtered out
         if (majorClass == BluetoothClass.Device.Major.WEARABLE ||
             majorClass == BluetoothClass.Device.Major.HEALTH ||
@@ -469,14 +479,23 @@ class SystemEventReceiver(
             return true
         }
 
-        // name heuristics for smartwatches, fitness bands and trackers
+        // Check watch/tracker names before AUDIO_VIDEO: smartwatches advertise AUDIO_VIDEO for HFP calls.
         val lowerName = deviceName.lowercase()
-        val wearableKeywords = listOf(
+        val strictWearableKeywords = listOf(
             "watch", "smartwatch", "wear os", "fitbit", "garmin", "amazfit",
             "whoop", "oura", "smart band", "smartband", "mi band", "miband",
-            "honor band", "huawei band", "galaxy fit", "band"
+            "honor band", "huawei band", "galaxy fit"
         )
-        if (wearableKeywords.any { lowerName.contains(it) }) {
+        if (strictWearableKeywords.any { lowerName.contains(it) }) {
+            return true
+        }
+
+        // Earbuds, headphones, car audio, speakers, headsets are allowed.
+        if (majorClass == BluetoothClass.Device.Major.AUDIO_VIDEO) {
+            return false
+        }
+
+        if (lowerName.contains("band")) {
             return true
         }
 

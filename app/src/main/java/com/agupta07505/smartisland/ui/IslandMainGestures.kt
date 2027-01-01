@@ -381,7 +381,7 @@ internal class TouchState(
             pillHeightPx = settings.height * density,
             bandShiftPx = bandShiftPx, bandWidthPx = bandWidthPx
         )
-        val opensApps = longPressOpensApps(
+        val opensApps = !wiring.view.pillHidden && longPressOpensApps(
             isLandscape = isLandscape,
             notchMode = wiring.view.settings.enableNotchMode,
             shortcutsEnabled = wiring.view.settings.enableAppShortcuts,
@@ -389,7 +389,7 @@ internal class TouchState(
             touchInCentreBand = inCentreBand,
             pillHasContent = pillHasContent
         )
-        val onGlyph = pillHasContent && wiring.view.notifications.isNotEmpty() &&
+        val onGlyph = !wiring.view.pillHidden && pillHasContent && wiring.view.notifications.isNotEmpty() &&
             pillOpenMode == 0 && !ui.widgetIslandOpen && !ui.widgetIslandShown &&
             !(wiring.view.settings.autoHidePill && ui.isAutoHidden) &&
             HoldGesture.holdStartsSwipe(

@@ -39,10 +39,11 @@ object HotspotUtil {
             WifiManager::class.java.getMethod("isWifiApEnabled").invoke(wifi) as Boolean
         }
         if (byFlag != null) return byFlag
-        return quietly(false) {
+        val hasCard = quietly(false) {
             SmartIslandRepositories.notificationRepository(context).notifications.value
                 .any { it.mode == IslandMode.Hotspot }
         }
+        return hasCard || HotspotStateMonitor.tetherInterfaceUp()
     }
 
     /** Blocking: call it off the main thread. */

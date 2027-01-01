@@ -786,7 +786,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         )
         if (isThrottledByCooldown(sbn, settings, mode, isInitialSync)) return
 
-        val shouldIslandOnly = shouldBeIslandOnly(notification, mode)
+        val shouldIslandOnly = shouldBeIslandOnly(notification, mode, sbn.packageName)
         val removedFromShade = hideFromShade(sbn, notification, settings, mode, shouldIslandOnly)
 
         val mediaInfo = if (mode == IslandMode.Music) media.findInfo(notification, sbn.packageName) else null
@@ -1289,8 +1289,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     private fun shouldHideFromShade(notification: Notification, mode: IslandMode, packageName: String): Boolean =
         admission.shouldHideFromShade(notification, mode, packageName)
 
-    internal fun shouldBeIslandOnly(notification: Notification, mode: IslandMode): Boolean =
-        admission.shouldBeIslandOnly(notification, mode)
+    internal fun shouldBeIslandOnly(notification: Notification, mode: IslandMode, packageName: String = ""): Boolean =
+        admission.shouldBeIslandOnly(notification, mode, packageName)
 
     private val latePictures by lazy {
         LatePictureReader(serviceScope, callPostGuard, { notificationRepository }, { mediaReader })

@@ -351,7 +351,7 @@ object TimerStopwatchParser {
 
         val isZeroTime = ZERO_TIME_PATTERN.matcher(fullText).find()
         val flags = quietly(0) { notification.flags }
-        val isOngoing = (flags and Notification.FLAG_ONGOING_EVENT) != 0
+        val isOngoing = (flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE)) != 0
         if (isZeroTime && !isOngoing) return true
 
         return false

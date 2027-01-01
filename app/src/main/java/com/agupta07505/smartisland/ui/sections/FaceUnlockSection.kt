@@ -283,7 +283,7 @@ private fun StopCaptureButton(
         onClick = {
             busy = true
             scope.launch {
-                val result = ShizukuManager.runShellForOutput("logcat -d -v threadtime -b main,system -t 30000")
+                val result = ShizukuManager.runShellForOutput("logcat -d -v threadtime -b main,system,events -t 30000")
                 busy = false
                 capturing = false
                 val dump = result.getOrNull()
@@ -315,10 +315,17 @@ private fun StopCaptureButton(
                         appendLine(if (note == null) line else "$line   <<< $note")
                     }
                 }
+                val rawLineCount = dump.lineSequence().count { it.isNotBlank() }
+                val markerFound = dump.contains(FaceUnlockLog.CAPTURE_MARKER_TEXT)
+                val emptyHint = when {
+                    lines.isNotEmpty() -> ""
+                    rawLineCount == 0 -> " Logcat returned no output (system logging may be disabled on this ROM)."
+                    else -> " Read $rawLineCount raw lines (marker=${if (markerFound) "found" else "missing"}), none matched face/unlock filters."
+                }
                 status = "Captured ${lines.size} lines. Face: " +
                     "start ${found[FaceUnlockLogEvent.Start] ?: 0}, success ${found[FaceUnlockLogEvent.Success] ?: 0}, " +
                     "failure ${found[FaceUnlockLogEvent.Failure] ?: 0}, ended ${found[FaceUnlockLogEvent.End] ?: 0}. " +
-                    "Unlocks: $unlockSummary."
+                    "Unlocks: $unlockSummary.$emptyHint"
             }
         }
     ) { Text("Stop") }

@@ -66,4 +66,13 @@ class AutoHideRunningTest {
         assertTrue(autoHideResetKeys(listOf(a)) == autoHideResetKeys(listOf(a.copy(timeMillis = 5L, mediaPositionMs = 9L))))
         assertFalse(autoHideResetKeys(listOf(a)) == autoHideResetKeys(listOf(a.copy(title = "next"))))
     }
+
+    @Test
+    fun removingBackgroundCardDoesNotRevealAutoHiddenPill() {
+        assertFalse(shouldRevealAutoHiddenPill(listOf("a", "b"), listOf("a"), prevSelectedIndex = 1, selectedIndex = 0))
+        assertTrue(shouldRevealAutoHiddenPill(listOf("a"), listOf("a", "b"), prevSelectedIndex = 0, selectedIndex = 0))
+        assertTrue(shouldRevealAutoHiddenPill(listOf("k|old|x"), listOf("k|new|x"), prevSelectedIndex = 0, selectedIndex = 0))
+        assertTrue(shouldRevealAutoHiddenPill(listOf("a", "b"), listOf("a", "b"), prevSelectedIndex = 0, selectedIndex = 1))
+        assertFalse(shouldRevealAutoHiddenPill(listOf("a"), emptyList(), prevSelectedIndex = 0, selectedIndex = 0))
+    }
 }

@@ -288,6 +288,8 @@ private fun TimerExpandedCurrent(
     var remainingSec by remember(notification?.key) {
         mutableLongStateOf(startRemainingSec(notification, exact, isPaused))
     }
+    var hadPositiveTime by remember(notification?.key) { mutableStateOf(remainingSec > 0L) }
+    LaunchedEffect(remainingSec) { if (remainingSec > 0L) hadPositiveTime = true }
 
     // the paused remaining time the listener froze
     val frozenSec = if (isPaused && notification?.recordingPaused == true) {
@@ -333,7 +335,12 @@ private fun TimerExpandedCurrent(
             }
         }
     }
-    val finished = if (exact) timeUp else remainingSec == 0L
+    // Don't flash "Time's up!" when a running timer had no readable remaining time yet.
+    val finished = if (exact) {
+        timeUp
+    } else {
+        notification?.timerFinished == true || (hadPositiveTime && remainingSec == 0L)
+    }
 
     val shownSec = frozenSec ?: remainingSec
     val displayTime = remember(shownSec) {

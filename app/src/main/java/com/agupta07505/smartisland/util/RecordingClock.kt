@@ -96,7 +96,9 @@ object RecordingClock {
         if (paused && !finished && exactFrozenMs != null && exactFrozenMs >= 0L) {
             return State(startMillis = nowMillis - exactFrozenMs, frozenMs = exactFrozenMs)
         }
-        if (paused && !finished && previous?.frozenMs != null) {
+        if (paused && !finished && previous?.frozenMs != null &&
+            (previous.frozenMs > 0L || ((parsedMs ?: 0L) <= 0L && (fallbackFrozenMs ?: 0L) <= 0L))
+        ) {
             return previous
         }
         if (paused || finished) {
