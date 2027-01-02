@@ -178,6 +178,8 @@ settingsObj.put("pillSwipeUpAction", pillSwipeUpAction)
 settingsObj.put("pillSwipeDownAction", pillSwipeDownAction)
 settingsObj.put("pillSwipeLeftAction", pillSwipeLeftAction)
 settingsObj.put("pillSwipeRightAction", pillSwipeRightAction)
+settingsObj.put("pillTapAction", pillTapAction)
+settingsObj.put("pillDoubleTapAction", pillDoubleTapAction)
 settingsObj.put("longPressAction", longPressAction)
 }
 

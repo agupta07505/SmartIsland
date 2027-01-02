@@ -358,9 +358,10 @@ internal class TouchState(
             ui.cardLeanFromPx == 0f && !ui.stepDrag.active
     }
 
-    /** A pill with a card on it, free of the other pill jobs. */
+    /** A pill with a card on it, free of the other pill jobs, when swipe-down expands. */
     fun pillOpenAllowed(): Boolean = !wasExpandedAtStart && !pillGestureTriggered && !isHoldRegistered &&
         wiring.view.settings.enablePillSwipeActions && wiring.view.notifications.isNotEmpty() &&
+        SwipeAction.fromId(wiring.view.settings.pillSwipeDownAction, SwipeAction.Expand) == SwipeAction.Expand &&
         !ui.widgetIslandOpen && !ui.widgetIslandShown && !(wiring.view.settings.autoHidePill && ui.isAutoHidden)
 
     lateinit var holdJob: Job
@@ -373,6 +374,8 @@ internal class TouchState(
 
     private fun launchHold(): Job = scope.launch {
         delay(HOLD_GESTURE_THRESHOLD_MS)
+        ui.pendingPillTapJob?.cancel()
+        ui.pendingPillTapJob = null
         isHoldRegistered = true
         // portrait: the Open Apps shortcut (see longPressOpensApps)
         val inCentreBand = pillCenterTapHit(

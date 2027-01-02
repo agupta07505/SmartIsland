@@ -495,6 +495,12 @@
     <string name="long_press_card_desc">Press and hold the small pill. Rotation overrides it: landscape hides the pill, portrait restores it.</string>
     <string name="long_press_gesture_title">Long press on Pill</string>
     <string name="long_press_gesture_desc">Press and hold the small pill</string>
+    <string name="pill_tap_card_title">Tap &amp; hold</string>
+    <string name="pill_tap_card_desc">Choose what single tap, double tap, and long press do on the active small pill. Rotation still overrides long press when active.</string>
+    <string name="pill_tap_title">Single tap on Pill</string>
+    <string name="pill_tap_desc">Tap the active small pill once</string>
+    <string name="pill_double_tap_title">Double tap on Pill</string>
+    <string name="pill_double_tap_desc">Tap the active small pill twice (adds a short wait only when enabled)</string>
     <string name="swipe_action_toggle_pill_title">Hide / show small pill</string>
     <string name="swipe_action_toggle_pill_desc">Hides the active pill until a call arrives (small idle pill shows instead). Press and hold to restore.</string>
     <string name="toggle_transfer_speed_title">Detect downloads by network speed</string>

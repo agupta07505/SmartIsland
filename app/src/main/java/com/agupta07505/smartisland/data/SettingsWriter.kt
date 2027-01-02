@@ -293,6 +293,8 @@ private fun SmartIslandSettings.writeGestures(prefs: MutablePreferences) {
     prefs[SettingsKeys.PillSwipeDownAction] = pillSwipeDownAction
     prefs[SettingsKeys.PillSwipeLeftAction] = pillSwipeLeftAction
     prefs[SettingsKeys.PillSwipeRightAction] = pillSwipeRightAction
+    prefs[SettingsKeys.PillTapAction] = pillTapAction
+    prefs[SettingsKeys.PillDoubleTapAction] = pillDoubleTapAction
     prefs[SettingsKeys.LongPressAction] = longPressAction
     prefs[SettingsKeys.HapticStrength] = hapticStrength
         .takeIf { it in HapticStrength.VALID_IDS } ?: SmartIslandSettings.Default.hapticStrength

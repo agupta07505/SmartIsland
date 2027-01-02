@@ -777,6 +777,8 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setPillSwipeDownAction(value: String) = put(SettingsKeys.PillSwipeDownAction, value)
     suspend fun setPillSwipeLeftAction(value: String) = put(SettingsKeys.PillSwipeLeftAction, value)
     suspend fun setPillSwipeRightAction(value: String) = put(SettingsKeys.PillSwipeRightAction, value)
+    suspend fun setPillTapAction(value: String) = put(SettingsKeys.PillTapAction, value)
+    suspend fun setPillDoubleTapAction(value: String) = put(SettingsKeys.PillDoubleTapAction, value)
     suspend fun setLandscapeEventEnabled(eventId: String, enabled: Boolean) = editSafely {
         it.setMembership(SettingsKeys.DisabledEventsLandscape, eventId, !enabled)
     }

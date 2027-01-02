@@ -183,6 +183,8 @@ data class SmartIslandSettings(
     val pillSwipeDownAction: String = "Expand",
     val pillSwipeLeftAction: String = "NextEvent",
     val pillSwipeRightAction: String = "PreviousEvent",
+    val pillTapAction: String = "Expand",
+    val pillDoubleTapAction: String = "None",
     val longPressAction: String = "TogglePill",
     val circlePosition: String = CIRCLE_POSITION_RIGHT,
     /** Portrait collapsed cutout with content (a card on the pill). */

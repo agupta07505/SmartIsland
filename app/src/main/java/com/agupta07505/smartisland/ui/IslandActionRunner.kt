@@ -38,26 +38,37 @@ internal class IslandActionRunner(
             currentIndex = wiring.view.selectedIndex,
             onSwitchEvent = wiring.actions.card.switchEvent,
             onSwitchNotification = wiring.actions.card.switchNotification,
-            onSwitchSibling = wiring.actions.sibling.switchSibling
+            onSwitchSibling = wiring.actions.sibling.switchSibling,
+            onTogglePillHidden = wiring.actions.idle.togglePillHidden
         )
     }
 
-    /** Long press on a pill: no card, no context (the hold already buzzed), only the pill hide / show action works. */
+    /** Long press on a pill: no-op for None, always unhides a user-hidden pill, no extra haptic (hold already buzzed). */
     fun runLongPress(action: SwipeAction) {
+        if (wiring.view.pillHidden) {
+            wiring.actions.idle.togglePillHidden()
+            return
+        }
+        if (action == SwipeAction.None) return
+        val currentNotification = wiring.view.notifications.getOrNull(wiring.view.selectedIndex)
         executeSwipeAction(
             action = action,
-            currentNotification = null,
-            context = null,
-            onDismiss = {},
-            onDismissAll = {},
-            onToggle = {},
-            onOpenNotification = {},
-            onOpenFloatingWindow = {},
-            onOpenNotificationShade = {},
-            onPageSelected = {},
-            notificationsSize = 0,
-            currentIndex = 0,
-            onTogglePillHidden = wiring.actions.idle.togglePillHidden
+            currentNotification = currentNotification,
+            context = context,
+            onDismiss = wiring.actions.card.dismiss,
+            onDismissAll = wiring.actions.card.dismissAll,
+            onToggle = wiring.actions.expand.toggle,
+            onOpenNotification = wiring.actions.card.open,
+            onOpenFloatingWindow = wiring.actions.system.openFloatingWindow,
+            onOpenNotificationShade = wiring.actions.system.openNotificationShade,
+            onPageSelected = wiring.actions.card.selectPage,
+            notificationsSize = wiring.view.notifications.size,
+            currentIndex = wiring.view.selectedIndex,
+            onSwitchEvent = wiring.actions.card.switchEvent,
+            onSwitchNotification = wiring.actions.card.switchNotification,
+            onSwitchSibling = wiring.actions.sibling.switchSibling,
+            onTogglePillHidden = wiring.actions.idle.togglePillHidden,
+            playHaptic = false
         )
     }
 }

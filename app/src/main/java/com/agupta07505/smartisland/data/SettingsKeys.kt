@@ -150,6 +150,8 @@ internal object SettingsKeys {
     val PillSwipeDownAction = stringPreferencesKey("pill_swipe_down_action")
     val PillSwipeLeftAction = stringPreferencesKey("pill_swipe_left_action")
     val PillSwipeRightAction = stringPreferencesKey("pill_swipe_right_action")
+    val PillTapAction = stringPreferencesKey("pill_tap_action")
+    val PillDoubleTapAction = stringPreferencesKey("pill_double_tap_action")
     val LongPressAction = stringPreferencesKey("long_press_action")
     val CirclePosition = stringPreferencesKey("circle_position")
     val LandscapeShape = stringPreferencesKey("landscape_shape")
