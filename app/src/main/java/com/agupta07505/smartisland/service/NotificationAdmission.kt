@@ -99,14 +99,9 @@ internal class NotificationAdmission(
         )
 
     fun shouldBeIslandOnly(notification: Notification, mode: IslandMode, packageName: String = ""): Boolean {
-        // Never cancel alarms or non-call full-screen alerts from the system shade.
-        if (mode != IslandMode.IncomingCall &&
-            (notification.category == Notification.CATEGORY_ALARM ||
-                notification.fullScreenIntent != null ||
-                (packageName.isNotEmpty() && TimerStopwatchParser.isAlarm(notification, packageName)))
-        ) {
-            return false
-        }
+        // Never cancel alarms (even if misclassified as a call) or non-call full-screen alerts from the shade.
+        if (isProtectedAlarm(notification, packageName)) return false
+        if (mode != IslandMode.IncomingCall && notification.fullScreenIntent != null) return false
         return NotificationModeRules.isIslandOnly(mode) { CallStyleExtras.isRinging(notification) }
     }
 
@@ -116,7 +111,11 @@ internal class NotificationAdmission(
         return !settings().isEventDisabledSomewhere(event.id)
     }
 
-    private companion object {
+    internal companion object {
         const val TAG = "SmartIslandNotificationListener"
+
+        fun isProtectedAlarm(notification: Notification, packageName: String): Boolean =
+            notification.category == Notification.CATEGORY_ALARM ||
+                (packageName.isNotEmpty() && TimerStopwatchParser.isAlarm(notification, packageName))
     }
 }

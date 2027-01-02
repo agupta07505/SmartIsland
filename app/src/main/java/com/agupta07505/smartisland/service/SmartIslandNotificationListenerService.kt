@@ -549,6 +549,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             if (currentSettings.enabled &&
                 currentSettings.hideFromNotificationShade &&
                 sbn.packageName !in currentSettings.disabledNotificationPackages &&
+                !NotificationAdmission.isProtectedAlarm(notification, sbn.packageName) &&
+                notification.fullScreenIntent == null &&
                 NotificationFilter.isThirdPartyApp(
                     sbn.packageName,
                     packageManager
