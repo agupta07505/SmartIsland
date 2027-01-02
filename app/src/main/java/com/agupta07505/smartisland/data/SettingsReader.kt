@@ -417,8 +417,6 @@ private fun SmartIslandSettings.readGestures(prefs: Preferences): SmartIslandSet
         pillSwipeDownAction = prefs[SettingsKeys.PillSwipeDownAction] ?: defaults.pillSwipeDownAction,
         pillSwipeLeftAction = prefs[SettingsKeys.PillSwipeLeftAction] ?: defaults.pillSwipeLeftAction,
         pillSwipeRightAction = prefs[SettingsKeys.PillSwipeRightAction] ?: defaults.pillSwipeRightAction,
-        pillTapAction = prefs[SettingsKeys.PillTapAction] ?: defaults.pillTapAction,
-        pillDoubleTapAction = prefs[SettingsKeys.PillDoubleTapAction] ?: defaults.pillDoubleTapAction,
         longPressAction = prefs[SettingsKeys.LongPressAction] ?: defaults.longPressAction,
         hapticStrength = prefs[SettingsKeys.HapticStrength]
             ?.takeIf { it in HapticStrength.VALID_IDS } ?: defaults.hapticStrength,

@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.SmartIslandSettings
+import com.agupta07505.smartisland.model.FIXED_PILL_SWIPE_DOWN_ACTION
 import com.agupta07505.smartisland.model.GestureSensitivity
 import com.agupta07505.smartisland.model.HoldGesture
 import com.agupta07505.smartisland.model.PillSwipeDirection
@@ -204,7 +205,7 @@ private suspend fun AwaitPointerEventScope.cornerPillGesture(
             tapGuard.update(dragX, dragY)
             // Swipe down stretches the corner pill downward with the finger, like the main pill
             val pullAllowed = !triggered && wiring.view.settings.enablePillSwipeActions &&
-                SwipeAction.fromId(wiring.view.settings.pillSwipeDownAction, SwipeAction.Expand) != SwipeAction.None &&
+                FIXED_PILL_SWIPE_DOWN_ACTION != SwipeAction.None &&
                 sensitivity.isVertical(dragX, dragY)
             ui.cornerSwipeDownPull = if (pullAllowed) {
                 SwipeDownPull.progress(dragY, tapSlop, threshold)
@@ -236,7 +237,7 @@ private fun cornerSwipeAction(direction: PillSwipeDirection, wiring: IslandWirin
         PillSwipeDirection.Up ->
             SwipeAction.fromId(wiring.view.settings.pillSwipeUpAction, SwipeAction.DismissCurrent)
         PillSwipeDirection.Down ->
-            SwipeAction.fromId(wiring.view.settings.pillSwipeDownAction, SwipeAction.Expand)
+            FIXED_PILL_SWIPE_DOWN_ACTION
     }
 
 private fun cornerPillTap(

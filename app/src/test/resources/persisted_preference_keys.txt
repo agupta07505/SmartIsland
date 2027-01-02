@@ -201,12 +201,10 @@ string long_press_action
 string merge_style
 string merge_style_landscape
 string net_speed_connection
-string pill_double_tap_action
 string pill_swipe_down_action
 string pill_swipe_left_action
 string pill_swipe_right_action
 string pill_swipe_up_action
-string pill_tap_action
 string saved_compact_layout
 string saved_edge_flat_look
 string saved_edge_round_look

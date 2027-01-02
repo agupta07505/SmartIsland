@@ -16,6 +16,7 @@ import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChange
 import com.agupta07505.smartisland.model.CardDepth
 import com.agupta07505.smartisland.model.FIXED_EXPANDED_SWIPE_DOWN_ACTION
+import com.agupta07505.smartisland.model.FIXED_PILL_SWIPE_DOWN_ACTION
 import com.agupta07505.smartisland.model.HoldGesture
 import com.agupta07505.smartisland.model.PILL_CONTENT_FOLLOW
 import com.agupta07505.smartisland.model.PillOpenDrag
@@ -284,7 +285,7 @@ private fun TouchState.updateSwipeDownPull() {
             (stepsActive || FIXED_EXPANDED_SWIPE_DOWN_ACTION != SwipeAction.None)
     } else {
         !pillGestureTriggered && wiring.view.settings.enablePillSwipeActions &&
-            SwipeAction.fromId(wiring.view.settings.pillSwipeDownAction, SwipeAction.Expand) != SwipeAction.None
+            FIXED_PILL_SWIPE_DOWN_ACTION != SwipeAction.None
     } && sensitivity.isVertical(dragAccumulatorX, dragAccumulatorY) && pillOpenMode != 1
     ui.swipeDownPull = if (pullAllowed && stepMode != 1 && stepMode != -1) {
         SwipeDownPull.progress(

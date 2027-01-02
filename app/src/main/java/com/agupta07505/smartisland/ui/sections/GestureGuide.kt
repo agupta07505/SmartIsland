@@ -86,10 +86,7 @@ private fun gestureGroups(settings: SmartIslandSettings): List<GestureGroup> {
             title = stringResource(R.string.gg_003),
             note = stringResource(R.string.gg_004),
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gg_005),
-                    actionText(settings.pillTapAction, SwipeAction.Expand, true)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.pill_double_tap_title),
-                    actionText(settings.pillDoubleTapAction, SwipeAction.None, true)),
+                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gg_005), stringResource(R.string.gg_006)),
                 GestureLine(
                     Icons.Rounded.TouchApp, stringResource(R.string.gg_007),
                     stringResource(R.string.gg_008)
@@ -100,8 +97,6 @@ private fun gestureGroups(settings: SmartIslandSettings): List<GestureGroup> {
                     actionText(settings.pillSwipeRightAction, SwipeAction.NextNotification, pill)),
                 GestureLine(Icons.Rounded.ArrowUpward, stringResource(R.string.gg_011),
                     actionText(settings.pillSwipeUpAction, SwipeAction.DismissCurrent, pill)),
-                GestureLine(Icons.Rounded.ArrowDownward, stringResource(R.string.pill_swipe_down_title),
-                    actionText(settings.pillSwipeDownAction, SwipeAction.Expand, pill)),
                 GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gg_012), longPressText),
             )
         ),

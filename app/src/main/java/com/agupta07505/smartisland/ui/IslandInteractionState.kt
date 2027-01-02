@@ -112,7 +112,6 @@ internal class IslandInteractionState {
     /** Finger down on the collapsed pill's gesture area (the release guard waits for it to lift). */
     var pillTouchActive by mutableStateOf(false)
     var pillSettleGuardJob: Job? = null
-    var pendingPillTapJob: Job? = null
     var cardWaitJob: Job? = null
 
     suspend fun resetCard() {

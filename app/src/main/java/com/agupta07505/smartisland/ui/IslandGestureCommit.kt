@@ -16,6 +16,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Rect
 import com.agupta07505.smartisland.data.SmartIslandSettings
+import com.agupta07505.smartisland.model.FIXED_PILL_SWIPE_DOWN_ACTION
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PillSwipeDirection
 import com.agupta07505.smartisland.model.ShellSwap
@@ -123,14 +124,12 @@ internal fun commitPillSwipe(
     maxSlidePx: Float
 ) {
     val settings = wiring.view.settings
-    ui.pendingPillTapJob?.cancel()
-    ui.pendingPillTapJob = null
     ui.swipeTouched()
     val action = when (direction) {
         PillSwipeDirection.Left -> SwipeAction.fromId(settings.pillSwipeLeftAction, SwipeAction.PreviousNotification)
         PillSwipeDirection.Right -> SwipeAction.fromId(settings.pillSwipeRightAction, SwipeAction.NextNotification)
         PillSwipeDirection.Up -> SwipeAction.fromId(settings.pillSwipeUpAction, SwipeAction.DismissCurrent)
-        PillSwipeDirection.Down -> SwipeAction.fromId(settings.pillSwipeDownAction, SwipeAction.Expand)
+        PillSwipeDirection.Down -> FIXED_PILL_SWIPE_DOWN_ACTION
     }
     val sideways = direction == PillSwipeDirection.Left || direction == PillSwipeDirection.Right
     if (sideways && wiring.view.notifications.isEmpty() && ui.idleWidgetCycle != null) {

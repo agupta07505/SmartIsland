@@ -25,6 +25,7 @@ import com.agupta07505.smartisland.model.EdgePillLayout
 import com.agupta07505.smartisland.model.EdgePillLayoutMath
 import com.agupta07505.smartisland.model.EdgePillRules
 import com.agupta07505.smartisland.model.EdgePillZone
+import com.agupta07505.smartisland.model.FIXED_PILL_SWIPE_DOWN_ACTION
 import com.agupta07505.smartisland.model.GestureSensitivity
 import com.agupta07505.smartisland.model.GlyphLift
 import com.agupta07505.smartisland.model.HoldGesture
@@ -130,7 +131,7 @@ internal class EdgePillTouch(
                         tapGuard.update(change.position.y - down.position.y, change.position.x - down.position.x)
                         if (change.changedToUp()) {
                             if (HoldGesture.opensAppsOnLift(true, tapGuard.exceeded)) {
-                                runEdgeAction(holdAction, wiring, runner, ui, scope, notificationState.value)
+                                runEdgeAction(holdAction, wiring, runner, notificationState.value)
                             }
                             break
                         }
@@ -141,10 +142,8 @@ internal class EdgePillTouch(
                     IslandHaptics.play(context, HapticStrength.fromId(wiring.view.settings.hapticStrength),
                         HapticKind.Hold)
                 }
-                ui.pendingPillTapJob?.cancel()
-                ui.pendingPillTapJob = null
                 // a hold: camera middle runs the normal long-press action
-                runEdgeAction(holdAction, wiring, runner, ui, scope, notificationState.value)
+                runEdgeAction(holdAction, wiring, runner, notificationState.value)
                 while (true) {
                     val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
                     if (change == null || change.changedToUp()) break
@@ -172,8 +171,7 @@ internal class EdgePillTouch(
                 ui.markCutout(TapSwap.CUTOUT_EDGE_PILL) { pillBounds[0] }
             }
             runEdgeAction(
-                action, wiring, runner, ui, scope, notificationState.value,
-                cardOpen = openState.value, swipeDy = end.y - down.position.y,
+                action, wiring, runner, notificationState.value, swipeDy = end.y - down.position.y,
                 otherIndex = planState.value.pillCardIndex
             )
         } finally {
@@ -227,7 +225,7 @@ internal class EdgePillTouch(
                 ui.touch()
                 wiring.actions.pulse.repulseCurrent()
             }
-            GlyphLift.OpenApps -> runEdgeAction(EdgePillAction.AppsShortcut, wiring, runner, ui, scope, notificationState.value)
+            GlyphLift.OpenApps -> runEdgeAction(EdgePillAction.AppsShortcut, wiring, runner, notificationState.value)
             GlyphLift.Nothing -> Unit
         }
     }
@@ -246,7 +244,6 @@ internal class EdgePillTouch(
         // a drag into the screen on a pill with a card opens the island under the finger
         val pillSwipes = wiring.view.settings.enablePillSwipeActions
         val canOpen = pillSwipes && !openState.value && !awayState.value && notificationState.value != null &&
-            SwipeAction.fromId(wiring.view.settings.pillSwipeDownAction, SwipeAction.Expand) == SwipeAction.Expand &&
             !ui.widgetIslandOpen && !ui.widgetIslandShown
         var openMode = 0
         var openRangePx = 0f
@@ -334,7 +331,7 @@ internal class EdgePillTouch(
                 ui.swipeDownPull = if (EdgePillRules.pullAllowed(
                         swipesOn, openState.value, awayState.value, canOpen && openMode != 2,
                         sensitivity.isVertical(EdgePillRules.armAlong(alongPx), pullIntoPx)
-                    ) && SwipeAction.fromId(wiring.view.settings.pillSwipeDownAction, SwipeAction.Expand) != SwipeAction.None
+                    ) && FIXED_PILL_SWIPE_DOWN_ACTION != SwipeAction.None
                 ) SwipeDownPull.progress(pullIntoPx, slopPx, pillThresholdPx) else 0f
                 // The collapsed cutout beside an open island isn't swipable, as in portrait
                 if (openMode != 1 && !openState.value && !awayState.value && notificationState.value != null) {
@@ -404,26 +401,12 @@ private fun runEdgeAction(
     action: EdgePillAction,
     wiring: IslandWiring,
     runner: IslandActionRunner,
-    ui: IslandInteractionState,
-    scope: CoroutineScope,
     notification: IslandNotification?,
-    cardOpen: Boolean = false,
     swipeDy: Float = 0f,
     otherIndex: Int = -1
 ) {
     when (action) {
-        EdgePillAction.ToggleCard -> {
-            if (!cardOpen && notification != null) {
-                dispatchCollapsedPillTap(wiring.view.settings, wiring, runner, ui, scope)
-            } else {
-                wiring.actions.expand.toggle()
-            }
-        }
-        EdgePillAction.OpenCard -> {
-            val downAction = SwipeAction.fromId(wiring.view.settings.pillSwipeDownAction, SwipeAction.Expand)
-            if (downAction != SwipeAction.None) runPillAction(downAction, wiring, runner)
-        }
-        EdgePillAction.CloseCard -> wiring.actions.expand.toggle()
+        EdgePillAction.ToggleCard, EdgePillAction.OpenCard, EdgePillAction.CloseCard -> wiring.actions.expand.toggle()
         EdgePillAction.PutCardsAway -> wiring.actions.idle.dotTap()
         EdgePillAction.BringCardsBack -> wiring.actions.idle.revealCards()
         EdgePillAction.SwitchCard -> wiring.actions.card.switchEvent(swipeDy > 0f)

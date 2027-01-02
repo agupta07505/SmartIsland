@@ -21,6 +21,7 @@ import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.model.FIXED_EXPANDED_SWIPE_DOWN_ACTION
+import com.agupta07505.smartisland.model.FIXED_PILL_SWIPE_DOWN_ACTION
 import com.agupta07505.smartisland.model.SwipeAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -40,41 +41,6 @@ private fun horizontalPillActions(left: Boolean) = listOf(
     SwipeAction.None
 )
 
-private val pillTapActions = listOf(
-    SwipeAction.Expand,
-    SwipeAction.OpenApp,
-    SwipeAction.FloatingWindow,
-    SwipeAction.NotificationShade,
-    SwipeAction.PlayPause,
-    SwipeAction.NextTrack,
-    SwipeAction.PreviousTrack,
-    SwipeAction.NextEvent,
-    SwipeAction.PreviousEvent,
-    SwipeAction.NextNotification,
-    SwipeAction.PreviousNotification,
-    SwipeAction.DismissCurrent,
-    SwipeAction.TogglePill,
-    SwipeAction.None
-)
-
-private val pillLongPressActions = listOf(
-    SwipeAction.TogglePill,
-    SwipeAction.Expand,
-    SwipeAction.OpenApp,
-    SwipeAction.FloatingWindow,
-    SwipeAction.NotificationShade,
-    SwipeAction.PlayPause,
-    SwipeAction.NextTrack,
-    SwipeAction.PreviousTrack,
-    SwipeAction.NextEvent,
-    SwipeAction.PreviousEvent,
-    SwipeAction.NextNotification,
-    SwipeAction.PreviousNotification,
-    SwipeAction.DismissCurrent,
-    SwipeAction.DismissAll,
-    SwipeAction.None
-)
-
 internal enum class ConfigurableGesture(
     val titleRes: Int,
     val descRes: Int,
@@ -82,9 +48,7 @@ internal enum class ConfigurableGesture(
     val allowedActions: List<SwipeAction>,
     val isPillGesture: Boolean,
     /** Own category ("Long press"): never listed with the pill or expanded swipes. */
-    val isLongPress: Boolean = false,
-    /** Own category ("Tap & hold"): never listed with the pill or expanded swipes. */
-    val isPillTap: Boolean = false
+    val isLongPress: Boolean = false
 ) {
     PillSwipeLeft(
         titleRes = R.string.pill_swipe_left_title,
@@ -227,27 +191,14 @@ internal enum class ConfigurableGesture(
         isPillGesture = false
     ),
 
-    PillTap(
-        titleRes = R.string.pill_tap_title,
-        descRes = R.string.pill_tap_desc,
-        icon = Icons.Rounded.TouchApp,
-        allowedActions = pillTapActions,
-        isPillGesture = false,
-        isPillTap = true
-    ),
-    PillDoubleTap(
-        titleRes = R.string.pill_double_tap_title,
-        descRes = R.string.pill_double_tap_desc,
-        icon = Icons.Rounded.TouchApp,
-        allowedActions = pillTapActions,
-        isPillGesture = false,
-        isPillTap = true
-    ),
     PillLongPress(
         titleRes = R.string.long_press_gesture_title,
         descRes = R.string.long_press_gesture_desc,
         icon = Icons.Rounded.TouchApp,
-        allowedActions = pillLongPressActions,
+        allowedActions = listOf(
+            SwipeAction.TogglePill,
+            SwipeAction.None
+        ),
         isPillGesture = false,
         isLongPress = true
     )
@@ -260,14 +211,12 @@ internal fun getActionForGesture(gesture: ConfigurableGesture,
     ConfigurableGesture.PillSwipeRight -> SwipeAction.fromId(settings.pillSwipeRightAction,
         SwipeAction.NextNotification)
     ConfigurableGesture.PillSwipeUp -> SwipeAction.fromId(settings.pillSwipeUpAction, SwipeAction.DismissCurrent)
-    ConfigurableGesture.PillSwipeDown -> SwipeAction.fromId(settings.pillSwipeDownAction, SwipeAction.Expand)
+    ConfigurableGesture.PillSwipeDown -> FIXED_PILL_SWIPE_DOWN_ACTION
     ConfigurableGesture.ExpandedSwipeUp -> SwipeAction.fromId(settings.swipeUpAction, SwipeAction.DismissCurrent)
     ConfigurableGesture.ExpandedSwipeHoldUp -> SwipeAction.fromId(settings.swipeHoldUpAction, SwipeAction.DismissAll)
     ConfigurableGesture.ExpandedSwipeDown -> FIXED_EXPANDED_SWIPE_DOWN_ACTION
     ConfigurableGesture.ExpandedSwipeLeft -> SwipeAction.fromId(settings.swipeLeftAction, SwipeAction.None)
     ConfigurableGesture.ExpandedSwipeRight -> SwipeAction.fromId(settings.swipeRightAction, SwipeAction.None)
-    ConfigurableGesture.PillTap -> SwipeAction.fromId(settings.pillTapAction, SwipeAction.Expand)
-    ConfigurableGesture.PillDoubleTap -> SwipeAction.fromId(settings.pillDoubleTapAction, SwipeAction.None)
     ConfigurableGesture.PillLongPress -> SwipeAction.fromId(settings.longPressAction, SwipeAction.TogglePill)
 }
 
@@ -288,8 +237,6 @@ internal fun saveActionForGesture(
             ConfigurableGesture.ExpandedSwipeDown -> repository?.setSwipeDownAction(action.id)
             ConfigurableGesture.ExpandedSwipeLeft -> repository?.setSwipeLeftAction(action.id)
             ConfigurableGesture.ExpandedSwipeRight -> repository?.setSwipeRightAction(action.id)
-            ConfigurableGesture.PillTap -> repository?.setPillTapAction(action.id)
-            ConfigurableGesture.PillDoubleTap -> repository?.setPillDoubleTapAction(action.id)
             ConfigurableGesture.PillLongPress -> repository?.setLongPressAction(action.id)
         }
     }

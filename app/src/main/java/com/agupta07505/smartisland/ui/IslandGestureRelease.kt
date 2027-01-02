@@ -190,13 +190,9 @@ private fun TouchState.releaseCollapsed() {
     val fireDirection = if (isPillSwipeEnabled) pillArming.direction else null
 
     if (fireDirection != null) {
-        ui.pendingPillTapJob?.cancel()
-        ui.pendingPillTapJob = null
         pillGestureTriggered = true
         commitPillSwipe(fireDirection, dragAccumulatorX, wiring, runner, ui, scope, maxSlidePx)
     } else if ((isPillSwipeEnabled && crossedOnce) || tapGuard.exceeded) {
-        ui.pendingPillTapJob?.cancel()
-        ui.pendingPillTapJob = null
     } else if (!isHoldRegistered) {
         tapCollapsedPill()
     }
@@ -243,46 +239,7 @@ private fun TouchState.tapCollapsedPill() {
         wiring.actions.idle.dotTap()
     } else if (wiring.view.notifications.isNotEmpty()) {
         // (Shortcuts on an empty island need a hold, i.e. a long press.)
-        dispatchCollapsedPillTap(settings, wiring, runner, ui, scope)
-    }
-}
-
-internal const val PILL_DOUBLE_TAP_WINDOW_MS = 250L
-
-internal fun runPillAction(action: SwipeAction, wiring: IslandWiring, runner: IslandActionRunner) {
-    if (action == SwipeAction.Expand) {
         wiring.actions.expand.toggle()
-    } else {
-        runner.run(action, wiring.view.notifications.getOrNull(wiring.view.selectedIndex))
-    }
-}
-
-internal fun dispatchCollapsedPillTap(
-    settings: com.agupta07505.smartisland.data.SmartIslandSettings,
-    wiring: IslandWiring,
-    runner: IslandActionRunner,
-    ui: IslandInteractionState,
-    scope: CoroutineScope
-) {
-    val singleTap = SwipeAction.fromId(settings.pillTapAction, SwipeAction.Expand)
-    val doubleTap = SwipeAction.fromId(settings.pillDoubleTapAction, SwipeAction.None)
-    // Zero latency when double tap is disabled (the default).
-    if (doubleTap == SwipeAction.None) {
-        runPillAction(singleTap, wiring, runner)
-        return
-    }
-    if (ui.pendingPillTapJob?.isActive == true) {
-        ui.pendingPillTapJob?.cancel()
-        ui.pendingPillTapJob = null
-        runPillAction(doubleTap, wiring, runner)
-        return
-    }
-    ui.pendingPillTapJob = scope.launch {
-        delay(PILL_DOUBLE_TAP_WINDOW_MS)
-        ui.pendingPillTapJob = null
-        if (!wiring.view.expanded && wiring.view.notifications.isNotEmpty()) {
-            runPillAction(singleTap, wiring, runner)
-        }
     }
 }
 

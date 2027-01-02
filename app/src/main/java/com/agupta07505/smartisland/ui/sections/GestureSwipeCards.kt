@@ -59,9 +59,8 @@ internal fun PillSwipeCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            val pillGestures = ConfigurableGesture.entries.filter {
-                it.isPillGesture && !it.isLongPress && !it.isPillTap
-            }
+            val pillGestures = ConfigurableGesture.entries.filter { it.isPillGesture && !it.isLongPress
+                && it != ConfigurableGesture.PillSwipeDown }
             pillGestures.forEachIndexed { index, gesture ->
                 PillGestureRow(
                     gesture = gesture,
@@ -251,9 +250,8 @@ internal fun ExpandedSwipeCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            val expandedGestures = ConfigurableGesture.entries.filter {
-                !it.isPillGesture && !it.isLongPress && !it.isPillTap && it != ConfigurableGesture.ExpandedSwipeDown
-            }
+            val expandedGestures = ConfigurableGesture.entries.filter { !it.isPillGesture && !it.isLongPress
+                && it != ConfigurableGesture.ExpandedSwipeDown }
             expandedGestures.forEachIndexed { index, gesture ->
                 ExpandedGestureRow(
                     gesture = gesture,

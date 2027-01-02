@@ -146,10 +146,9 @@ internal fun executeSwipeAction(
     onSwitchNotification: ((forward: Boolean) -> Boolean)? = null,
     /** Expanded-island sibling switch, returns false when the current card has no sibling. */
     onSwitchSibling: (forward: Boolean) -> Boolean = { false },
-    onTogglePillHidden: () -> Unit = {},
-    playHaptic: Boolean = true
+    onTogglePillHidden: () -> Unit = {}
 ) {
-    if (playHaptic && context != null && swipeNeedsOwnHaptic(action)) {
+    if (context != null && swipeNeedsOwnHaptic(action)) {
         IslandHaptics.play(context, hapticStrength, HapticKind.Swipe)
     }
     when (action) {

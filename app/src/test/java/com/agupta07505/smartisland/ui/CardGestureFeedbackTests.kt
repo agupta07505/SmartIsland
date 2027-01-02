@@ -21,69 +21,31 @@ import org.junit.Test
 
 class LongPressContractTest {
 
-    private fun runnerWith(
-        pillHidden: Boolean = false,
-        onTogglePillHidden: () -> Unit = {},
-        onExpandToggle: () -> Unit = {},
-        onDismiss: () -> Unit = {},
-        onShade: () -> Unit = {}
-    ): IslandActionRunner {
+    private fun runnerWith(onTogglePillHidden: () -> Unit): IslandActionRunner {
+        // the long press reads only the pill toggle: any other action or view value fails the test
         val actions = IslandActions(
-            expand = ExpandActions(onExpandToggle, {}, { false }, {}),
-            card = CardActions({}, {}, null, { false }, { false }, {}, onDismiss, {}),
-            sibling = SiblingActions({ false }, { false }, {}),
+            expand = mockk(),
+            card = mockk(),
+            sibling = mockk(),
             idle = IdleActions({ error("not read") }, { error("not read") }, onTogglePillHidden),
-            pulse = mockk(relaxed = true),
-            system = SystemActions({}, {}, onShade)
+            pulse = mockk(),
+            system = mockk()
         )
-        val view = IslandViewState(
-            settings = com.agupta07505.smartisland.data.SmartIslandSettings.Default,
-            notifications = emptyList(),
-            selectedIndex = 0,
-            expanded = false,
-            cardDepth = com.agupta07505.smartisland.model.CardDepth.First,
-            mediaExpansion = mockk(relaxed = true),
-            readingExpandedText = false,
-            siblingPickerOpen = false,
-            hasIdleStoredCards = false,
-            pillHidden = pillHidden
-        )
-        val wiring = IslandWiring(mutableStateOf(actions), mutableStateOf(view))
+        val wiring = IslandWiring(mutableStateOf(actions), mutableStateOf(mockk<IslandViewState>()))
         return IslandActionRunner(mockk(relaxed = true), wiring)
     }
 
     @Test
     fun longPressDispatch() {
-        var toggled = 0
-        runnerWith(onTogglePillHidden = { toggled++ }).runLongPress(SwipeAction.TogglePill)
-        assertEquals(1, toggled)
+        var toggleToggled = 0
+        runnerWith { toggleToggled++ }.runLongPress(SwipeAction.TogglePill)
+        assertEquals(1, toggleToggled)
 
-        var noneCalls = 0
-        runnerWith(onTogglePillHidden = { noneCalls++ }, onExpandToggle = { noneCalls++ }).runLongPress(SwipeAction.None)
-        assertEquals(0, noneCalls)
-
-        var expanded = 0
-        runnerWith(onExpandToggle = { expanded++ }).runLongPress(SwipeAction.Expand)
-        assertEquals(1, expanded)
-
-        var dismissed = 0
-        runnerWith(onDismiss = { dismissed++ }).runLongPress(SwipeAction.DismissCurrent)
-        assertEquals(1, dismissed)
-
-        var shade = 0
-        runnerWith(onShade = { shade++ }).runLongPress(SwipeAction.NotificationShade)
-        assertEquals(1, shade)
-
-        // When user hid the pill, long press always unhides regardless of configured action.
-        var unhid = 0
-        var dismissedWhileHidden = 0
-        runnerWith(
-            pillHidden = true,
-            onTogglePillHidden = { unhid++ },
-            onDismiss = { dismissedWhileHidden++ }
-        ).runLongPress(SwipeAction.DismissAll)
-        assertEquals(1, unhid)
-        assertEquals(0, dismissedWhileHidden)
+        for (action in SwipeAction.values().filter { it != SwipeAction.TogglePill }) {
+            var callbacksToggled = 0
+            runnerWith { callbacksToggled++ }.runLongPress(action)
+            assertEquals("long press with $action must not toggle the pill", 0, callbacksToggled)
+        }
     }
 
     @Test

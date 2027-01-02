@@ -342,8 +342,6 @@ internal fun SmartIslandSettings.readJsonGestures(r: BackupReader): SmartIslandS
         pillSwipeDownAction = obj.optString("pillSwipeDownAction", defaults.pillSwipeDownAction),
         pillSwipeLeftAction = obj.optString("pillSwipeLeftAction", defaults.pillSwipeLeftAction),
         pillSwipeRightAction = obj.optString("pillSwipeRightAction", defaults.pillSwipeRightAction),
-        pillTapAction = obj.optString("pillTapAction", defaults.pillTapAction),
-        pillDoubleTapAction = obj.optString("pillDoubleTapAction", defaults.pillDoubleTapAction),
         longPressAction = obj.optString("longPressAction", defaults.longPressAction)
     )
 }

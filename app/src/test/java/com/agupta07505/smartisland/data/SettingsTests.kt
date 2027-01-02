@@ -323,13 +323,6 @@ class SmartIslandSettingsTest {
         // a backup made before the setting existed keeps the default
         val old = """{"settings": {"enableSwipeActions": true}}"""
         assertEquals("TogglePill", SmartIslandSettings.fromJson(old).longPressAction)
-        assertEquals("Expand", SmartIslandSettings.fromJson(old).pillTapAction)
-        assertEquals("None", SmartIslandSettings.fromJson(old).pillDoubleTapAction)
-
-        val customTaps = SmartIslandSettings(pillTapAction = "PlayPause", pillDoubleTapAction = "Expand")
-        val restoredTaps = SmartIslandSettings.fromJson(customTaps.toJson(appVersion = "1"))
-        assertEquals("PlayPause", restoredTaps.pillTapAction)
-        assertEquals("Expand", restoredTaps.pillDoubleTapAction)
     }
 
     @Test
