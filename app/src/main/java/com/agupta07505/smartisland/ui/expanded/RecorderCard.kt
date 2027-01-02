@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import com.agupta07505.smartisland.ui.rememberScreenInteractive
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +61,8 @@ import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.ui.formatRecordingTime
 import com.agupta07505.smartisland.ui.rememberRecordingSeconds
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /** Shared expanded card for screen and audio recorders. */
 @Composable
@@ -152,11 +155,12 @@ private class RecorderPulse(val alpha: Float, val scale: Float)
 
 @Composable
 private fun rememberRecorderPulse(): RecorderPulse {
-    // No pulse while the card waits collapsed (pre-composed)
+    // No pulse while the card waits collapsed (pre-composed) or the screen is off
     val cardShown = LocalCardShown.current
+    val screenOn = rememberScreenInteractive()
     var pulseAlpha = 0.95f
     var pulseScale = 1f
-    if (cardShown) {
+    if (cardShown && screenOn) {
         val pulse = rememberInfiniteTransition(label = "recorderPulse")
         val alphaAnim by pulse.animateFloat(
             initialValue = 0.3f,
@@ -243,7 +247,7 @@ private fun RowScope.RecorderTexts(
         Spacer(Modifier.height(2.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = if (isPaused) "Paused • " else "$statusLabel • ",
+                text = if (isPaused) stringResource(R.string.rec_paused_prefix) else "$statusLabel • ",
                 color = LocalIslandPalette.current.textMuted,
                 fontSize = 12.sp
             )
@@ -278,7 +282,7 @@ private fun RecorderToggleButton(
     ) {
         Icon(
             imageVector = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            contentDescription = toggleAction.title.ifBlank { if (isPaused) "Resume" else "Pause" },
+            contentDescription = toggleAction.title.ifBlank { if (isPaused) stringResource(R.string.media_resume) else stringResource(R.string.media_pause) },
             tint = LocalIslandPalette.current.text,
             modifier = Modifier.size(20.dp)
         )

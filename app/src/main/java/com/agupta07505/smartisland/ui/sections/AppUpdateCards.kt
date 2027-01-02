@@ -134,7 +134,7 @@ private fun InstalledVersionRow(currentVersion: String) {
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
         ) {
             Text(
-                text = "Installed",
+                text = stringResource(R.string.update_installed),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
@@ -156,7 +156,7 @@ private fun UpdateStatusRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            SettingsDescription("Update Status")
+            SettingsDescription(stringResource(R.string.update_status_title))
             UpdateStatusText(updateStatus = updateStatus)
         }
 
@@ -173,7 +173,7 @@ private fun UpdateStatusText(updateStatus: UpdateCheckStatus) {
     when (updateStatus) {
         is UpdateCheckStatus.Idle -> {
             Text(
-                text = "Ready to check",
+                text = stringResource(R.string.update_ready_to_check),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -218,7 +218,7 @@ private fun UpdateStatusText(updateStatus: UpdateCheckStatus) {
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    text = "Update Available: ${updateStatus.release.tagName}",
+                    text = stringResource(R.string.update_available, updateStatus.release.tagName),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -236,7 +236,7 @@ private fun UpdateStatusText(updateStatus: UpdateCheckStatus) {
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
                 )
-                SettingsDescription("Offline Mode (Network Checks Disabled)")
+                SettingsDescription(stringResource(R.string.update_offline_mode))
             }
         }
         is UpdateCheckStatus.Error -> {
@@ -286,7 +286,7 @@ private fun CheckUpdatesButton(
             }
             Icon(
                 imageVector = Icons.Rounded.Refresh,
-                contentDescription = "Check",
+                contentDescription = stringResource(R.string.update_check_cd),
                 modifier = iconModifier
             )
             Text(
@@ -318,13 +318,13 @@ private fun NewVersionBanner(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "New Version ${updateStatus.release.tagName}",
+                    text = stringResource(R.string.update_new_version, updateStatus.release.tagName),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 if (updateStatus.release.publishedAt.isNotBlank()) {
-                    HintText("Released ${updateStatus.release.publishedAt.take(10)}")
+                    HintText(stringResource(R.string.update_released, updateStatus.release.publishedAt.take(10)))
                 }
             }
 

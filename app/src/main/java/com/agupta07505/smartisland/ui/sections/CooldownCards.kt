@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.ui.localizedLabel
 import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupCard
 import androidx.compose.animation.AnimatedVisibility
@@ -249,12 +250,12 @@ private fun CooldownSystemEventsBlock(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = event.shortLabel,
+                        text = localizedLabel(event.shortLabel),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    HintText(event.label)
+                    HintText(localizedLabel(event.label))
                 }
                 FilterChip(
                     selected = inCooldown,

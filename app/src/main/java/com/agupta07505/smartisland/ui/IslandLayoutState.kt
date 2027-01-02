@@ -156,7 +156,8 @@ internal fun rememberIslandLayout(
         screenCenter, expandedWidth, expandedHeight, configuration
     )
     val alphaMs = springs.alphaMs
-    val isHiding = userHidden || (settings.autoHidePill && isAutoHidden)
+    val hideIdleFully = settings.idleCutout && settings.hideCompletelyWhenIdle
+    val isHiding = userHidden || (settings.autoHidePill && isAutoHidden) || hideIdleFully
     val sinks = HideSink.applies(isLandscape, settings.enableNotchMode, edgeStyle)
     val hidingAlphaState = rememberHidingAlpha(isHiding, animSpeed, alphaMs, sinks)
     val pillBackgroundColor = Color(settings.islandSurfaceColor)

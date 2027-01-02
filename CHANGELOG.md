@@ -4,6 +4,40 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [Unreleased]
+
+## [7.9.3] - 2027-01-02
+
+### Added
+- **Turkish localization (`#190`)**: added full Turkish (`tr`) string resources in `values-tr`, registered `tr` in `localeFilters` and `locales_config.xml`, extracted remaining hardcoded UI strings into resources, and listed Turkish in `README.md`.
+- **Native expanded background blur (Beta)**: added Android 12+ (API 31+) cross-window blur behind the expanded island via `OverlayBlurWindow` (`Window.setBackgroundBlurRadius`) with a live `isCrossWindowBlurEnabled` listener and no extra permissions or `MediaProjection`.
+  - Unified **Expanded Blur** mode selector (**Off / Background / Card / Both**) with radius sliders, **Blur Surface Opacity**, **Notification Card Backdrop** and **Music Artwork Background** toggles, and pure **Background** mode that suppresses inner card/music backdrop layers.
+  - Defaults to **Off**, applies recommended defaults (`40dp` radius, `60%` opacity, Light expanded theme) on first enable, and displays a localized Beta performance warning across all 6 locales.
+- **Two cutouts beside the open card**: with three or more events, the expanded island again shows two other events at once, the pill on the collapsed cutout's spot and a round bubble beside it (portrait, notch mode, landscape classic and the landscape edge layout). With two events the single cutout is unchanged.
+  - Each cutout keeps its event while the island stays open, and a tap swap lands the outgoing card on the cutout that was tapped, so the cutout shows what just landed on it (`CutoutSlots.kt`).
+  - A bubble that was merged into the pill fades and scales in together with the pill instead of popping in; in the edge layout the second bubble grows in as the first one glides onto the pill's spot.
+  - The bubble beside the pill moves aside while a pulse grows that pill over an open card.
+- **Behavior toggles**: added `volumeOnlyOnKeyPress` to ignore automatic per-app volume changes (`#200`), `hideCompletelyWhenIdle` (`#206`), and `compactNotificationArrival` to disable wide arrival pulses (`#194`).
+
+### Fixed
+- **Alarms & shade protection (`#73`)**: protected alarms (`CATEGORY_ALARM` / `TimerStopwatchParser.isAlarm`) regardless of `IslandMode` (including `IncomingCall`) and skipped shade suppression on third-party `FLAG_GROUP_SUMMARY` notifications with protected alarms or full-screen intents.
+- **Hidden pill & auto-hide (`#104`, `#125`, `#140`, `#166`)**: kept user-hidden cutouts touchable (min `40x28dp`) with long-press unhide while bypassing `opensApps`/`onGlyph`; only revealed auto-hidden pills on new keys (including track/volume changes) or user card switches; prevented Hotspot, Flashlight, Navigation, and Live Activity alerts from auto-hiding.
+- **Notification sound, vibration & replies (`#141`, `#148`, `#171`, `#176`)**: added channel vibration and 180ms vibration handling, improved `MediaPlayer`/`Ringtone` reliability while preserving intentionally silenced channels, and hardened WhatsApp reply and mark-as-read with original `RemoteInput` preservation and BAL-first `PendingIntent` fallbacks.
+- **Live Activities, timers & recording (`#67`, `#70`, `#169`)**: added terminal-status detection, 2-hour stale timeout, and 2-minute terminal linger for stuck Uber/Live Activity cards (excluding demo keys); guarded zero-time ongoing foreground-service timers against flashing "Time's up!" prematurely; allowed paused `RecordingClock` frozen at `0ms` to recover on later posts.
+- **Bluetooth, audio, flashlight & hotspot (`#60`, `#129`, `#138`, `#159`, `#165`, `#202`, `#205`)**: separated exported Bluetooth receivers for Android 13+; filtered strict wearable names/classes, debounced null-address/unchanged-text reconnects, and guarded `device.address` against `SecurityException`; ignored repeated volume keys after MIUI screenshot shortcuts; gated external torch activation during ringing calls (280ms confirmation) and filtered `TorchCallback` by camera ID; added `HotspotStateMonitor.tetherInterfaceUp()` fallback in `HotspotUtil.isOn()`.
+- **Face Unlock, gestures & UI (`#133`, `#145`, `#147`, `#170`, `#179`, `#193`, `#197`, `#198`, `#199`, `#201`, `#206`)**: stopped false red-X unlock animations without Shizuku (`cancelOnTimeout`), ignored generic cancel code `5` and post-unlock rejections, and expanded Face Unlock capture diagnostics; restored the Demo tab and fixed overlapping rows and StudioPage status-bar clipping; resolved music seek-bar vs. expanded-card drag conflicts and `followDrag` tap cancellation; corrected `CameraCutoutDetector` bounds, static-exempt landscape edge pill window sizing, and idle circle squaring; stopped manual weather polling after the initial check and gated infinite animations/media ticker on active screen state.
+- **Status bar & blur polish**: kept the status bar auto-hidden when an expanded card has a bubble beside its pill; eliminated sharp/white rectangular blur edges, inner shadow bleed, and dialog wrapper chrome on translucent cards; exposed `ExpandedBlurGeometry` publicly and resolved `OverlayBlurWindow` lint/test issues.
+- **Crashes & Turkish locale**: sampled oversized album art via two-pass decoding (`MediaArt`), guarded recycled bitmaps, wrapped media/launcher/settings callbacks and `startActivity` calls against crashes, hardened locale-insensitive matching (`Locale.ROOT` + combining-dot stripping) under Turkish locale, and added Turkish `şifre`/`parola` OTP keywords.
+
+### Performance
+- Optimized `OverlayBlurWindow` with reusable ping-pong `GradientDrawable` instances, early-return caching, and skipped bounds/outline updates on pure translations; snapped spring tail (`>= 0.995`) and stepped mid-animation blur radii by `2px` to reduce SurfaceFlinger IPC churn.
+- Removed the redundant duplicate artwork and scrim layer in `MusicArtworkBackdrop` when native blur is off.
+
+### Changed
+- Added automated categorized release notes generation (`.github/workflows/generate_release_notes.py`) with unit tests, and fixed revert handling, subsystem classification, API batching, and contributor formatting.
+- Added GitHub Sponsors funding configuration (`.github/FUNDING.yml`).
+- Bumped application version to `v7.9.3` (`versionCode = 13`).
+
 ## [7.9.2] - 2026-12-13
 
 ### Fixed

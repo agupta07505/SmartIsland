@@ -46,6 +46,7 @@ import com.agupta07505.smartisland.data.LaunchableApp
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.AppShortcutAction
 import com.agupta07505.smartisland.model.CardDepth
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.PagerSelection
@@ -408,7 +409,10 @@ internal fun ExpandedCardPage(
                 onOpenNotification(notification)
             }
     ) {
-        if (settings.enableNotificationBackdrop && notification.mode != IslandMode.Music) {
+        val showBackdrop = settings.enableNotificationBackdrop &&
+            notification.mode != IslandMode.Music &&
+            !ExpandedWindowBlurRules.isBackgroundBlurOnly(settings.windowBlurEnabled, settings.expandedBlurEnabled)
+        if (showBackdrop) {
             NotificationBackdrop(
                 notification = notification,
                 settings = settings,

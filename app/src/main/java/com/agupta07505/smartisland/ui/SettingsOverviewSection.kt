@@ -325,6 +325,7 @@ private fun SystemGroup(
             iconTint = MaterialTheme.colorScheme.secondary,
             value = if (settings.statusBarHidden) {
                 statusBarStateLabel(
+                    context = context,
                     hidden = true,
                     readiness = shizukuReadiness(context),
                     status = statusBarStatus,

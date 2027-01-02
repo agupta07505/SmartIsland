@@ -289,7 +289,10 @@ object UtilityActions {
         val cm = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return
         runCatchingLogged(TAG, "Could not follow the torch") {
             cm.registerTorchCallback(object : CameraManager.TorchCallback() {
-                override fun onTorchModeChanged(cameraId: String, enabled: Boolean) { torchOn = enabled }
+                override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+                    val expected = TorchCapabilities.detect(context)?.cameraId
+                    if (expected == null || cameraId == expected) torchOn = enabled
+                }
             }, main)
             torchCallbackRegistered = true
         }

@@ -315,7 +315,9 @@ private fun PermissionsDetail(
         batteryIgnored = batteryIgnored,
         bluetoothGranted = bluetoothGranted,
         onOverlayClick = {
-            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            runCatching {
+                context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
         },
         onNotificationClick = {
             val detailIntent = Intent("android.settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS").apply {
@@ -325,7 +327,9 @@ private fun PermissionsDetail(
             runCatching {
                 context.startActivity(detailIntent)
             }.onFailure {
-                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                runCatching {
+                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                }
             }
         },
         onBatteryClick = {
@@ -335,7 +339,9 @@ private fun PermissionsDetail(
                         .setData(Uri.parse("package:${context.packageName}"))
                 )
             }.onFailure {
-                context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                runCatching {
+                    context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                }
             }
         },
         onBluetoothClick = onBluetoothClick,

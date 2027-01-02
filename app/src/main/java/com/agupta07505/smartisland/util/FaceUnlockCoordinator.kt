@@ -159,8 +159,9 @@ class FaceUnlockCoordinator(private val out: Output) {
             acceptNow()
             return
         }
+        val wasPendingPresent = presentAt != NONE
         presentAt = now
-        if (!confirm()) {
+        if (!confirm() && !wasPendingPresent) {
             val token = ++unlockToken
             out.later(CONFIRM_GRACE_MS) {
                 if (token == unlockToken && presentAt != NONE && out.isScanning()) {
@@ -242,12 +243,14 @@ class FaceUnlockCoordinator(private val out: Output) {
                 successAt = NONE
                 if (!out.isScanning()) {
                     pendingStartAt = NONE
-                } else if (enabled && !accepted && !appScan) {
+                } else if (enabled && !accepted && !appScan && presentAt == NONE) {
                     rejectNow()
                 }
             }
             FaceUnlockLogEvent.End ->
-                if (enabled && out.isScanning() && !accepted && successAt == NONE) rejectSoon(END_GRACE_MS)
+                if (enabled && out.isScanning() && !accepted && successAt == NONE && presentAt == NONE) {
+                    rejectSoon(END_GRACE_MS)
+                }
         }
     }
 

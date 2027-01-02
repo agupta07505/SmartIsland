@@ -19,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 class CardLinksTest {
     @Test
@@ -261,6 +262,24 @@ class OtpCodesTest {
         assertSame(androidActionApp, (OtpCodes.chipFor(card("Your OTP is 483920", androidActionApp, system = system)) as OtpChip.AppAction).action)
 
         assertNull(OtpCodes.chipFor(card("Your OTP is 483920", action("Copy code")), enabled = false))
+    }
+
+    @Test
+    fun turkishOtpAndCopyActionsMatchRegardlessOfLocale() {
+        val previous = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr"))
+        try {
+            assertEquals("483920", find("Doğrulama kodunuz: 483920"))
+            assertEquals("483920", find("DOĞRULAMA KODUNUZ: 483920"))
+            assertEquals("654321", find("GİRİŞ KODU: 654321"))
+            assertEquals("112233", find("ŞİFRENİZ: 112233"))
+            assertTrue(OtpCodes.isCopyAction(action("Kopyala")))
+            assertTrue(OtpCodes.isCopyAction(action("Kodu kopyala")))
+            assertTrue(OtpCodes.isCopyAction(action("KOPYALA")))
+            assertTrue(OtpCodes.isCopyAction(action("COPY PIN")))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 }
 

@@ -52,6 +52,7 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import com.agupta07505.smartisland.ui.rememberScreenInteractive
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -90,6 +91,7 @@ import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandCommand
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.di.SmartIslandRepositories
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.LyricLine
 import com.agupta07505.smartisland.model.LyricsSync
@@ -97,6 +99,7 @@ import com.agupta07505.smartisland.model.MusicLyricsMatcher
 import com.agupta07505.smartisland.model.NotchCollapseFade
 import com.agupta07505.smartisland.model.TrackLyricsQuery
 import com.agupta07505.smartisland.ui.LocalCardShown
+import com.agupta07505.smartisland.ui.LocalCrossWindowBlurSupported
 import com.agupta07505.smartisland.ui.LocalExpandedAlpha
 import com.agupta07505.smartisland.ui.WavyMusicSeekBar
 import com.agupta07505.smartisland.util.MediaArt
@@ -164,9 +167,10 @@ fun MusicExpanded(
 
     val livePosition = remember(positionMs, controller) { mutableLongStateOf(getEstimatedPosition(positionMs)) }
 
-    // a pre-composed card that waits collapsed (LocalCardShown = false) ticks slowly
+    // a pre-composed card that waits collapsed (LocalCardShown = false) ticks slowly; pause while screen is off
     val cardShown by rememberUpdatedState(LocalCardShown.current)
-    if (localIsPlaying) {
+    val screenOn = rememberScreenInteractive()
+    if (localIsPlaying && screenOn) {
         LaunchedEffect(controller, positionMs) {
             while (true) {
                 if (System.currentTimeMillis() - lastSeekTimeMs[0] > 1500L) {
@@ -222,7 +226,13 @@ fun MusicExpanded(
     }
 
     val mediaSettings = remember(settings) { settings.forMedia() }
-    val blurRadiusDp = if (mediaSettings.expandedBlurEnabled) mediaSettings.expandedBlurRadius else null
+    val backgroundBlurOnly = ExpandedWindowBlurRules.isBackgroundBlurOnly(
+        settings.windowBlurEnabled,
+        settings.expandedBlurEnabled
+    )
+    val blurRadiusDp = if (mediaSettings.expandedBlurEnabled && !backgroundBlurOnly) {
+        mediaSettings.expandedBlurRadius
+    } else null
     val artKey = MediaArt.keyFor(notification, blurRadiusDp)
     // on a track change the title shows up first, the art comes a bit later
     val art by rememberMusicArt(notification, blurRadiusDp, artKey)
@@ -237,7 +247,7 @@ fun MusicExpanded(
     // The app's own icon is only a stand-in for a cover, it shows the placeholder instead
     val coverImage = if (coverArt.hasArtwork && !coverArt.isFallbackIcon) coverArt.image else null
     // Artwork behind the card keeps its own look
-    val showsArtworkBackdrop = settings.enableMusicArtworkBackground && artworkImage != null
+    val showsArtworkBackdrop = settings.enableMusicArtworkBackground && !backgroundBlurOnly && artworkImage != null
     val palette = if (showsArtworkBackdrop) IslandPalette.Dark else LocalIslandPalette.current
 
     val lyricsQuery = remember(
@@ -258,8 +268,17 @@ fun MusicExpanded(
                 .fillMaxWidth()
                 .wrapContentHeight()
         ) {
-            if (settings.enableMusicArtworkBackground && artworkImage != null) {
-                MusicArtworkBackdrop(artworkImage, notchFadeAlpha)
+            if (showsArtworkBackdrop) {
+                val blurSupported = LocalCrossWindowBlurSupported.current
+                val artworkAlpha = ExpandedWindowBlurRules.effectiveMusicArtworkAlpha(
+                    windowBlurEnabled = settings.windowBlurEnabled,
+                    crossWindowBlurSupported = blurSupported
+                )
+                val scrimScale = ExpandedWindowBlurRules.effectiveMusicScrimScale(
+                    windowBlurEnabled = settings.windowBlurEnabled,
+                    crossWindowBlurSupported = blurSupported
+                )
+                MusicArtworkBackdrop(artworkImage, notchFadeAlpha, artworkAlpha, scrimScale)
             }
 
             val resetTimer = { SmartIslandRepositories.notificationRepository(context).resetTimer() }
@@ -268,8 +287,12 @@ fun MusicExpanded(
                 mediaShadeColors(settings, artworkTint, artwork != null, palette.isLight)
             }
             val isExplicit = art.explicit
-            val launcherIcon = remember(notification?.icon) { notification?.icon?.asImageBitmap() }
-            val smallIcon = remember(notification?.smallIcon) { notification?.smallIcon?.asImageBitmap() }
+            val launcherIcon = remember(notification?.icon) {
+                notification?.icon?.takeIf { !it.isRecycled }?.asImageBitmap()
+            }
+            val smallIcon = remember(notification?.smallIcon) {
+                notification?.smallIcon?.takeIf { !it.isRecycled }?.asImageBitmap()
+            }
             val customs = (controls.leftCustom + controls.rightCustom).take(MEDIA_SHADE_MAX_CUSTOM)
             // No labels for streams without a length: the bar cannot seek there either
             val hasDuration = durationMs != null && durationMs > 0
@@ -542,16 +565,22 @@ private fun MusicLyricsRow(
 }
 
 @Composable
-private fun BoxScope.MusicArtworkBackdrop(artworkImage: ImageBitmap, notchFadeAlpha: (() -> Float)?) {
+private fun BoxScope.MusicArtworkBackdrop(
+    artworkImage: ImageBitmap,
+    notchFadeAlpha: (() -> Float)?,
+    artworkAlpha: Float,
+    scrimScale: Float
+) {
     // shell overshoots on its spring, so the backdrop is a bit taller than the card
     Box(modifier = Modifier.matchParentSize().artworkBleed(MEDIA_BACKDROP_BLEED)) {
         Image(
             bitmap = artworkImage,
-            contentDescription = null,
+            contentDescription = stringResource(R.string.cd_album_bg),
             contentScale = ContentScale.Crop,
             filterQuality = FilterQuality.High,
-            modifier = Modifier.matchParentSize()
-                // .blur(18.dp) // softer artwork behind the card
+            modifier = Modifier
+                .matchParentSize()
+                .graphicsLayer { alpha = artworkAlpha }
         )
         Box(
             modifier = Modifier
@@ -559,32 +588,13 @@ private fun BoxScope.MusicArtworkBackdrop(artworkImage: ImageBitmap, notchFadeAl
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_TOP),
-                            Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_BOTTOM)
+                            Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_TOP * scrimScale),
+                            Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_BOTTOM * scrimScale)
                         )
                     )
                 )
         )
     }
-    Image(
-        bitmap = artworkImage,
-        contentDescription = "Album artwork background",
-        contentScale = ContentScale.Crop,
-            filterQuality = FilterQuality.High,
-        modifier = Modifier.matchParentSize()
-    )
-    Box(
-        modifier = Modifier
-            .matchParentSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_TOP),
-                        Color.Black.copy(alpha = MEDIA_SHADE_SCRIM_BOTTOM)
-                    )
-                )
-            )
-    )
     if (notchFadeAlpha != null) {
         Box(
             modifier = Modifier
@@ -655,7 +665,7 @@ private fun MusicTitleRow(
         MusicCover(cover, palette)
         Column(Modifier.weight(1f)) {
             Text(
-                notification?.title?.takeIf { it.isNotBlank() } ?: "Song",
+                notification?.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.media_song),
                 color = palette.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -668,7 +678,7 @@ private fun MusicTitleRow(
             ) {
                 if (isExplicit) ExplicitBadge(palette.textSecondary)
                 Text(
-                    notification?.text?.takeIf { it.isNotBlank() } ?: notification?.appName ?: "Artist",
+                    notification?.text?.takeIf { it.isNotBlank() } ?: notification?.appName ?: stringResource(R.string.media_artist),
                     color = palette.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -753,7 +763,7 @@ private fun MusicControlsRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (controls.hasPrevious) {
-            MediaShadeIconButton(Icons.Rounded.SkipPrevious, "Previous", onClick = {
+            MediaShadeIconButton(Icons.Rounded.SkipPrevious, stringResource(R.string.media_previous), onClick = {
                 resetTimer()
                 if (controller != null) {
                     runCatchingLogged(TAG, "Failed to skipToPrevious") {
@@ -777,7 +787,7 @@ private fun MusicControlsRow(
             resetTimer = resetTimer
         )
         if (controls.hasNext) {
-            MediaShadeIconButton(Icons.Rounded.SkipNext, "Next", onClick = {
+            MediaShadeIconButton(Icons.Rounded.SkipNext, stringResource(R.string.media_next), onClick = {
                 resetTimer()
                 if (controller != null) {
                     runCatchingLogged(TAG, "Failed to skipToNext") {

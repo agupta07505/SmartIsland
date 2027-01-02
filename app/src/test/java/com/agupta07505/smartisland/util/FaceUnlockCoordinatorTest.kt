@@ -288,6 +288,19 @@ class FaceUnlockCoordinatorTest {
     }
 
     @Test
+    fun failureAndEndAfterUserPresentDoNotReject() {
+        faceOnly()
+        c.onScreenOn(locked = true, now = 0)
+        c.onUserPresent(2000)
+        c.onLog(FaceUnlockLogEvent.Failure, 2050)
+        c.onLog(FaceUnlockLogEvent.End, 2060)
+        assertEquals(0, out.rejects)
+        out.runLater()
+        assertEquals(0, out.rejects)
+        assertEquals(1, out.cancels)
+    }
+
+    @Test
     fun anyUnlockAcceptsOnTheUnlockAlone() {
         c.configure(enabled = true, mode = FaceUnlockMode.Any, logAvailable = true)
         c.onScreenOn(locked = true, now = 0)

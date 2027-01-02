@@ -246,4 +246,14 @@ class VolumeProgressTests {
         assertEquals(customColor, perCard.volumeColor)
         assertEquals(customColor, perCard.cardEventColor)
     }
+
+    @Test
+    fun recentKeyPressWindowTracksHardwareVolumePresses() {
+        val tracker = VolumeEventTracker()
+        tracker.captureBaseline(listOf(VolumeSnapshot(AudioManager.STREAM_MUSIC, 5, 0, 15, false)))
+        assertFalse(tracker.hasRecentKeyPress(1_000L))
+        tracker.noteKeyPressed(VolumeDirection.Up, nowMs = 1_000L)
+        assertTrue(tracker.hasRecentKeyPress(1_500L))
+        assertFalse(tracker.hasRecentKeyPress(3_000L))
+    }
 }

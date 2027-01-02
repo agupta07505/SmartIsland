@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.ui.localizedLabel
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -148,7 +149,7 @@ fun AppThemeOptions(
                     row.forEach { (argb, name) ->
                         AccentSwatch(
                             color = argb.toComposeColor(),
-                            name = name,
+                            name = localizedLabel(name),
                             selected = selected == argb,
                             enabled = !usingDynamic,
                             onClick = { onAccentChange(argb) }

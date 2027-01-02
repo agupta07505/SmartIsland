@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.search
 
+import com.agupta07505.smartisland.ui.labelResId
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BugReport
@@ -90,7 +91,6 @@ private class SearchIndexBuilder(val str: (Int) -> String) {
 }
 
 internal fun buildSettingsSearchIndex(
-    showDemoSection: Boolean = false,
     str: (Int) -> String
 ): List<SettingsSearchEntry> {
     val index = SearchIndexBuilder(str)
@@ -108,7 +108,7 @@ internal fun buildSettingsSearchIndex(
     index.addBackupEntries()
     index.addPermissionEntries()
     index.addScreenEntries()
-    if (showDemoSection) index.addDemoEntry()
+    index.addDemoEntry()
     return index.out
 }
 
@@ -116,7 +116,7 @@ private fun SearchIndexBuilder.addEventEntries() {
     IslandEvent.entries.forEach { event ->
         add(
             id = "event.${event.id}",
-            title = event.label,
+            title = labelResId(event.label)?.let(str) ?: event.label,
             target = SearchTarget.Tab(StudioTab.Studio),
             screen = home,
             icon = iconFor(event),
@@ -307,6 +307,21 @@ private fun SearchIndexBuilder.addNotificationRuleEntries() {
         listOf("hide", "idle", "pill", "inactive", "clean", "minimal")
     )
     npToggle(
+        "hide_completely_when_idle", R.string.toggle_hide_completely_idle_title,
+        R.string.toggle_hide_completely_idle_desc,
+        listOf("hide", "completely", "invisible", "dot", "camera hole", "idle", "pill")
+    )
+    npToggle(
+        "compact_notification_arrival", R.string.toggle_compact_notification_arrival_title,
+        R.string.toggle_compact_notification_arrival_desc,
+        listOf("compact", "pulse", "banner", "wide", "ticker", "notification", "arrival")
+    )
+    npToggle(
+        "volume_only_on_key_press", R.string.toggle_volume_only_key_press_title,
+        R.string.toggle_volume_only_key_press_desc,
+        listOf("volume", "button", "key", "per app", "sound assistant", "popup")
+    )
+    npToggle(
         "bluetooth_battery", R.string.toggle_bluetooth_battery_title, R.string.toggle_bluetooth_battery_desc,
         listOf("earbuds", "headphones", "airpods", "bluetooth", "battery level")
     )
@@ -488,9 +503,24 @@ private fun SearchIndexBuilder.addColorEntries() {
         "", listOf("card", "style", "expanded", "look")
     )
     add(
+        "color.window_blur", str(R.string.toggle_window_blur_title), color, colorScreen, Icons.Rounded.Palette,
+        str(R.string.toggle_window_blur_desc),
+            listOf("blur", "behind", "window", "frosted", "glass", "background", "translucent", "opacity", "both", "android 12", "beta")
+    )
+    add(
         "color.blur", str(R.string.toggle_expanded_blur_title), color, colorScreen, Icons.Rounded.Palette,
         str(R.string.toggle_expanded_blur_desc),
-            listOf("blur", "backdrop", "artwork", "album", "live", "frosted", "glass", "behind", "card", "off")
+            listOf("blur", "backdrop", "artwork", "album", "live", "frosted", "glass", "behind", "card", "both", "off", "beta")
+    )
+    add(
+        "color.notification_backdrop", str(R.string.toggle_notification_backdrop_title), color, colorScreen,
+        Icons.Rounded.Palette, str(R.string.toggle_notification_backdrop_desc),
+        listOf("backdrop", "scrim", "dim", "notification", "card", "blur", "glass", "translucent")
+    )
+    add(
+        "color.music_artwork_backdrop", str(R.string.toggle_music_artwork_bg_title), color, colorScreen,
+        Icons.Rounded.Palette, str(R.string.toggle_music_artwork_bg_desc),
+        listOf("music", "album", "artwork", "background", "backdrop", "blur", "glass", "translucent")
     )
     add(
         "color.media_look", str(R.string.media_look_title), color, colorScreen, Icons.Rounded.Palette,

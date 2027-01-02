@@ -40,6 +40,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.SmartIslandSettings
+import com.agupta07505.smartisland.model.CutoutSlotPlan
+import com.agupta07505.smartisland.model.CutoutSlots
 import com.agupta07505.smartisland.model.EdgeCamera
 import com.agupta07505.smartisland.model.EdgePillLayoutMath
 import com.agupta07505.smartisland.model.EdgePillRules
@@ -50,7 +52,7 @@ import com.agupta07505.smartisland.model.NotchCompanionPlan
 import com.agupta07505.smartisland.model.PILL_SPRING_DAMPING
 import com.agupta07505.smartisland.model.PILL_SPRING_STIFFNESS
 import com.agupta07505.smartisland.model.SwipeAction
-import com.agupta07505.smartisland.model.notchCompanionPlan
+import com.agupta07505.smartisland.model.notchCompanionPick
 import com.agupta07505.smartisland.util.AnimationSpeed
 import com.agupta07505.smartisland.util.HapticKind
 import com.agupta07505.smartisland.util.HapticStrength
@@ -87,9 +89,20 @@ internal fun BoxScope.EdgePillOverlay(
     val edgeActive = edgeSurface.active
     val edgePillOwnsSurface = edgeSurface.ownsSurface
     val edgeShellSurface = edgeSurface.shellSurface
-    // The companions follow the compact mode's rules (the notch mode's plan)
-    val edgePlan = if (edgeCardsAway) NotchCompanionPlan.None
-    else notchCompanionPlan(edgeLayerNotifications, edgeLayerIndex, expanded)
+    // The companions follow the compact mode's rules (the notch mode's plan). While the island stays open each cutout
+    // keeps its event, and a card a tap swap sends off lands on the cutout that was tapped
+    val edgeSlots = remember { arrayOfNulls<CutoutSlots>(1) }
+    val edgePlan = if (edgeCardsAway) {
+        edgeSlots[0] = null
+        NotchCompanionPlan.None
+    } else {
+        val pick = notchCompanionPick(
+            edgeLayerNotifications, edgeLayerIndex, expanded, edgeSlots[0],
+            CutoutSlotPlan.spotOf(if (ui.tapSwapActive) ui.tapSwapCutoutId else 0)
+        )
+        edgeSlots[0] = pick.slots
+        pick.plan
+    }
     val edgeNeedsBubble = edgePlan.earShown || edgePlan.pillStays
     val edgeLayout = remember(edgeCamera, edgeNeedsBubble) {
         EdgePillLayoutMath.compute(

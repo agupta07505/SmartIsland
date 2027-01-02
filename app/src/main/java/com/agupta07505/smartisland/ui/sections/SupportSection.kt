@@ -60,7 +60,7 @@ fun SupportSection() {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland"))
                         runCatchingLogged(TAG, "Failed to open Star on GitHub link") {
                             context.startActivity(intent)
-                        } ?: context.showToast("Cannot open link")
+                        } ?: context.showToast(context.getString(R.string.link_cannot_open))
                     }
                 )
                 SettingsDivider(0.25f)
@@ -73,7 +73,7 @@ fun SupportSection() {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://telegram.me/SmartIslandApp"))
                         runCatchingLogged(TAG, "Failed to open Telegram Community link") {
                             context.startActivity(intent)
-                        } ?: context.showToast("Cannot open link")
+                        } ?: context.showToast(context.getString(R.string.link_cannot_open))
                     }
                 )
                 SettingsDivider(0.25f)
@@ -87,7 +87,7 @@ fun SupportSection() {
                             Uri.parse("https://github.com/agupta07505/SmartIsland/issues/new?template=feature_request.md"))
                         runCatchingLogged(TAG, "Failed to open Feature Request link") {
                             context.startActivity(intent)
-                        } ?: context.showToast("Cannot open link")
+                        } ?: context.showToast(context.getString(R.string.link_cannot_open))
                     }
                 )
                 SettingsDivider(0.25f)
@@ -101,7 +101,7 @@ fun SupportSection() {
                             Uri.parse("https://github.com/agupta07505/SmartIsland/issues/new?template=bug_report.md"))
                         runCatchingLogged(TAG, "Failed to open Bug Report link") {
                             context.startActivity(intent)
-                        } ?: context.showToast("Cannot open link")
+                        } ?: context.showToast(context.getString(R.string.link_cannot_open))
                     }
                 )
                 SettingsDivider(0.25f)
@@ -115,7 +115,7 @@ fun SupportSection() {
                             Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/LICENSE"))
                         runCatchingLogged(TAG, "Failed to open License link") {
                             context.startActivity(intent)
-                        } ?: context.showToast("Cannot open link")
+                        } ?: context.showToast(context.getString(R.string.link_cannot_open))
                     }
                 )
             }

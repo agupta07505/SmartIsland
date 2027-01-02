@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.ui.glass.Card
 import com.agupta07505.smartisland.util.SelectionToolbarLog
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /**
  * The log of the text selection toolbar issue, apart from the main diagnostic log: long-press a text in the island (or
@@ -60,7 +62,7 @@ fun SelectionToolbarLogSection() {
                 ?: error("no output stream")
         }
         context.showToast(
-            if (ok.isSuccess) "Log exported" else "Export failed: ${ok.exceptionOrNull()?.localizedMessage}",
+            if (ok.isSuccess) context.getString(R.string.log_exported) else context.getString(R.string.log_export_failed, ok.exceptionOrNull()?.localizedMessage),
             long = true
         )
     }
@@ -71,24 +73,22 @@ fun SelectionToolbarLogSection() {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Selection toolbar log",
+                text = stringResource(R.string.seltool_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "Always on, no recording switch needed. Long-press text in the island and in the reply " +
-                    "box, then come back here. Each line shows one step of the toolbar: asked for by the text, " +
-                    "handed to the island, placed on screen. Send it in with the toolbar issue.",
+                text = stringResource(R.string.seltool_desc),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "${lines.size} lines",
+                text = stringResource(R.string.seltool_lines, lines.size),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = if (lines.isEmpty()) "Nothing logged yet." else lines.joinToString("\n"),
+                text = if (lines.isEmpty()) stringResource(R.string.seltool_empty) else lines.joinToString("\n"),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 lineHeight = 13.sp,
@@ -102,13 +102,13 @@ fun SelectionToolbarLogSection() {
                 Button(onClick = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                     clipboard?.setPrimaryClip(ClipData.newPlainText("Selection toolbar log", SelectionToolbarLog.asText()))
-                    context.showToast("Log copied")
-                }) { Text("Copy") }
+                    context.showToast(context.getString(R.string.log_copied))
+                }) { Text(stringResource(R.string.selection_copy)) }
                 OutlinedButton(onClick = {
                     val stamp = fileTimestamp()
                     exportLauncher.launch("smartisland_selection_toolbar_$stamp.txt")
-                }) { Text("Export") }
-                OutlinedButton(onClick = { SelectionToolbarLog.clear() }) { Text("Clear") }
+                }) { Text(stringResource(R.string.log_export)) }
+                OutlinedButton(onClick = { SelectionToolbarLog.clear() }) { Text(stringResource(R.string.log_clear)) }
             }
         }
     }

@@ -28,7 +28,9 @@ object FaceIdController {
         val direct: Boolean = false,
         val style: Style = Style.Square,
         /** False until the system's real scan start, blinking begins once true. */
-        val anchored: Boolean = true
+        val anchored: Boolean = true,
+        /** True when no system log is available: a timeout closes quietly instead of showing a false failure cross. */
+        val cancelOnTimeout: Boolean = false
     ) {
         val active: Boolean get() = phase != Phase.Idle
     }
@@ -40,13 +42,17 @@ object FaceIdController {
         accepted: Boolean = false,
         waitMs: Int = DEMO_WAIT_MS,
         style: Style = Style.Square,
-        anchored: Boolean = true
+        anchored: Boolean = true,
+        cancelOnTimeout: Boolean = false
     ) {
-        _state.update { State(Phase.Scanning, it.session + 1, accepted, waitMs, style = style, anchored = anchored) }
+        _state.update {
+            State(Phase.Scanning, it.session + 1, accepted, waitMs, style = style, anchored = anchored,
+                cancelOnTimeout = cancelOnTimeout)
+        }
     }
 
-    fun startForUnlock(style: Style = Style.Square, waitMs: Int = REAL_WAIT_MS) =
-        start(accepted = false, waitMs = waitMs, style = style)
+    fun startForUnlock(style: Style = Style.Square, waitMs: Int = REAL_WAIT_MS, cancelOnTimeout: Boolean = false) =
+        start(accepted = false, waitMs = waitMs, style = style, cancelOnTimeout = cancelOnTimeout)
 
     fun startForApp(style: Style = Style.Square, anchored: Boolean = true) =
         start(accepted = false, waitMs = APP_WAIT_MS, style = style, anchored = anchored)

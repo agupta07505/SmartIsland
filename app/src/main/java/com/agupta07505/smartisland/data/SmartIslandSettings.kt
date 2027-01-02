@@ -89,6 +89,9 @@ data class SmartIslandSettings(
     val disabledSoundPackages: Set<String> = emptySet(),
     val disabledEvents: Set<String> = emptySet(),
     val hideWhenIdle: Boolean = false,
+    val hideCompletelyWhenIdle: Boolean = false,
+    val compactNotificationArrival: Boolean = false,
+    val volumeOnlyOnKeyPress: Boolean = false,
     val autoHidePill: Boolean = false,
     val autoHideTimeoutSeconds: Int = 5,
     val notificationAutoClearSeconds: Int = DEFAULT_NOTIF_AUTO_CLEAR_SECONDS,
@@ -98,8 +101,11 @@ data class SmartIslandSettings(
     val showSuggestedReplies: Boolean = false,
     val showCopyCodeChip: Boolean = true,
     val enableShadow: Boolean = true,
-    val expandedBlurEnabled: Boolean = true,
+    val expandedBlurEnabled: Boolean = false,
     val expandedBlurRadius: Float = 24f,
+    val windowBlurEnabled: Boolean = false,
+    val windowBlurRadius: Float = DEFAULT_WINDOW_BLUR,
+    val windowBlurOpacity: Float = DEFAULT_WINDOW_BLUR_OPACITY,
     val mediaBlurEnabled: Boolean = false,
     val mediaBlurRadius: Float = 24f,
     val mediaOpacity: Float = 1f,
@@ -124,7 +130,6 @@ data class SmartIslandSettings(
     val notificationCooldownExcludedPackages: Set<String> = emptySet(),
     val notificationCooldownSystemEvents: Set<String> = emptySet(),
     val developerModeEnabled: Boolean = true,
-    val showDemoSection: Boolean = false,
     val recordLogs: Boolean = false,
     val faceUnlockMode: String = "face_only",
     val faceIdStyle: String = "square_tick",
@@ -448,7 +453,12 @@ data class SmartIslandSettings(
     )
 
     val expandedBlurMode: ExpandedBlurMode
-        get() = if (expandedBlurEnabled) ExpandedBlurMode.Card else ExpandedBlurMode.Off
+        get() = when {
+            windowBlurEnabled && expandedBlurEnabled -> ExpandedBlurMode.Both
+            windowBlurEnabled -> ExpandedBlurMode.Background
+            expandedBlurEnabled -> ExpandedBlurMode.Card
+            else -> ExpandedBlurMode.Off
+        }
 
     fun forMedia(): SmartIslandSettings = copy(
         opacity = mediaOpacity,
@@ -567,6 +577,10 @@ data class SmartIslandSettings(
         const val MIN_CIRCLE_OPACITY = 0f
         const val MIN_EXPANDED_BLUR = 4f
         const val MAX_EXPANDED_BLUR = 60f
+        const val DEFAULT_WINDOW_BLUR = 40f
+        const val MIN_WINDOW_BLUR = 4f
+        const val MAX_WINDOW_BLUR = 60f
+        const val DEFAULT_WINDOW_BLUR_OPACITY = 0.6f
         const val MIN_GRADIENT_STRENGTH = 0.1f
         const val MAX_GRADIENT_STRENGTH = 1f
         const val MAX_OPACITY = 1f
@@ -620,4 +634,4 @@ data class SmartIslandSettings(
         fun fromJson(jsonString: String): SmartIslandSettings = settingsFromJson(jsonString)
     }
 }
-enum class ExpandedBlurMode { Off, Card }
+enum class ExpandedBlurMode { Off, Background, Card, Both }

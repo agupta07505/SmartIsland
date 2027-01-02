@@ -53,6 +53,8 @@ import com.agupta07505.smartisland.util.NavigationCardText
 import com.agupta07505.smartisland.util.NavigationParser
 import com.agupta07505.smartisland.util.TurnDirection
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun NavigationExpanded(
@@ -107,7 +109,7 @@ private fun NavigationHeaderRow(notification: IslandNotification?, card: Navigat
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = notification?.appName ?: "Google Maps",
+                text = notification?.appName ?: stringResource(R.string.nav_google_maps),
                 color = LocalIslandPalette.current.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -116,7 +118,7 @@ private fun NavigationHeaderRow(notification: IslandNotification?, card: Navigat
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = card.eta.ifEmpty { "Turn-by-turn guidance" },
+                text = card.eta.ifEmpty { stringResource(R.string.nav_guidance) },
                 color = LocalIslandPalette.current.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

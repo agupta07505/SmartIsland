@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandNotification
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /** Mic glyph, timer and the recorder's own Pause / Resume and Stop buttons. */
 @Composable
@@ -28,8 +30,8 @@ fun AudioRecordingExpanded(
         bottomPadding = bottomPadding,
         onCollapse = onCollapse,
         accent = Color(settings.screenRecordingColor),
-        defaultTitle = "Audio recording",
-        statusLabel = "Audio recording",
+        defaultTitle = stringResource(R.string.rec_audio),
+        statusLabel = stringResource(R.string.rec_audio),
         leadingIcon = Icons.Rounded.Mic
     )
 }

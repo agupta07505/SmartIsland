@@ -120,7 +120,7 @@ internal fun HistoryDialogs(
                     if (selectedFilterPackage == targetApp.packageName) {
                         selectedFilterPackage = null
                     }
-                    context.showToast("Deleted $deleted notifications from ${targetApp.appName}")
+                    context.showToast(context.getString(R.string.history_deleted_toast, deleted, targetApp.appName))
                 }
                 packageToDeleteConfirm = null
             },
@@ -255,7 +255,7 @@ private fun HistoryListDialog(
                 )
             }
             IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = "Close", modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.info_dialog_close), modifier = Modifier.size(18.dp))
             }
         }
 
@@ -282,7 +282,7 @@ private fun AppFilterDialog(
     HistoryListDialog(
         icon = Icons.Rounded.FilterList,
         title = stringResource(R.string.filter_by_app),
-        hint = "Select an app to view its notifications, or choose All Apps to see all logs together.",
+        hint = stringResource(R.string.history_pick_app_hint),
         onDismiss = onDismiss
     ) {
         item(key = "filter_dialog_all_apps") {
@@ -331,7 +331,7 @@ private fun FilterOptionCard(
 private fun SelectedCheck() {
     Icon(
         Icons.Rounded.Check,
-        contentDescription = "Selected",
+        contentDescription = stringResource(R.string.cd_selected),
         tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier.size(20.dp)
     )
@@ -418,8 +418,8 @@ private fun DeleteByAppDialog(
 ) {
     HistoryListDialog(
         icon = Icons.Rounded.Apps,
-        title = "Delete by App",
-        hint = "Select an app to filter or delete all recorded notification logs for that app.",
+        title = stringResource(R.string.btn_delete_app_history),
+        hint = stringResource(R.string.history_delete_app_hint),
         onDismiss = onDismiss
     ) {
         items(appSummaries, key = { it.packageName }) { app ->
@@ -452,7 +452,7 @@ private fun DeleteByAppDialog(
                     ) {
                         Icon(
                             Icons.Rounded.Delete,
-                            contentDescription = "Delete all from ${app.appName}",
+                            contentDescription = stringResource(R.string.cd_delete_all_from, app.appName),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(18.dp)
                         )
@@ -487,7 +487,7 @@ private fun NotificationDetailDialog(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
             )
-            SettingsGroupTitle("Message Inspection Details")
+            SettingsGroupTitle(stringResource(R.string.history_inspect_title))
         }
 
         SettingsDivider()
@@ -499,26 +499,26 @@ private fun NotificationDetailDialog(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            DetailFieldItem(label = "Application", value = "${entry.appName} (${entry.packageName})")
+            DetailFieldItem(label = stringResource(R.string.history_field_application), value = "${entry.appName} (${entry.packageName})")
             if (entry.title.isNotBlank()) {
-                DetailFieldItem(label = "Title", value = entry.title)
+                DetailFieldItem(label = stringResource(R.string.history_field_title), value = entry.title)
             }
             if (entry.text.isNotBlank()) {
-                DetailFieldItem(label = "Text Content", value = entry.text)
+                DetailFieldItem(label = stringResource(R.string.history_field_text), value = entry.text)
             }
             if (!entry.subText.isNullOrBlank()) {
-                DetailFieldItem(label = "SubText", value = entry.subText)
+                DetailFieldItem(label = stringResource(R.string.history_field_subtext), value = entry.subText)
             }
-            DetailFieldItem(label = "Received Time", value = fullDateFormatted)
+            DetailFieldItem(label = stringResource(R.string.history_field_received), value = fullDateFormatted)
             if (!entry.category.isNullOrBlank()) {
-                DetailFieldItem(label = "Category", value = entry.category)
+                DetailFieldItem(label = stringResource(R.string.history_field_category), value = entry.category)
             }
             if (!entry.channelId.isNullOrBlank()) {
-                DetailFieldItem(label = "Channel ID", value = entry.channelId)
+                DetailFieldItem(label = stringResource(R.string.history_field_channel), value = entry.channelId)
             }
-            DetailFieldItem(label = "Island Mode", value = entry.mode)
+            DetailFieldItem(label = stringResource(R.string.history_field_mode), value = entry.mode)
             if (entry.actionTitles.isNotEmpty()) {
-                DetailFieldItem(label = "Action Buttons", value = entry.actionTitles.joinToString(", "))
+                DetailFieldItem(label = stringResource(R.string.history_field_actions), value = entry.actionTitles.joinToString(", "))
             }
         }
 
@@ -539,14 +539,14 @@ private fun NotificationDetailDialog(
                 ) {
                     Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Delete Log")
+                    Text(stringResource(R.string.history_delete_log))
                 }
 
                 Button(
                     onClick = onDismiss,
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("Close")
+                    Text(stringResource(R.string.info_dialog_close))
                 }
             }
 
@@ -557,7 +557,7 @@ private fun NotificationDetailDialog(
             ) {
                 Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Delete All from ${entry.appName}", fontSize = 12.sp)
+                Text(stringResource(R.string.history_delete_all_from, entry.appName), fontSize = 12.sp)
             }
         }
     }

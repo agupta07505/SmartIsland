@@ -31,6 +31,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 class CallCardRulesTest {
 
@@ -82,6 +83,20 @@ class CallConnectingTextTest {
         assertEquals("Ringing...", CallStyleExtras.connectingStatusOf(listOf("Abungo", "Ringing...")))
         assertEquals("Dialing", CallStyleExtras.connectingStatusOf(listOf("Dialing")))
         assertNull(CallStyleExtras.connectingStatusOf(listOf("Ongoing call", "00:19")))
+    }
+
+    @Test
+    fun connectingTextHandlesTurkishAndUppercaseUnderTurkishLocale() {
+        val previous = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr"))
+        try {
+            assertTrue(CallStyleExtras.textLooksConnecting("Aranıyor…"))
+            assertTrue(CallStyleExtras.textLooksConnecting("Çalıyor..."))
+            assertTrue(CallStyleExtras.textLooksConnecting("RINGING"))
+            assertTrue(CallStyleExtras.textLooksConnecting("DIALING"))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 }
 

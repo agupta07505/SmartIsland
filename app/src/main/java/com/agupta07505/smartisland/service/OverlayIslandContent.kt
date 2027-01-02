@@ -27,13 +27,18 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
+import com.agupta07505.smartisland.ui.ExpandedBlurGeometry
 import com.agupta07505.smartisland.ui.IslandViewModel
 import com.agupta07505.smartisland.ui.OverlayIsland
 import com.agupta07505.smartisland.ui.expanded.LocalReorderPinnedApps
 import com.agupta07505.smartisland.ui.islandTextFamily
 import com.agupta07505.smartisland.util.CameraCutoutDetector
 import com.agupta07505.smartisland.util.CutoutAdjust
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+private val NoWindowBlurSupported: StateFlow<Boolean> = MutableStateFlow(false).asStateFlow()
 
 /**
  * Compose content of the island window: the island's font, the fade and ring shown while a cutout slider is dragged
@@ -50,8 +55,11 @@ internal fun OverlayIslandContent(
     launcher: OverlayAppLauncher,
     onReorderPinnedApps: (List<String>) -> Unit,
     onOpenNotificationShade: () -> Unit,
+    crossWindowBlurSupported: StateFlow<Boolean> = NoWindowBlurSupported,
+    onExpandedBlurGeometry: (ExpandedBlurGeometry?) -> Unit = {},
 ) {
     val fullWidth by isTouchableRegionSupported.collectAsState()
+    val blurSupported by crossWindowBlurSupported.collectAsState()
     val fontSettings by viewModel.settings.collectAsState()
     val islandFont = remember(
         fontSettings.islandFont, fontSettings.fontMixEnabled,
@@ -104,7 +112,10 @@ internal fun OverlayIslandContent(
                     onAppAction = { packageName, action -> launcher.launchAppAction(packageName, action) },
                     onOpenFloatingWindow = { launcher.openCurrentNotificationInFloatingWindow() },
                     onOpenNotificationShade = onOpenNotificationShade,
-                    isFullWidth = fullWidth
+                    isFullWidth = fullWidth,
+                    crossWindowBlurSupported = blurSupported,
+                    blurVisibilityAlpha = { adjustAlpha },
+                    onExpandedBlurGeometry = onExpandedBlurGeometry
                 )
             }
         }

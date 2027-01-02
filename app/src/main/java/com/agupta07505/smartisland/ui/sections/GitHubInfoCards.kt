@@ -88,7 +88,7 @@ internal fun ChangelogsHeader(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.Article,
-                    contentDescription = "Changelogs",
+                    contentDescription = stringResource(R.string.cd_changelogs),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -109,7 +109,7 @@ internal fun ChangelogsHeader(
         )
         Icon(
             imageVector = if (isChangelogsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-            contentDescription = if (isChangelogsExpanded) "Collapse" else "Expand",
+            contentDescription = if (isChangelogsExpanded) stringResource(R.string.cd_collapse) else stringResource(R.string.cd_expand),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -138,7 +138,7 @@ internal fun ColumnScope.ChangelogsList(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Tap 'Check for updates' to fetch the latest release notes & changelogs.",
+                        text = stringResource(R.string.changelogs_tap_to_check),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(12.dp)
@@ -225,14 +225,14 @@ internal fun TopContributorsCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.People,
-                            contentDescription = "Contributors",
+                            contentDescription = stringResource(R.string.cd_contributors),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                     Column {
                         SettingsGroupTitle(stringResource(R.string.contributors_title))
-                        SettingsDescription("${contributors.size.coerceAtLeast(1)} Active Developer(s)")
+                        SettingsDescription(stringResource(R.string.active_developers, contributors.size.coerceAtLeast(1)))
                     }
                 }
 
@@ -241,7 +241,7 @@ internal fun TopContributorsCard(
                     shape = RoundedCornerShape(10.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Text("Contribute", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.contribute), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -352,7 +352,7 @@ internal fun RecentCommitsCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Commit,
-                        contentDescription = "Commits",
+                        contentDescription = stringResource(R.string.cd_commits),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -403,7 +403,7 @@ private fun CommitRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                HintText("by ${commit.authorName}")
+                HintText(stringResource(R.string.commit_by, commit.authorName))
             }
             Spacer(Modifier.width(8.dp))
             Surface(

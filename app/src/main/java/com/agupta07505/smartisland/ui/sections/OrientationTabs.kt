@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.ui.localizedLabel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -94,7 +95,7 @@ fun LayoutModeTabs(
 ) {
     val modes = LayoutMode.listFor(foldableMode)
     SegmentedOptionBar(
-        options = modes.map { it to it.label },
+        options = modes.map { it to localizedLabel(it.label) },
         selected = selected,
         onSelect = onSelected,
         modifier = modifier,

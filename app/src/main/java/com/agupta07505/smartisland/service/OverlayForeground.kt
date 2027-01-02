@@ -32,7 +32,7 @@ internal class OverlayForeground(
             CHANNEL_NAME,
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Keeps the Smart Island overlay running"
+            description = service.getString(R.string.fg_channel_desc)
             setShowBadge(false)
         }
         val nm = service.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
@@ -63,8 +63,8 @@ internal class OverlayForeground(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(service, CHANNEL_ID)
-            .setContentTitle("Smart Island is active")
-            .setContentText("Tap to open Smart Island")
+            .setContentTitle(service.getString(R.string.fg_title))
+            .setContentText(service.getString(R.string.fg_text))
             .setSmallIcon(R.drawable.ic_stat_smart_island)
             .setContentIntent(contentIntent)
             .setOngoing(true)

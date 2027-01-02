@@ -90,6 +90,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun OverlayIsland(
@@ -101,7 +103,10 @@ fun OverlayIsland(
     onOpenFloatingWindow: () -> Unit,
     onOpenNotificationShade: () -> Unit = {},
     modifier: Modifier = Modifier,
-    isFullWidth: Boolean = true
+    isFullWidth: Boolean = true,
+    crossWindowBlurSupported: Boolean = false,
+    blurVisibilityAlpha: () -> Float = { 1f },
+    onExpandedBlurGeometry: (ExpandedBlurGeometry?) -> Unit = {}
 ) {
     val shadeOpen by viewModel.shadeOpen.collectAsState()
     val idleSuppressed by viewModel.idleWidgetsSuppressed.collectAsState()
@@ -163,8 +168,9 @@ fun OverlayIsland(
     )
 
     val isContentRedacted = isLocked && settings.lockScreenPrivacy == "AppIconOnly"
-    val processedNotifications = remember(notifications, isContentRedacted) {
-        if (isContentRedacted) redactContents(notifications) else notifications
+    val contentsHiddenText = stringResource(R.string.contents_hidden)
+    val processedNotifications = remember(notifications, isContentRedacted, contentsHiddenText) {
+        if (isContentRedacted) redactContents(notifications, contentsHiddenText) else notifications
     }
     val launcherApps by rememberLauncherApps(settings)
 
@@ -197,6 +203,7 @@ fun OverlayIsland(
         LocalCardSteps provides cardStepsAccess,
         LocalReaderScroll provides readerScrollTracker,
         LocalIslandPalette provides rememberIslandPalette(settings),
+        LocalCrossWindowBlurSupported provides crossWindowBlurSupported,
         LocalStepDrag provides stepDragState,
         LocalTextSelection provides textSelectionAccess,
         LocalReplyDrafts provides viewModel.replyDrafts,
@@ -296,6 +303,9 @@ fun OverlayIsland(
         pulseRedacted = isContentRedacted,
         onAutoHiddenChange = { autoHidden.value = it },
         widgetIslandSnap = widgetIslandSnap,
+        crossWindowBlurSupported = crossWindowBlurSupported,
+        blurVisibilityAlpha = { morph.islandAlpha(veilVisible.value) * blurVisibilityAlpha() },
+        onExpandedBlurGeometry = onExpandedBlurGeometry,
         modifier = modifier.graphicsLayer {
             alpha = morph.islandAlpha(veilVisible.value)
         }
@@ -513,12 +523,12 @@ private fun morphPillPath(r: CutoutRect, top: Float, d: Float): Path = Path().ap
 }
 
 /** Lock screen privacy "app icon only": a notification card keeps its app name and loses its contents. */
-private fun redactContents(notifications: List<IslandNotification>): List<IslandNotification> =
+private fun redactContents(notifications: List<IslandNotification>, hiddenText: String): List<IslandNotification> =
     notifications.map { notif ->
         if (notif.mode == IslandMode.Notification) {
             notif.copy(
                 title = notif.appName,
-                text = "Contents hidden",
+                text = hiddenText,
                 actionIntents = emptyList(),
                 media = emptyList()
             )

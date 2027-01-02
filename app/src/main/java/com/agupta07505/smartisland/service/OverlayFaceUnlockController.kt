@@ -49,7 +49,8 @@ internal class OverlayFaceUnlockController(
                 AppLogRecorder.i("FaceUnlock", "scan started (gives the system up to ${waitMs} ms to answer)")
                 FaceIdController.startForUnlock(
                     FaceIdController.styleOf(viewModel.settings.value.faceIdStyle),
-                    waitMs
+                    waitMs,
+                    cancelOnTimeout = !logAvailableNow
                 )
             }
             override fun startAppScan() {
@@ -140,6 +141,7 @@ internal class OverlayFaceUnlockController(
             effective.isEventEnabled(IslandEvent.FACE_UNLOCK.id)
         val shizuku = ShizukuManager.hasPermission()
         val logAvailable = on && shizuku
+        logAvailableNow = logAvailable
         // App scans show up only in the system log, so they need Shizuku
         val appOn = effective.enabled && effective.appFaceIdEnabled && shizuku
         coordinator.configure(
@@ -159,6 +161,7 @@ internal class OverlayFaceUnlockController(
         }
     }
 
+    @Volatile private var logAvailableNow = false
     private var lastConfig: String? = null
 
     fun start(locked: Boolean) {

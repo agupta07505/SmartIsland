@@ -26,6 +26,7 @@ object ShizukuMethodCheck {
 
     data class Result(val method: Method, val outcome: Outcome)
 
+    private const val TAG = "ShizukuMethodCheck"
     private const val PREFS = "shizuku_method_checks"
     private const val PREF_CHECKED = "checked"
     internal const val OK_MARKER = "SI_OK"
@@ -96,10 +97,16 @@ object ShizukuMethodCheck {
     private suspend fun testHotspotToggle(app: Context): Outcome {
         val wasOn = HotspotUtil.isOn(app)
         if (wasOn) return Outcome.NotTested // leave a hotspot that is already in use alone
-        ShizukuManager.runShellForOutput(HotspotUtil.START_COMMAND)
+        val startResult = ShizukuManager.runShellForOutput(HotspotUtil.START_COMMAND)
+        if (startResult.isFailure) {
+            AppLogRecorder.w(TAG, "Hotspot probe start failed: ${startResult.exceptionOrNull()?.message}")
+        }
         val cameOn = waitFor(on = true) { HotspotUtil.isOn(app) }
         // Always try to put it back, whatever the answer
-        ShizukuManager.runShellForOutput(HotspotUtil.STOP_COMMAND)
+        val stopResult = ShizukuManager.runShellForOutput(HotspotUtil.STOP_COMMAND)
+        if (stopResult.isFailure) {
+            AppLogRecorder.w(TAG, "Hotspot probe stop failed: ${stopResult.exceptionOrNull()?.message}")
+        }
         waitFor(on = false) { HotspotUtil.isOn(app) }
         return if (cameOn) Outcome.Works else Outcome.Missing
     }

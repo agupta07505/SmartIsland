@@ -46,6 +46,8 @@ import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.LiveActivityParser
 import java.util.regex.Pattern
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun LiveActivityExpanded(
@@ -67,17 +69,24 @@ fun LiveActivityExpanded(
         }
     }
 
-    val (etaText, progressRatio, statusTitle, subStatusText) = remember(notification) {
+    val sActive = stringResource(R.string.status_active)
+    val sLive = stringResource(R.string.live_tracking)
+    val sTracking = stringResource(R.string.live_tracking_realtime)
+    val sUpdate = stringResource(R.string.live_activity_update)
+    val sMin = stringResource(R.string.unit_min_short)
+    val (etaText, progressRatio, statusTitle, subStatusText) = remember(
+        notification, sActive, sLive, sTracking, sUpdate, sMin
+    ) {
         if (notification == null) {
-            Tuple4("Active", 0.65f, "Live Tracking", "Tracking in real-time")
+            Tuple4(sActive, 0.65f, sLive, sTracking)
         } else {
             val text = "${notification.title} ${notification.text}"
             val matcher = Pattern.compile("(\\d+)\\s*(?:mins?|minutes?|min|m)\\b", Pattern.CASE_INSENSITIVE)
                 .matcher(text)
-            val eta = if (matcher.find()) "${matcher.group(1)} min" else "Active"
+            val eta = if (matcher.find()) "${matcher.group(1)} $sMin" else sActive
             val pct = if (notification.progressMax > 0) (notification.progress.toFloat() / notification.progressMax.toFloat()).coerceIn(0.15f, 0.95f) else 0.65f
             val title = if (notification.title.isNotBlank()) notification.title else notification.appName
-            val sub = if (notification.text.isNotBlank()) notification.text else "Live activity update"
+            val sub = if (notification.text.isNotBlank()) notification.text else sUpdate
             Tuple4(eta, pct, title, sub)
         }
     }
@@ -248,10 +257,10 @@ private fun LiveActivityProgress(progressRatio: Float, brandColor: Color) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Initial", color = LocalIslandPalette.current.textMuted, fontSize = 10.sp)
-            Text("Traveled ${(progressRatio * 100).toInt()}%", color = brandColor, fontSize = 10.sp,
+            Text(stringResource(R.string.live_initial), color = LocalIslandPalette.current.textMuted, fontSize = 10.sp)
+            Text(stringResource(R.string.live_traveled, (progressRatio * 100).toInt()), color = brandColor, fontSize = 10.sp,
                 fontWeight = FontWeight.Bold)
-            Text("Destination", color = LocalIslandPalette.current.textMuted, fontSize = 10.sp)
+            Text(stringResource(R.string.cd_destination), color = LocalIslandPalette.current.textMuted, fontSize = 10.sp)
         }
     }
 }
@@ -275,7 +284,7 @@ private fun LiveActivityActionRow(notification: IslandNotification?, onOpenNotif
         ) {
             Icon(
                 imageVector = Icons.Rounded.KeyboardArrowDown,
-                contentDescription = "Open App",
+                contentDescription = stringResource(R.string.swipe_action_open_app_title),
                 tint = LocalIslandPalette.current.text,
                 modifier = Modifier.size(16.dp)
             )

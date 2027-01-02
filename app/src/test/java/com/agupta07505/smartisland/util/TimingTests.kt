@@ -32,6 +32,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 class RecordingClockTest {
 
@@ -47,6 +48,19 @@ class RecordingClockTest {
         assertTrue(RecordingClock.isPaused(listOf("Resume recording", "Save recording"), "Recording paused 00:30"))
         assertTrue(RecordingClock.isPaused(emptyList(), "Recording paused"))
         assertFalse(RecordingClock.isPaused(listOf("Pause recording", "Save recording"), "Currently recording 00:26"))
+    }
+
+    @Test
+    fun turkishAndUppercasePausedLabelsWorkUnderTurkishLocale() {
+        val previous = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr"))
+        try {
+            assertTrue(RecordingClock.isPaused(listOf("DEVAM ET", "KAYDET"), "Kayıt 00:30"))
+            assertTrue(RecordingClock.isPaused(emptyList(), "Duraklatıldı"))
+            assertFalse(RecordingClock.isPaused(listOf("Duraklat", "Bitir"), "Duraklatılabilir 00:12"))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 
     @Test
@@ -109,6 +123,15 @@ class RecordingClockTest {
         val frozenReposted = RecordingClock.next(frozen, 164_000L, paused = true, finished = false, parsedMs = 64_000L, chronometerBaseMs = null)
         assertEquals(4_000L, frozenReposted.frozenMs)
         assertEquals(4_000L, frozenReposted.elapsedMs(999_000L))
+
+        val zeroFrozen = RecordingClock.State(startMillis = 0L, frozenMs = 0L)
+        val recovered = RecordingClock.next(zeroFrozen, 164_000L, paused = true, finished = false, parsedMs = 12_000L, chronometerBaseMs = null)
+        assertEquals(12_000L, recovered.frozenMs)
+        val recoveredFallback = RecordingClock.next(
+            zeroFrozen, 164_000L, paused = true, finished = false, parsedMs = null,
+            chronometerBaseMs = null, fallbackFrozenMs = 9_000L
+        )
+        assertEquals(9_000L, recoveredFallback.frozenMs)
 
         val fallback = RecordingClock.withoutPostAge(125_000L, 5_000L)
         val state = RecordingClock.next(
@@ -645,6 +668,12 @@ class TimerStopwatchParserTest {
     fun timerFinishedDetection() {
         val extras = extrasOf(title = "Timer", text = "Time's up")
         assertTrue(TimerStopwatchParser.isTimerFinished(notificationOf(extras)))
+
+        val zeroForeground = notificationOf(
+            extrasOf(title = "Timer", text = "00:00"),
+            flags = Notification.FLAG_FOREGROUND_SERVICE
+        )
+        assertFalse(TimerStopwatchParser.isTimerFinished(zeroForeground))
     }
 
     @Test
@@ -738,6 +767,40 @@ class TimerStopwatchParserTest {
     fun lapInsideAnotherWordDoesNotCount() {
         val sbn = chatLikeNotification("Checking the overlap and the collapse animation", "com.example.assistant")
         assertFalse(TimerStopwatchParser.isStopwatch(sbn))
+    }
+
+    @Test
+    fun turkishClockPauseAndResumeMatchUnderTurkishLocale() {
+        val previous = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr"))
+        try {
+            val pausedTimer = notificationOf(extrasOf(title = "04:52", text = "Duraklatıldı"), listOf("Devam", "Sıfırla"))
+            assertTrue(TimerStopwatchParser.isTimerPaused(pausedTimer))
+
+            val runningTimer = notificationOf(extrasOf(title = "04:52", text = "Süre"), listOf("Duraklat", "İptal"))
+            assertFalse(TimerStopwatchParser.isTimerPaused(runningTimer))
+
+            val pausedStopwatch = notificationOf(extrasOf(title = "00:12", text = "Duraklatıldı"), listOf("Sürdür", "Sıfırla"))
+            assertTrue(TimerStopwatchParser.isStopwatchPaused(pausedStopwatch))
+
+            val cardPaused = IslandNotification(
+                key = "k", packageName = "com.android.deskclock", appName = "Saat",
+                title = "04:52", text = "Duraklatıldı", timeMillis = 0L,
+                actionIntents = listOf(IslandNotificationAction("DEVAM", null))
+            )
+            assertTrue(TimerStopwatchParser.isIslandTimerPaused(cardPaused))
+            assertTrue(TimerStopwatchParser.isIslandStopwatchPaused(cardPaused))
+
+            val cardRunning = IslandNotification(
+                key = "k2", packageName = "com.android.deskclock", appName = "Saat",
+                title = "04:52", text = "Duraklat", timeMillis = 0L,
+                actionIntents = listOf(IslandNotificationAction("Duraklat", null))
+            )
+            assertFalse(TimerStopwatchParser.isIslandTimerPaused(cardRunning))
+            assertFalse(TimerStopwatchParser.isIslandStopwatchPaused(cardRunning))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 }
 
@@ -1018,6 +1081,25 @@ class TransferExpiryTest {
             card("u", postedMs = 0L)
         )
         assertEquals(emptyList<String>(), TransferExpiry.keysToExpire(cards, now, 15))
+    }
+
+    @Test
+    fun liveActivityExpirationAndTerminalStatus() {
+        val activeFresh = card("fresh", IslandMode.LiveActivity, postedMs = now - 5 * min)
+            .copy(title = "Driver arriving in 4 min", text = "Heading to you")
+        val activeStale = card("stale", IslandMode.LiveActivity, postedMs = now - 130 * min)
+            .copy(title = "Driver on the way", text = "En route")
+        val doneFresh = card("done_fresh", IslandMode.LiveActivity, postedMs = now - 30_000L)
+            .copy(title = "Order delivered", text = "Enjoy your meal")
+        val doneExpired = card("done_old", IslandMode.LiveActivity, postedMs = now - 5 * min)
+            .copy(title = "Ride completed", text = "Thanks for riding")
+        assertEquals(
+            listOf("stale", "done_old"),
+            TransferExpiry.liveActivityKeysToExpire(
+                listOf(activeFresh, activeStale, doneFresh, doneExpired),
+                now
+            )
+        )
     }
 }
 

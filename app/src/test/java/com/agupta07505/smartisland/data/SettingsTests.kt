@@ -62,7 +62,9 @@ class SmartIslandSettingsTest {
         assertEquals(false, settings.enableNotificationHistory)
         assertEquals(72, settings.notificationHistoryRetentionHours)
         assertEquals(true, settings.developerModeEnabled)
-        assertEquals(false, settings.showDemoSection)
+        assertEquals(false, settings.hideCompletelyWhenIdle)
+        assertEquals(false, settings.compactNotificationArrival)
+        assertEquals(false, settings.volumeOnlyOnKeyPress)
         assertEquals(false, settings.recordLogs)
         assertEquals(false, settings.statusBarHideDynamic)
         assertEquals(false, settings.enableNotchMode)
@@ -97,7 +99,6 @@ class SmartIslandSettingsTest {
     fun toJsonAndFromJsonRoundTrip() {
         val original = SmartIslandSettings(
             enabled = true,
-            showDemoSection = true,
             width = 135f,
             height = 38f,
             xOffset = -15f,
@@ -719,5 +720,42 @@ class AutoClearAndScaleSettingsTest {
         )
         assertEquals(SmartIslandSettings.MAX_NOTIF_AUTO_CLEAR_SECONDS, clamped.notificationAutoClearSeconds)
         assertEquals(SmartIslandSettings.MIN_ITEM_SCALE_PERCENT, clamped.iconScalePercent)
+    }
+
+    @Test
+    fun windowBlurDefaultsAndBackupBounds() {
+        val d = SmartIslandSettings.Default
+        assertFalse(d.windowBlurEnabled)
+        assertFalse(d.expandedBlurEnabled)
+        assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR, d.windowBlurRadius, 0.001f)
+        assertEquals(0.6f, d.windowBlurOpacity, 0.001f)
+        assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR_OPACITY, d.windowBlurOpacity, 0.001f)
+        assertEquals(ExpandedBlurMode.Off, d.expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Background, d.copy(windowBlurEnabled = true).expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Card, d.copy(expandedBlurEnabled = true).expandedBlurMode)
+        assertEquals(ExpandedBlurMode.Both, d.copy(windowBlurEnabled = true, expandedBlurEnabled = true).expandedBlurMode)
+
+        val custom = d.copy(windowBlurEnabled = true, windowBlurRadius = 48f, windowBlurOpacity = 0.55f)
+        val restored = SmartIslandSettings.fromJson(custom.toJson())
+        assertTrue(restored.windowBlurEnabled)
+        assertEquals(48f, restored.windowBlurRadius, 0.001f)
+        assertEquals(0.55f, restored.windowBlurOpacity, 0.001f)
+
+        val clamped = SmartIslandSettings.fromJson(
+            """{"settings":{"windowBlurEnabled":true,"windowBlurRadius":500.0,"windowBlurOpacity":0.01}}"""
+        )
+        assertTrue(clamped.windowBlurEnabled)
+        assertEquals(SmartIslandSettings.MAX_WINDOW_BLUR, clamped.windowBlurRadius, 0.001f)
+        assertEquals(SmartIslandSettings.MIN_OPACITY, clamped.windowBlurOpacity, 0.001f)
+
+        val prefs = androidx.datastore.preferences.core.mutablePreferencesOf(
+            SettingsKeys.WindowBlurEnabled to true,
+            SettingsKeys.WindowBlurRadius to Float.NaN,
+            SettingsKeys.WindowBlurOpacity to Float.NaN
+        )
+        val loaded = readSettings(prefs, teardropPhone = false)
+        assertTrue(loaded.windowBlurEnabled)
+        assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR, loaded.windowBlurRadius, 0.001f)
+        assertEquals(SmartIslandSettings.DEFAULT_WINDOW_BLUR_OPACITY, loaded.windowBlurOpacity, 0.001f)
     }
 }

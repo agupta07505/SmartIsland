@@ -50,14 +50,18 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.HotspotText
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
+import com.agupta07505.smartisland.model.lowercaseForMatch
 import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.HotspotStateMonitor
 import com.agupta07505.smartisland.util.HotspotUtil
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 private val TURN_OFF_WORDS = listOf(
     "off", "disable", "stop", "apagar", "desactivar", "desligar", "desativar", "ausschalten", "deaktivieren",
-    "désactiver", "éteindre", "disattiva", "关闭", "關閉", "オフ", "無効", "отключить", "выключить"
+    "désactiver", "éteindre", "disattiva", "kapat", "devre dışı", "durdur", "关闭", "關閉", "オフ", "無効",
+    "отключить", "выключить"
 )
 
 /** Hotspot card: a small accent glyph */
@@ -80,14 +84,16 @@ fun HotspotExpanded(
     }
     // The pulse and card used to show 0 when the device supplied no count.
     // The card shows Active in that case.
-    val deviceCountText = knownCount?.let { "$it connected" } ?: "Active"
+    val deviceCountText = knownCount?.let { stringResource(R.string.hotspot_n_connected, it) } ?: stringResource(R.string.status_active)
 
     val actions = remember(notification.actionIntents) {
         notification.actionIntents.filter { it.pendingIntent != null }
     }
     val powerAction: IslandNotificationAction? = remember(actions) {
-        actions.firstOrNull { action -> TURN_OFF_WORDS.any { action.title.contains(it, ignoreCase = true) } }
-            ?: actions.singleOrNull()
+        actions.firstOrNull { action ->
+            val lower = action.title.lowercaseForMatch()
+            TURN_OFF_WORDS.any { lower.contains(it) }
+        } ?: actions.singleOrNull()
     }
     val otherActions = remember(actions, powerAction) { actions.filter { it !== powerAction } }
 
@@ -169,7 +175,7 @@ private fun RowScope.HotspotLabels(
     val palette = LocalIslandPalette.current
     Column(modifier = Modifier.weight(1f)) {
         Text(
-            text = if (turnedOff) "Hotspot off" else "Hotspot on",
+            text = if (turnedOff) stringResource(R.string.hotspot_off) else stringResource(R.string.hotspot_on),
             color = labelColor,
             fontSize = 12.sp,
             lineHeight = 14.sp,
@@ -177,7 +183,7 @@ private fun RowScope.HotspotLabels(
             maxLines = 1
         )
         Text(
-            text = if (turnedOff) "Turned off" else deviceCountText,
+            text = if (turnedOff) stringResource(R.string.hotspot_turned_off) else deviceCountText,
             color = palette.text,
             fontSize = 20.sp,
             lineHeight = 24.sp,
@@ -250,7 +256,7 @@ private fun HotspotActionRow(
         if (powerAction != null && !turnedOff) {
             PillButton(
                 glyph = Icons.Rounded.PowerSettingsNew,
-                label = "Turn off",
+                label = stringResource(R.string.hotspot_turn_off),
                 description = powerAction.title,
                 fill = accentColor,
                 content = Color(0xFF1A1000),
@@ -264,8 +270,8 @@ private fun HotspotActionRow(
         if (powerAction == null && ownCard && !turnedOff) {
             PillButton(
                 glyph = Icons.Rounded.PowerSettingsNew,
-                label = "Turn off",
-                description = "Turn off hotspot",
+                label = stringResource(R.string.hotspot_turn_off),
+                description = stringResource(R.string.cd_hotspot_turn_off),
                 fill = accentColor,
                 content = Color(0xFF1A1000),
                 modifier = Modifier.weight(1f),
@@ -277,8 +283,8 @@ private fun HotspotActionRow(
         }
         PillButton(
             glyph = Icons.Rounded.Settings,
-            label = "Settings",
-            description = "Hotspot settings",
+            label = stringResource(R.string.tab_settings),
+            description = stringResource(R.string.cd_hotspot_settings),
             fill = palette.tint(0.2f),
             content = palette.text,
             modifier = Modifier.weight(1f),

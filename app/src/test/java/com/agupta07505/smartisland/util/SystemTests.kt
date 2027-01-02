@@ -1034,7 +1034,8 @@ class StatusBarReapplierTest {
             pulseBusy: Boolean = false,
             secondaryApart: Boolean = false,
             contentWidthDp: Float = 123.2f,
-            baseWidthDp: Float = 112f
+            baseWidthDp: Float = 112f,
+            bubbleBesideCard: Boolean = false
         ) = DynamicStatusBarRules.needsHide(
             islandEnabled = enabled,
             suppressed = suppressed,
@@ -1046,8 +1047,19 @@ class StatusBarReapplierTest {
             pulseBusy = pulseBusy,
             tickHold = false,
             contentWidthDp = contentWidthDp,
-            baseWidthDp = baseWidthDp
+            baseWidthDp = baseWidthDp,
+            bubbleBesideCard = bubbleBesideCard
         )
+
+        // open card: only a round bubble beside the pill on the cutout's spot reaches into the status bar
+        assertTrue(check(expanded = true, bubbleBesideCard = true))
+        assertFalse(check(expanded = true, bubbleBesideCard = true, suppressed = true))
+        assertFalse(check(expanded = true, bubbleBesideCard = true, enabled = false))
+        assertFalse(check(bubbleBesideCard = true))
+        assertTrue(DynamicStatusBarRules.bubbleBesideOpenCard(expanded = true, cutoutCount = 3, siblingPicker = false))
+        assertTrue(DynamicStatusBarRules.bubbleBesideOpenCard(expanded = true, cutoutCount = 2, siblingPicker = true))
+        assertFalse(DynamicStatusBarRules.bubbleBesideOpenCard(expanded = true, cutoutCount = 2, siblingPicker = false))
+        assertFalse(DynamicStatusBarRules.bubbleBesideOpenCard(expanded = false, cutoutCount = 3, siblingPicker = false))
 
         assertFalse(check())
         assertFalse(check(expanded = true))

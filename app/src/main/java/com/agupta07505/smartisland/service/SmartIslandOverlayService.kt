@@ -43,9 +43,12 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.data.collapsedCompanionSizeDp
 import com.agupta07505.smartisland.data.forOrientation
+import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.BackStepRules
 import com.agupta07505.smartisland.model.ExemptMode
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.IslandMode
+import com.agupta07505.smartisland.model.LandscapeLayoutStyle
 import com.agupta07505.smartisland.model.cutoutCardCount
 import com.agupta07505.smartisland.model.hasSecondaryCutout
 import com.agupta07505.smartisland.ui.CollapsedGroupSpan
@@ -72,7 +75,6 @@ import com.agupta07505.smartisland.util.UsageForegroundSource
 import com.agupta07505.smartisland.util.UtilityBridge
 import com.agupta07505.smartisland.util.runCatchingLogged
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -82,20 +84,22 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class SmartIslandOverlayService : AccessibilityService() {
     private lateinit var windowManager: WindowManager
-    @Inject lateinit var repository: SmartIslandSettingsRepository
-    @Inject lateinit var notificationRepository: INotificationRepository
+    lateinit var repository: SmartIslandSettingsRepository
+    lateinit var notificationRepository: INotificationRepository
     private var islandView: OverlayComposeView? = null
+    private var blurWindow: OverlayBlurWindow? = null
+    private val blurFallbackAvailable = MutableStateFlow(false)
+    private val screenOriginBuffer = IntArray(2)
     private var fullscreenProbe: FullscreenProbeRunner? = null
     private var fullscreenHide: OverlayFullscreenHide? = null
     private val overlayOwners = OverlayViewTreeOwners()
@@ -212,8 +216,13 @@ class SmartIslandOverlayService : AccessibilityService() {
             lastKeyguardPollMs = nowMs
             val locked = isKeyguardLocked()
             if (isLockScreenActive != locked) {
+                val unlockedNow = isLockScreenActive && !locked
                 isLockScreenActive = locked
-                if (locked) viewModel.widgetIsland.close(snap = true)
+                if (locked) {
+                    viewModel.widgetIsland.close(snap = true)
+                } else if (unlockedNow) {
+                    faceUnlock.onUserPresent()
+                }
                 applyWindowLayout()
             }
 
@@ -397,6 +406,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     override fun onKeyEvent(event: KeyEvent?): Boolean {
         if (destroyed || !viewModelHolder.ready || event == null) return false
         if (event.action == KeyEvent.ACTION_DOWN &&
+            event.repeatCount == 0 &&
             (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
                 event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
                 event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE)
@@ -458,6 +468,12 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     override fun onCreate() {
         super.onCreate()
+        if (!::repository.isInitialized) {
+            repository = SmartIslandRepositories.settingsRepository(this)
+        }
+        if (!::notificationRepository.isInitialized) {
+            notificationRepository = SmartIslandRepositories.notificationRepository(this)
+        }
         destroyed = false
         // the system animator duration scale (Developer options / Remove animations)
         SystemAnimScale.start(this)
@@ -474,6 +490,7 @@ class SmartIslandOverlayService : AccessibilityService() {
             return
         }
         windowManager = resolvedWindowManager
+        blurWindow = OverlayBlurWindow(this, resolvedWindowManager)
 
         // Developer options test of fullscreen detection, off until the switch is turned on
         val probe = FullscreenProbeRunner(this, resolvedWindowManager) { islandView }
@@ -540,14 +557,17 @@ class SmartIslandOverlayService : AccessibilityService() {
             addAction(Intent.ACTION_BATTERY_LOW)
             addAction(Intent.ACTION_BATTERY_OKAY)
             addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+        }
+        val btFilter = IntentFilter().apply {
             addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
             addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
             addAction("android.bluetooth.device.action.BATTERY_LEVEL_CHANGED")
         }
 
-        // Android 13+ requires an explicit export flag
+        // Android 13+ requires an explicit export flag; Bluetooth broadcasts come from com.android.bluetooth (UID 1002).
         runCatchingLogged(TAG, "registerReceiver failed") {
             registerNotExported(systemEventReceiver, filter)
+            registerExported(systemEventReceiver, btFilter)
             systemEventReceiverRegistered = true
         }
 
@@ -571,6 +591,34 @@ class SmartIslandOverlayService : AccessibilityService() {
         } else {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(receiver, filter)
+        }
+    }
+
+    /** Exported where required (Android 13+) for non-system-UID broadcasts such as com.android.bluetooth. */
+    private fun registerExported(receiver: BroadcastReceiver, filter: IntentFilter) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(receiver, filter)
+        }
+    }
+
+    private fun updateKeyEventFilter() {
+        if (destroyed || !viewModelHolder.ready) return
+        runCatchingLogged(TAG, "Failed to update key event filter flag") {
+            val info = serviceInfo ?: return@runCatchingLogged
+            val wanted = viewModel.displaySettings.value.volumeOnlyOnKeyPress ||
+                viewModel.expanded.value ||
+                viewModel.widgetIsland.open.value
+            val current = (info.flags and android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0
+            if (current == wanted) return@runCatchingLogged
+            info.flags = if (wanted) {
+                info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+            } else {
+                info.flags and android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS.inv()
+            }
+            serviceInfo = info
         }
     }
 
@@ -613,6 +661,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                     if (destroyed) return@collect
                     AppLogRecorder.applySetting(applicationContext, settings.recordLogs)
                     updateOverlaySession(settings.enabled)
+                    updateKeyEventFilter()
                 }
             }
         }
@@ -663,17 +712,23 @@ class SmartIslandOverlayService : AccessibilityService() {
                     collapseJob?.cancel()
                     if (expanded) {
                         isWindowExpanded = true
+                        updateKeyEventFilter()
                         updateWindowLayoutParams(true, viewModel.displaySettings.value)
                     } else {
+                        viewModel.expandedBlurGeometry.value = null
+                        blurWindow?.clearBlur()
                         collapseJob = serviceScope.launch {
                             delay(AUTO_COLLAPSE_DELAY_MS)
                             isWindowExpanded = false
+                            updateKeyEventFilter()
                             updateWindowLayoutParams(false, viewModel.displaySettings.value)
                         }
                     }
                 }
             }
         }
+
+        launchWindowBlurCollector()
 
         serviceScope.launch {
             runSuspendCatchingLogged(TAG, "Widget-island collector failed") {
@@ -760,6 +815,94 @@ class SmartIslandOverlayService : AccessibilityService() {
                 }
             }
         }
+    }
+
+    private fun launchWindowBlurCollector() {
+        val blurAvailability: StateFlow<Boolean> = blurWindow?.blurAvailable ?: blurFallbackAvailable
+        // Geometry updates are applied synchronously in onExpandedBlurGeometry; this collector only tracks
+        // lifecycle/settings/visibility changes and reads the latest geometry to avoid syncing twice per frame.
+        val primaryState = combine(
+            viewModel.expanded,
+            viewModel.displaySettings,
+            blurAvailability
+        ) { expanded, settings, blurAvailable ->
+            WindowBlurPrimaryState(expanded, settings, blurAvailable)
+        }
+        val visibilityState = combine(
+            viewModel.fullscreenHidden,
+            viewModel.shadeOpen,
+            viewModel.isLocked
+        ) { fullscreenHidden, shadeOpen, locked ->
+            Triple(fullscreenHidden, shadeOpen, locked)
+        }
+        serviceScope.launch {
+            runSuspendCatchingLogged(TAG, "Window-blur collector failed") {
+                combine(primaryState, visibilityState) { primary, visibility ->
+                    primary to visibility
+                }.collectLatest { (primary, visibility) ->
+                    if (destroyed) {
+                        blurWindow?.clearBlur()
+                        return@collectLatest
+                    }
+                    val (fullscreenHidden, _, locked) = visibility
+                    syncBlurWindow(
+                        expanded = primary.expanded,
+                        geometry = viewModel.expandedBlurGeometry.value,
+                        settings = primary.settings,
+                        blurAvailable = primary.blurAvailable,
+                        fullscreenHidden = fullscreenHidden,
+                        locked = locked
+                    )
+                }
+            }
+        }
+    }
+
+    private fun syncBlurWindow(
+        expanded: Boolean = viewModel.expanded.value,
+        geometry: com.agupta07505.smartisland.ui.ExpandedBlurGeometry? = viewModel.expandedBlurGeometry.value,
+        settings: SmartIslandSettings = viewModel.displaySettings.value,
+        blurAvailable: Boolean = blurWindow?.blurAvailable?.value == true,
+        fullscreenHidden: Boolean = viewModel.fullscreenHidden.value,
+        locked: Boolean = viewModel.isLocked.value
+    ) {
+        val activeBlur = blurWindow ?: return
+        val view = islandView
+        val isLandscape = landscapeNow()
+        val overlayVisible = !destroyed &&
+            settings.enabled &&
+            view != null &&
+            view.isAttachedToWindow &&
+            view.visibility == View.VISIBLE &&
+            !fullscreenHidden &&
+            !hideOverlay(settings, locked, isLandscape) &&
+            viewModel.exemptionNow() != ExemptMode.Static
+
+        if (!expanded || !overlayVisible || geometry == null || !blurAvailable) {
+            activeBlur.clearBlur()
+            return
+        }
+
+        view.getLocationOnScreen(screenOriginBuffer)
+        val spec = ExpandedWindowBlurRules.resolveBlurSpec(
+            expanded = true,
+            overlayVisible = true,
+            apiSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+            crossWindowBlurEnabled = blurAvailable,
+            blurEnabled = settings.windowBlurEnabled,
+            blurRadiusDp = settings.windowBlurRadius,
+            density = resources.displayMetrics.density,
+            expandProgress = geometry.expandProgress,
+            visibilityAlpha = geometry.visibilityAlpha,
+            windowOriginXPx = screenOriginBuffer[0],
+            windowOriginYPx = screenOriginBuffer[1],
+            boundsLeftPx = geometry.boundsInWindow.left,
+            boundsTopPx = geometry.boundsInWindow.top,
+            boundsRightPx = geometry.boundsInWindow.right,
+            boundsBottomPx = geometry.boundsInWindow.bottom,
+            cornerRadiusDp = geometry.cornerRadiusDp
+        )
+        activeBlur.update(spec)
     }
 
     private fun islandActive(): Boolean = !destroyed && viewModel.displaySettings.value.enabled
@@ -867,6 +1010,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         faceUnlock.stop()
 
         removeCollapsedWindow()
+        blurWindow?.destroy()
+        blurWindow = null
         foreground.stopSafely()
         runCatchingLogged(TAG, "Overlay owners destroy failed") {
             overlayOwners.destroy()
@@ -919,6 +1064,7 @@ class SmartIslandOverlayService : AccessibilityService() {
             !::windowManager.isInitialized ||
             !viewModelHolder.ready
         ) return
+        val activeBlur = blurWindow ?: OverlayBlurWindow(this, windowManager).also { blurWindow = it }
         try {
             islandView = OverlayComposeView(this) {
                 // Back while the window has focus (the back gesture), see onKeyEvent for the key of a 3-button bar
@@ -948,6 +1094,13 @@ class SmartIslandOverlayService : AccessibilityService() {
                             performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
                             viewModel.collapse()
                         },
+                        crossWindowBlurSupported = activeBlur.blurAvailable,
+                        onExpandedBlurGeometry = { geom ->
+                            viewModel.expandedBlurGeometry.value = geom
+                            // Applied in the frame it was measured so the blur tracks the card edge without a
+                            // coroutine hop on expand, drag, or immediate hide/disable.
+                            if (!destroyed) syncBlurWindow(geometry = geom)
+                        }
                     )
                 }
 
@@ -969,15 +1122,22 @@ class SmartIslandOverlayService : AccessibilityService() {
 
                 touchableRegion.setupTouchableRegion(this)
             }
+            // Attach blur backing window strictly before islandView so WindowManager keeps blur beneath the island.
+            // Isolate failures so an OEM window error can never prevent the main island overlay from attaching.
+            runCatchingLogged(TAG, "Blur backing window attach failed") {
+                activeBlur.ensureAttached()
+            } ?: activeBlur.destroy()
             runCatchingLogged(TAG, "windowManager.addView failed") {
                 windowManager.addView(islandView, collapsedParams(viewModel.displaySettings.value))
             } ?: run {
                 islandView = null
+                activeBlur.destroy()
             }
         } catch (e: Exception) {
             // TODO(errors): addView below is already wrapped in runCatchingLogged, so only the view setup above lands here
             AppLogRecorder.e(TAG, "ensureCollapsedWindow failed", e)
             islandView = null
+            activeBlur.destroy()
         }
     }
 
@@ -1068,6 +1228,9 @@ class SmartIslandOverlayService : AccessibilityService() {
         val targetVisibility = if (isHidden) View.GONE else View.VISIBLE
         if (view.visibility != targetVisibility) {
             view.visibility = targetVisibility
+            if (targetVisibility != View.VISIBLE) {
+                blurWindow?.clearBlur()
+            }
         }
 
         val isSplitMode = !isStatic && (hasSecondaryCutout(
@@ -1092,9 +1255,12 @@ class SmartIslandOverlayService : AccessibilityService() {
         // the landscape edge layout needs the tall window for the cutout target, also while a fullscreen app hides it
         val fullscreenEdgeTarget = isLandscape && viewModel.fullscreenHidden.value &&
             geometry.fullscreenCutoutTouchRectPx(settings, true) != null
-        val edgeNow = isTouchableRegionSupported.value &&
-            (geometry.edgeTouchRectPx(settings, isLandscape, visibleCount) != null || fullscreenEdgeTarget)
-        val preGrown = isTouchableRegionSupported.value && (visibleCount > 0 || edgeNow) && !isHidden && !isStatic
+        val isEdgeLandscape = isLandscape && LandscapeLayoutStyle.isEdge(settings.landscapeLayoutStyle)
+        val edgeTouchRect = if (isEdgeLandscape) geometry.edgeTouchRectPx(settings, true, visibleCount) else null
+        val edgeNow = isTouchableRegionSupported.value && (edgeTouchRect != null || fullscreenEdgeTarget)
+        val edgeStaticFullWindow = isStatic && isEdgeLandscape && (visibleCount > 0 || edgeTouchRect != null)
+        val preGrown = (isTouchableRegionSupported.value && (visibleCount > 0 || edgeNow) && !isHidden && !isStatic) ||
+            edgeStaticFullWindow
         // the square scan is taller than the collapsed window
         val faceIdState = FaceIdController.state.value
         val fullWindow = expanded || widgetWindowOpen || viewModel.rotationMorphActive.value ||
@@ -1104,10 +1270,11 @@ class SmartIslandOverlayService : AccessibilityService() {
         } else {
             maxOf(
                 ((settings.height + 16f + topShiftDp) * density).toInt(),
-                dotRect?.bottom ?: 0
+                dotRect?.bottom ?: 0,
+                edgeTouchRect?.bottom ?: 0
             )
         }
-        val w = if (fullWindow || isTouchableRegionSupported.value) {
+        val w = if (fullWindow || isTouchableRegionSupported.value || edgeStaticFullWindow) {
             WindowManager.LayoutParams.MATCH_PARENT
         } else {
             (groupWidthPx + 32f * density).toInt()
@@ -1124,8 +1291,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         val watchOutside = if (expanded && !passiveOpen && !isInput && isTouchableRegionSupported.value) {
             WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         } else 0
-        val decorativeDot = settings.idleCutout && !settings.enableAppShortcuts && !fullWindow &&
-            geometry.edgeHiddenTouchRectPx(settings, isLandscape, visibleCount) == null
+        val decorativeDot = settings.idleCutout && !settings.enableAppShortcuts && !viewModel.pillHidden.value &&
+            !fullWindow && geometry.edgeHiddenTouchRectPx(settings, isLandscape, visibleCount) == null
         val noTouch = if (isStatic || decorativeDot) WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE else 0
         val currentFlags = focusFlags or watchOutside or noTouch or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
@@ -1155,13 +1322,22 @@ class SmartIslandOverlayService : AccessibilityService() {
         }
 
         val params = overlayLayoutParams(w, h, currentFlags, currentX, currentY, currentSoftInputMode)
-        lastParams = params
-        runCatchingLogged(TAG, "Failed to update view layout") {
+        val updated = runCatchingLogged(TAG, "Failed to update view layout") {
             windowManager.updateViewLayout(view, params)
+            true
+        } ?: false
+        if (!updated) return
+        lastParams = params
+        if (expanded && !isHidden) {
+            syncBlurWindow(expanded = true, settings = settings, locked = isLocked)
         }
     }
 
     private fun removeCollapsedWindow() {
+        if (viewModelHolder.ready) {
+            viewModel.expandedBlurGeometry.value = null
+        }
+        blurWindow?.destroy()
         val view = islandView ?: return
         // Clear the reference before removal so repeated teardown calls are harmless,
         // even when an OEM WindowManager throws while detaching an already-removed view.
@@ -1241,4 +1417,10 @@ class SmartIslandOverlayService : AccessibilityService() {
         private const val SETTLE_SCAN_SECOND_MS = 1_100L
         private const val WINDOW_PACKAGE_CACHE_MAX = 96
     }
+
+    private data class WindowBlurPrimaryState(
+        val expanded: Boolean,
+        val settings: SmartIslandSettings,
+        val blurAvailable: Boolean
+    )
 }

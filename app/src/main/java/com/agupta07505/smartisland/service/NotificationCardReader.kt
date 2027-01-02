@@ -41,7 +41,8 @@ internal object NotificationCardReader {
                     pendingIntent = action.actionIntent,
                     remoteInputKey = remoteInput?.resultKey ?: "key_text_reply",
                     hasRemoteInput = remoteInput != null,
-                    icon = if (mode == IslandMode.Music) icons.action(action, sbn.packageName) else null
+                    icon = if (mode == IslandMode.Music) icons.action(action, sbn.packageName) else null,
+                    remoteInput = remoteInput
                 )
             }
         }.orEmpty().let { base ->

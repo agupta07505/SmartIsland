@@ -73,6 +73,8 @@ import com.agupta07505.smartisland.util.VolumeStreams
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 internal val VOLUME_EXPANDED_HEIGHT = 128.dp
 private const val VOLUME_EXPANDED_FOLLOW_MS = 180
@@ -179,7 +181,7 @@ internal fun VolumeExpanded(
                 ) { icon ->
                     Icon(
                         imageVector = icon,
-                        contentDescription = "Toggle mute",
+                        contentDescription = stringResource(R.string.cd_toggle_mute),
                         tint = accent,
                         modifier = Modifier.size(20.dp)
                     )
@@ -195,7 +197,7 @@ internal fun VolumeExpanded(
                     maxLines = 1
                 )
                 Text(
-                    text = if (currentMuted) "Muted" else "$currentLevel / $currentMax",
+                    text = if (currentMuted) stringResource(R.string.volume_muted) else "$currentLevel / $currentMax",
                     color = palette.textMuted,
                     fontSize = 11.sp,
                     maxLines = 1
@@ -224,7 +226,7 @@ internal fun VolumeExpanded(
         ) {
             VolumeStepButton(
                 icon = Icons.Rounded.Remove,
-                description = "Volume down",
+                description = stringResource(R.string.cd_volume_down),
                 palette = palette
             ) {
                 val lowerBound = minLevel.coerceIn(0, currentMax)
@@ -265,7 +267,7 @@ internal fun VolumeExpanded(
 
             VolumeStepButton(
                 icon = Icons.Rounded.Add,
-                description = "Volume up",
+                description = stringResource(R.string.cd_volume_up),
                 palette = palette
             ) {
                 val target = (currentLevel + 1).coerceAtMost(currentMax)

@@ -8,6 +8,7 @@
 package com.agupta07505.smartisland.ui.search
 
 import java.text.Normalizer
+import java.util.Locale
 
 data class SearchableSetting(
     val id: String,
@@ -32,7 +33,8 @@ object SettingsSearch {
         val decomposed = Normalizer.normalize(text, Normalizer.Form.NFD)
         return decomposed
             .replace(combiningMarks, "")
-            .lowercase()
+            .lowercase(Locale.ROOT)
+            .replace('\u0131', 'i')
             .replace(separators, " ")
             .trim()
     }

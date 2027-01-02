@@ -94,6 +94,8 @@ import com.agupta07505.smartisland.model.TorchView
 import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.TorchController
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 private val WARN = Color(0xFFFF8658)
 private val ON_BEAM = Color(0xFF2A1B00)
@@ -165,7 +167,7 @@ private fun TorchHeader(state: TorchCardState, beamColor: Color) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(Icons.Rounded.FlashlightOn, null, tint = palette.textMuted, modifier = Modifier.size(18.dp))
-            Text("Flashlight", color = palette.textMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.utility_flashlight), color = palette.textMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         Text(
             text = chipText(state.chip),
@@ -180,26 +182,29 @@ private fun TorchHeader(state: TorchCardState, beamColor: Color) {
     }
 }
 
+@Composable
 private fun chipText(chip: TorchChip): String = when (chip) {
-    TorchChip.Off -> "Off"
-    TorchChip.On -> "On"
-    is TorchChip.OnAtLevel -> "On · Level ${chip.level}/${chip.max}"
+    TorchChip.Off -> stringResource(R.string.state_word_off)
+    TorchChip.On -> stringResource(R.string.state_word_on)
+    is TorchChip.OnAtLevel -> stringResource(R.string.torch_on_level, chip.level, chip.max)
     TorchChip.Sos -> "SOS"
-    is TorchChip.Strobe -> "Strobe · ${chip.hz} Hz"
-    TorchChip.StrobePaused -> "Strobe · paused"
+    is TorchChip.Strobe -> stringResource(R.string.torch_strobe_hz, chip.hz)
+    TorchChip.StrobePaused -> stringResource(R.string.torch_strobe_paused)
 }
 
+@Composable
 private fun hintText(hint: TorchHint): String = when (hint) {
-    TorchHint.TapToTurnOn -> "Tap the light to turn it on"
-    TorchHint.TapToStop -> "Tap the light to stop"
-    TorchHint.DragBeam -> "Drag along the beam to set brightness"
-    TorchHint.NoBrightnessSteps -> "This phone has no brightness steps"
-    TorchHint.OtherApp -> "Another app is running this"
+    TorchHint.TapToTurnOn -> stringResource(R.string.torch_hint_on)
+    TorchHint.TapToStop -> stringResource(R.string.torch_hint_stop)
+    TorchHint.DragBeam -> stringResource(R.string.torch_hint_drag)
+    TorchHint.NoBrightnessSteps -> stringResource(R.string.torch_hint_nosteps)
+    TorchHint.OtherApp -> stringResource(R.string.torch_hint_otherapp)
 }
 
 /** The beam with its brightness ticks, and the light icon that is the power button. */
 @Composable
 private fun Stage(state: TorchCardState, beamColor: Color, modifier: Modifier) {
+    val cdFlashlight = stringResource(R.string.utility_flashlight)
     val palette = LocalIslandPalette.current
     Box(modifier.fillMaxWidth()) {
         BeamZone(state, beamColor, Modifier.fillMaxSize().padding(top = 8.dp, bottom = POWER_SIZE - POWER_OVERLAP))
@@ -215,7 +220,7 @@ private fun Stage(state: TorchCardState, beamColor: Color, modifier: Modifier) {
                 // Answers the touch itself (a press scale) instead of only after the finger lifts and the colour fades
                 .bounceClick { TorchController.powerTap() }
                 .semantics {
-                    contentDescription = "Flashlight"
+                    contentDescription = cdFlashlight
                     role = Role.Button
                     onClick { TorchController.powerTap(); true }
                 }
@@ -226,6 +231,7 @@ private fun Stage(state: TorchCardState, beamColor: Color, modifier: Modifier) {
 /** Dragging along the beam sets the brightness while the torch is steadily on and the phone has steps. */
 @Composable
 private fun BeamZone(state: TorchCardState, beamColor: Color, modifier: Modifier) {
+    val cdBrightness = stringResource(R.string.cd_brightness)
     val palette = LocalIslandPalette.current
     val canAdjust by rememberUpdatedState(state.canAdjust)
     val maxLevel by rememberUpdatedState(state.maxLevel)
@@ -290,7 +296,7 @@ private fun BeamZone(state: TorchCardState, beamColor: Color, modifier: Modifier
                 }
             }
             .semantics {
-                contentDescription = "Brightness"
+                contentDescription = cdBrightness
                 if (canAdjust) {
                     progressBarRangeInfo = ProgressBarRangeInfo(level.toFloat(), 1f..maxLevel.toFloat(), maxLevel - 1)
                     setProgress { value ->
@@ -372,7 +378,7 @@ private fun MainControls(state: TorchCardState, beamColor: Color) {
     val palette = LocalIslandPalette.current
     Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            ModePill(Icons.Rounded.FlashOn, "Strobe", state.external is ExternalTorchPattern.Strobe, beamColor) { TorchController.strobeTap() }
+            ModePill(Icons.Rounded.FlashOn, stringResource(R.string.torch_strobe), state.external is ExternalTorchPattern.Strobe, beamColor) { TorchController.strobeTap() }
             ModePill(Icons.Rounded.Sos, "SOS", state.pattern == TorchPattern.Sos || state.external == ExternalTorchPattern.Sos, beamColor) { TorchController.sosTap() }
         }
         Text(
@@ -407,6 +413,7 @@ private fun ModePill(icon: ImageVector, label: String, active: Boolean, beamColo
 
 @Composable
 private fun StrobeControls(state: TorchCardState, beamColor: Color) {
+    val cdBackToFlash = stringResource(R.string.cd_back_to_flashlight)
     val palette = LocalIslandPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -417,12 +424,12 @@ private fun StrobeControls(state: TorchCardState, beamColor: Color) {
                     .background(palette.tint(0.1f))
                     .border(1.dp, palette.tint(0.12f), CircleShape)
                     .clickable { TorchController.back() }
-                    .semantics { contentDescription = "Back to flashlight" },
+                    .semantics { contentDescription = cdBackToFlash },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = palette.text, modifier = Modifier.size(20.dp))
             }
-            Text("Strobe", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.torch_strobe), color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text("${state.hz}", color = palette.text, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
             Text("Hz", color = palette.textMuted, fontSize = 13.sp, modifier = Modifier.offset(x = (-7).dp))
         }
@@ -436,26 +443,28 @@ private fun StrobeControls(state: TorchCardState, beamColor: Color) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
             Icon(Icons.Rounded.Warning, null, tint = WARN, modifier = Modifier.padding(top = 1.dp).size(15.dp))
             Text(
-                "Flashing between 3 and 30 times a second can trigger seizures in people with photosensitive epilepsy.",
+                stringResource(R.string.torch_warn_short),
                 color = palette.textMuted, fontSize = 11.sp, lineHeight = 15.sp
             )
         }
     }
 }
 
+@Composable
 private fun strobeNote(state: TorchCardState): String {
     val tail = when {
-        state.hz <= 10 -> "Smooth on every phone."
-        state.hz <= TorchCardState.RELIABLE_HZ -> "Smooth on most phones."
-        else -> "Extended range: some phones skip flashes above ${TorchCardState.RELIABLE_HZ} Hz."
+        state.hz <= 10 -> stringResource(R.string.torch_smooth_all)
+        state.hz <= TorchCardState.RELIABLE_HZ -> stringResource(R.string.torch_smooth_most)
+        else -> stringResource(R.string.torch_extended, TorchCardState.RELIABLE_HZ)
     }
-    val start = if (state.pattern == TorchPattern.Strobe) "" else " Tap the light to start."
-    return "${TorchCardState.cycleMs(state.hz)} ms per cycle. $tail$start"
+    val start = if (state.pattern == TorchPattern.Strobe) "" else " " + stringResource(R.string.torch_tap_to_start)
+    return stringResource(R.string.torch_cycle, TorchCardState.cycleMs(state.hz)) + " " + tail + start
 }
 
 /** The 1 to 30 Hz track: a plain zone up to 20 Hz, a hatched warning zone above, the fill, the thumb and the labels. */
 @Composable
 private fun StrobeSlider(hz: Int, beamColor: Color) {
+    val cdStrobeHz = stringResource(R.string.cd_strobe_hz)
     val palette = LocalIslandPalette.current
     val currentHz by rememberUpdatedState(hz)
     BoxWithConstraints(
@@ -479,7 +488,7 @@ private fun StrobeSlider(hz: Int, beamColor: Color) {
                 }
             }
             .semantics {
-                contentDescription = "Strobe frequency in hertz"
+                contentDescription = cdStrobeHz
                 progressBarRangeInfo = ProgressBarRangeInfo(
                     currentHz.toFloat(), TorchCardState.MIN_HZ.toFloat()..TorchCardState.MAX_HZ.toFloat(),
                     TorchCardState.MAX_HZ - TorchCardState.MIN_HZ - 1
@@ -536,16 +545,16 @@ private fun StrobeGate(beamColor: Color, modifier: Modifier) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Rounded.Warning, null, tint = WARN, modifier = Modifier.size(20.dp))
-            Text("Flashing light warning", color = palette.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.torch_warn_title), color = palette.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
         Text(
-            "Strobe flashes the light up to 30 times a second. This can trigger seizures in people with photosensitive epilepsy. Start only if it is safe for everyone nearby.",
+            stringResource(R.string.torch_warn_body),
             color = palette.textSecondary, fontSize = 12.sp, lineHeight = 16.sp,
             modifier = Modifier.padding(vertical = 8.dp)
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GateButton("Cancel", false, beamColor, Modifier.weight(1f)) { TorchController.gateCancel() }
-            GateButton("Start strobe", true, beamColor, Modifier.weight(1f)) { TorchController.gateAccept() }
+            GateButton(stringResource(R.string.btn_cancel), false, beamColor, Modifier.weight(1f)) { TorchController.gateCancel() }
+            GateButton(stringResource(R.string.torch_start_strobe), true, beamColor, Modifier.weight(1f)) { TorchController.gateAccept() }
         }
     }
 }

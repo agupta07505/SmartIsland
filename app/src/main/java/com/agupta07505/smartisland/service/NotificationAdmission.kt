@@ -18,6 +18,7 @@ import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.TransferKind
 import com.agupta07505.smartisland.util.CallStyleExtras
 import com.agupta07505.smartisland.util.NotificationFilter
+import com.agupta07505.smartisland.util.TimerStopwatchParser
 import com.agupta07505.smartisland.util.runCatchingLogged
 import com.agupta07505.smartisland.util.toIslandMode
 import com.agupta07505.smartisland.util.transferKind
@@ -97,16 +98,24 @@ internal class NotificationAdmission(
             }
         )
 
-    fun shouldBeIslandOnly(notification: Notification, mode: IslandMode): Boolean =
-        NotificationModeRules.isIslandOnly(mode) { CallStyleExtras.isRinging(notification) }
+    fun shouldBeIslandOnly(notification: Notification, mode: IslandMode, packageName: String = ""): Boolean {
+        // Never cancel alarms (even if misclassified as a call) or non-call full-screen alerts from the shade.
+        if (isProtectedAlarm(notification, packageName)) return false
+        if (mode != IslandMode.IncomingCall && notification.fullScreenIntent != null) return false
+        return NotificationModeRules.isIslandOnly(mode) { CallStyleExtras.isRinging(notification) }
+    }
 
     fun shouldHideFromShade(notification: Notification, mode: IslandMode, packageName: String): Boolean {
-        if (!shouldBeIslandOnly(notification, mode)) return false
+        if (!shouldBeIslandOnly(notification, mode, packageName)) return false
         val event = listenerEventFor(notification, mode, packageName) ?: return true
         return !settings().isEventDisabledSomewhere(event.id)
     }
 
-    private companion object {
+    internal companion object {
         const val TAG = "SmartIslandNotificationListener"
+
+        fun isProtectedAlarm(notification: Notification, packageName: String): Boolean =
+            notification.category == Notification.CATEGORY_ALARM ||
+                (packageName.isNotEmpty() && TimerStopwatchParser.isAlarm(notification, packageName))
     }
 }

@@ -30,10 +30,13 @@ import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.ActionRole
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
+import com.agupta07505.smartisland.model.lowercaseForMatch
 import com.agupta07505.smartisland.ui.rememberRecordingSeconds
 import com.agupta07505.smartisland.util.OemDeviceRules
 import com.agupta07505.smartisland.util.TimerStopwatchParser
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun StopwatchExpanded(
@@ -72,9 +75,6 @@ private fun StopwatchExpandedMiui(
 ) {
     val stopwatchColor = Color(settings.stopwatchColor)
 
-    val resumeKeywords = remember { listOf("resume", "start", "play", "unpause", "weiter", "reanudar") }
-    val pauseKeywords = remember { listOf("pause", "pausa", "pausar", "sospendi", "रोकें", "暂停") }
-
     val startTime = notification?.timeMillis ?: remember { System.currentTimeMillis() }
 
     val frozenElapsedSeconds = notification?.stopwatchElapsedSeconds
@@ -87,13 +87,7 @@ private fun StopwatchExpandedMiui(
         notification?.text,
         frozenElapsedSeconds
     ) {
-        frozenElapsedSeconds != null ||
-            notification?.actionIntents?.any {
-                it.title.contains("resume", ignoreCase = true) ||
-                    it.title.contains("start", ignoreCase = true)
-            } == true ||
-            notification?.title?.contains("paused", ignoreCase = true) == true ||
-            notification?.text?.contains("paused", ignoreCase = true) == true
+        TimerStopwatchParser.isIslandStopwatchPaused(notification)
     }
 
     val isPaused = isNotificationPaused
@@ -166,14 +160,14 @@ private fun StopwatchExpandedMiui(
 
     val palette = LocalIslandPalette.current
     val subtitle = miuiStopwatchSubtitle(isPaused, lapCount, notification)
-    val actions = miuiStopwatchActions(notification, isPaused, resumeKeywords, pauseKeywords)
+    val actions = miuiStopwatchActions(notification, isPaused)
     val lapAction = actions.lap
     val pauseAction = actions.pause
     val resetAction = actions.reset
 
     RingGlanceRow(
         glyph = Icons.Rounded.AvTimer,
-        glyphDescription = "Stopwatch",
+        glyphDescription = stringResource(R.string.utility_stopwatch),
         fraction = (elapsedSeconds % 60L).toFloat() / 60f,
         accent = stopwatchColor,
         big = displayTime,
@@ -197,13 +191,14 @@ private fun StopwatchExpandedMiui(
     )
 }
 
+@Composable
 private fun miuiStopwatchSubtitle(isPaused: Boolean, lapCount: Int, notification: IslandNotification?): String {
     val notifText = notification?.text.orEmpty()
     val notifTitle = notification?.title.orEmpty()
     return if (isPaused) {
-        "Paused"
+        stringResource(R.string.state_paused)
     } else if (lapCount > 1) {
-        "Lap $lapCount"
+        stringResource(R.string.stopwatch_lap, lapCount)
     } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true)
         && !notifText.contains("00:")) {
         notifText
@@ -211,7 +206,7 @@ private fun miuiStopwatchSubtitle(isPaused: Boolean, lapCount: Int, notification
         && !notifTitle.contains("00:")) {
         notifTitle
     } else {
-        "Stopwatch Active"
+        stringResource(R.string.stopwatch_active)
     }
 }
 
@@ -221,27 +216,27 @@ private class MiuiStopwatchActions(
     val reset: IslandNotificationAction?
 )
 
+private val MIUI_STOPWATCH_RESET_WORDS = listOf(
+    "reset", "stop", "clear", "cancel", "sıfırla", "iptal", "temizle", "durdur", "bitir"
+)
+
 private fun miuiStopwatchActions(
     notification: IslandNotification?,
-    isPaused: Boolean,
-    resumeKeywords: List<String>,
-    pauseKeywords: List<String>
+    isPaused: Boolean
 ): MiuiStopwatchActions {
-    val lapAction = notification?.actionIntents?.firstOrNull {
-        it.title.contains("lap", ignoreCase = true) || it.title.contains("split", ignoreCase = true)
+    val intents = notification?.actionIntents.orEmpty()
+    val lapAction = intents.firstOrNull {
+        val t = it.title.lowercaseForMatch()
+        t.contains("lap") || t.contains("split")
     }
     val pauseAction = if (isPaused) {
-        notification?.actionIntents?.firstOrNull { action ->
-            resumeKeywords.any { action.title.contains(it, ignoreCase = true) }
-        }
+        intents.firstOrNull { TimerStopwatchParser.isResumeActionTitle(it.title) }
     } else {
-        notification?.actionIntents?.firstOrNull { action ->
-            pauseKeywords.any { action.title.contains(it, ignoreCase = true) }
-        }
+        intents.firstOrNull { TimerStopwatchParser.isPauseActionTitle(it.title) }
     }
-    val resetAction = notification?.actionIntents?.firstOrNull {
-        val t = it.title.lowercase()
-        t.contains("reset") || t.contains("stop") || t.contains("clear") || t.contains("cancel")
+    val resetAction = intents.firstOrNull {
+        val t = it.title.lowercaseForMatch()
+        MIUI_STOPWATCH_RESET_WORDS.any { word -> t.contains(word) }
     }
     return MiuiStopwatchActions(lapAction, pauseAction, resetAction)
 }
@@ -274,7 +269,7 @@ private fun MiuiStopwatchButtons(
     )
     RingGlanceButton(
         glyph = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-        description = if (isPaused) "Resume" else "Pause",
+        description = if (isPaused) stringResource(R.string.media_resume) else stringResource(R.string.media_pause),
         onClick = {
             val currentNotification = notification
             val action = pauseAction
@@ -289,7 +284,7 @@ private fun MiuiStopwatchButtons(
     )
     RingGlanceButton(
         glyph = Icons.Rounded.Refresh,
-        description = "Reset",
+        description = stringResource(R.string.stopwatch_reset),
         onClick = {
             if (resetAction?.pendingIntent != null && notification != null) {
                 triggerAction(context, notification.packageName, resetAction.pendingIntent, resetAction.title,
@@ -331,7 +326,7 @@ private fun StopwatchExpandedCurrent(
     val notifText = notification?.text.orEmpty()
     val notifTitle = notification?.title.orEmpty()
     val subtitle = if (isPaused) {
-        "Paused"
+        stringResource(R.string.state_paused)
     } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true)
         && !notifText.contains("00:")) {
         notifText
@@ -339,7 +334,7 @@ private fun StopwatchExpandedCurrent(
         && !notifTitle.contains("00:")) {
         notifTitle
     } else {
-        "Stopwatch Active"
+        stringResource(R.string.stopwatch_active)
     }
 
     // Each button is only shown when the stopwatch app offers it
@@ -357,7 +352,7 @@ private fun StopwatchExpandedCurrent(
 
     RingGlanceRow(
         glyph = Icons.Rounded.AvTimer,
-        glyphDescription = "Stopwatch",
+        glyphDescription = stringResource(R.string.utility_stopwatch),
         // 1 turn of the ring per minute
         fraction = (elapsedSeconds % 60L).toFloat() / 60f,
         accent = stopwatchColor,

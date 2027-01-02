@@ -495,4 +495,25 @@ class OrientationProfileTest {
         assertEquals(SmartIslandSettings.LANDSCAPE_POSITION_LEFT, s.landscapeCameraSide(normal))
         assertEquals(SmartIslandSettings.LANDSCAPE_POSITION_RIGHT, s.landscapeCameraSide(normal.copy(reversed = true)))
     }
+
+    @Test
+    fun nearSquareIdleCutoutStaysCircular() {
+        val state = OrientationState(
+            isLandscape = false,
+            screenWidthDp = 392f,
+            portraitCutout = CutoutArea(centreXDp = 0f, topDp = 8f, widthDp = 24f, heightDp = 20f)
+        )
+        val idle = portrait.copy(hideWhenIdle = true).forOrientation(state, hasContent = false)
+        assertTrue(idle.idleCutout)
+        assertEquals(20f, idle.width, 0.001f)
+        assertEquals(20f, idle.height, 0.001f)
+        assertEquals(10f, idle.cornerRadius, 0.001f)
+    }
+
+    @Test
+    fun compactNotificationArrivalDisablesWidePulses() {
+        val state = OrientationState(isLandscape = false, screenWidthDp = 392f)
+        assertTrue(portrait.collapsedPulses(state))
+        assertFalse(portrait.copy(compactNotificationArrival = true).collapsedPulses(state))
+    }
 }

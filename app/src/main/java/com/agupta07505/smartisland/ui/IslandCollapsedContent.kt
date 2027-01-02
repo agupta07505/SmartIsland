@@ -55,6 +55,8 @@ import com.agupta07505.smartisland.ui.components.batteryVisualColor
 import com.agupta07505.smartisland.ui.components.resolveBatteryVisual
 import com.agupta07505.smartisland.util.MediaArt
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun IslandCollapsedContent(
@@ -256,7 +258,7 @@ internal fun CollapsedGlyphContent(
             ) {
                 Icon(
                     Icons.Rounded.FlashlightOn,
-                    contentDescription = "Flashlight",
+                    contentDescription = stringResource(R.string.utility_flashlight),
                     tint = Color(settings.flashlightColor),
                     modifier = Modifier.size((sizeDp * (14f / 22f)).dp)
                 )

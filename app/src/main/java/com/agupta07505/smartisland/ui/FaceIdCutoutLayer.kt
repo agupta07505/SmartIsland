@@ -188,15 +188,23 @@ private suspend fun CutoutAnims.playVerdict(session: Int, speed: AnimationSpeed)
                 delay(finalMs(BLINK_PERIOD_MS - BLINK_CLOSE_MS - BLINK_OPEN_MS).toLong())
             }
         }
-        val verdict = withTimeoutOrNull(finalMs(FaceIdController.state.value.waitMs).toLong()) {
+        val verdict = withTimeoutOrNull(FaceIdController.state.value.waitMs.toLong()) {
             FaceIdController.state.first { it.session == session && (it.accepted || it.rejected) }
         }
         val accepted = verdict?.accepted == true
+        val quietTimeout = verdict == null && FaceIdController.state.value.cancelOnTimeout
         blinkJob.cancelAndJoin()
-        if (accepted && blink.value > 0f) blink.animateTo(0f, tween(finalMs(BLINK_OPEN_MS), easing = LinearEasing))
+        if ((accepted || quietTimeout) && blink.value > 0f) {
+            blink.animateTo(0f, tween(finalMs(BLINK_OPEN_MS), easing = LinearEasing))
+        }
         if (scanT.value < FACE_ID_SCAN_END) {
             scanJob.cancelAndJoin()
             scanT.animateTo(FACE_ID_SCAN_END, tween(finalMs(SCAN_SETTLE_MS), easing = LinearEasing))
+        }
+        if (quietTimeout) {
+            fade.animateTo(1f, tween(finalMs(NO_FACE_CLOSE_MS), easing = FastOutSlowInEasing))
+            FaceIdController.finish(session)
+            return@coroutineScope
         }
         gotFace = accepted
         result.animateTo(1f, tween(finalMs(RESULT_IN_MS), easing = FastOutSlowInEasing))

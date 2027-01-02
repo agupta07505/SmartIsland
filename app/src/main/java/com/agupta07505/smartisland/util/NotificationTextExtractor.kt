@@ -9,6 +9,7 @@ package com.agupta07505.smartisland.util
 
 import android.app.Notification
 import android.os.Bundle
+import com.agupta07505.smartisland.model.lowercaseForMatch
 
 internal object NotificationTextExtractor {
     fun extractFullText(notification: Notification): String {
@@ -26,12 +27,12 @@ internal object NotificationTextExtractor {
             text(Notification.EXTRA_SUMMARY_TEXT),
             quietly { notification.tickerText?.toString() }.orEmpty(),
             textLines
-        ).joinToString(" ").lowercase()
+        ).joinToString(" ").lowercaseForMatch()
     }
 
     fun extractActionLabels(notification: Notification): List<String> =
         (quietly { notification.actions } ?: emptyArray()).mapNotNull {
-            quietly { it?.title?.toString()?.lowercase() }
+            quietly { it?.title?.toString()?.lowercaseForMatch() }
         }
 }
 
@@ -115,7 +116,7 @@ internal fun isPictureLabel(text: String): Boolean {
     val cleaned = text.trim()
         .trimStart { !it.isLetterOrDigit() }
         .trimEnd { !it.isLetterOrDigit() }
-        .lowercase()
+        .lowercaseForMatch()
     if (cleaned.isEmpty()) return true
     return cleaned in PICTURE_WORDS || PICTURE_COUNT.matches(cleaned)
 }

@@ -206,6 +206,9 @@ internal fun SmartIslandSettings.readJsonDisplayAndExpandedStyle(r: BackupReader
     val defaults = SmartIslandSettings.Default
     copy(
         hideWhenIdle = obj.optBoolean("hideWhenIdle", defaults.hideWhenIdle),
+        hideCompletelyWhenIdle = obj.optBoolean("hideCompletelyWhenIdle", defaults.hideCompletelyWhenIdle),
+        compactNotificationArrival = obj.optBoolean("compactNotificationArrival", defaults.compactNotificationArrival),
+        volumeOnlyOnKeyPress = obj.optBoolean("volumeOnlyOnKeyPress", defaults.volumeOnlyOnKeyPress),
         autoHidePill = obj.optBoolean("autoHidePill", defaults.autoHidePill),
         autoHideTimeoutSeconds = obj.optInt("autoHideTimeoutSeconds", defaults.autoHideTimeoutSeconds)
             .coerceIn(MIN_AUTO_HIDE_SECONDS, MAX_AUTO_HIDE_SECONDS),
@@ -221,6 +224,11 @@ internal fun SmartIslandSettings.readJsonDisplayAndExpandedStyle(r: BackupReader
         expandedBlurEnabled = obj.optBoolean("expandedBlurEnabled", defaults.expandedBlurEnabled),
         expandedBlurRadius = safeFloat("expandedBlurRadius", defaults.expandedBlurRadius, MIN_EXPANDED_BLUR,
             MAX_EXPANDED_BLUR),
+        windowBlurEnabled = obj.optBoolean("windowBlurEnabled", defaults.windowBlurEnabled),
+        windowBlurRadius = safeFloat("windowBlurRadius", defaults.windowBlurRadius,
+            SmartIslandSettings.MIN_WINDOW_BLUR, SmartIslandSettings.MAX_WINDOW_BLUR),
+        windowBlurOpacity = safeFloat("windowBlurOpacity", defaults.windowBlurOpacity,
+            MIN_OPACITY, MAX_OPACITY),
         // Old backups have no media keys
         mediaBlurEnabled = obj.optBoolean("mediaBlurEnabled",
             obj.optBoolean("expandedBlurEnabled", defaults.mediaBlurEnabled)),
@@ -271,7 +279,6 @@ internal fun SmartIslandSettings.readJsonAppBehaviour(r: BackupReader): SmartIsl
         notificationCooldownSystemEvents = safeStringSet("notificationCooldownSystemEvents",
             defaults.notificationCooldownSystemEvents),
         developerModeEnabled = obj.optBoolean("developerModeEnabled", defaults.developerModeEnabled),
-        showDemoSection = obj.optBoolean("showDemoSection", defaults.showDemoSection),
         recordLogs = obj.optBoolean("recordLogs", defaults.recordLogs),
         faceUnlockMode = obj.optString("faceUnlockMode", defaults.faceUnlockMode)
             .takeIf { it in setOf("face_only", "any") } ?: defaults.faceUnlockMode,

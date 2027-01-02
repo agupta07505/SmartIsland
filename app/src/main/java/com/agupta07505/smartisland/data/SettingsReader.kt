@@ -278,6 +278,19 @@ private fun SmartIslandSettings.readExpandedStyle(prefs: Preferences): SmartIsla
         expandedBlurEnabled = prefs[SettingsKeys.ExpandedBlurEnabled] ?: defaults.expandedBlurEnabled,
         expandedBlurRadius = (prefs[SettingsKeys.ExpandedBlurRadius] ?: defaults.expandedBlurRadius)
             .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR),
+        windowBlurEnabled = prefs[SettingsKeys.WindowBlurEnabled] ?: defaults.windowBlurEnabled,
+        windowBlurRadius = validDimension(
+            prefs[SettingsKeys.WindowBlurRadius],
+            defaults.windowBlurRadius,
+            SmartIslandSettings.MIN_WINDOW_BLUR,
+            SmartIslandSettings.MAX_WINDOW_BLUR
+        ),
+        windowBlurOpacity = validDimension(
+            prefs[SettingsKeys.WindowBlurOpacity],
+            defaults.windowBlurOpacity,
+            SmartIslandSettings.MIN_OPACITY,
+            SmartIslandSettings.MAX_OPACITY
+        ),
         // media keys fall back to the shared values until the owner sets them
         mediaBlurEnabled = prefs[SettingsKeys.MediaBlurEnabled] ?: prefs[SettingsKeys.ExpandedBlurEnabled]
             ?: defaults.mediaBlurEnabled,
@@ -323,7 +336,6 @@ private fun SmartIslandSettings.readAppBehaviour(prefs: Preferences): SmartIslan
         showMusicLyrics = prefs[SettingsKeys.ShowMusicLyrics] ?: defaults.showMusicLyrics,
         enableBatteryMode = prefs[SettingsKeys.EnableBatteryMode] ?: defaults.enableBatteryMode,
         developerModeEnabled = prefs[SettingsKeys.DeveloperModeEnabled] ?: defaults.developerModeEnabled,
-        showDemoSection = prefs[SettingsKeys.ShowDemoSection] ?: defaults.showDemoSection,
         recordLogs = prefs[SettingsKeys.RecordLogs] ?: defaults.recordLogs,
         autoExpandDuringDnd = prefs[SettingsKeys.AutoExpandDuringDnd] ?: defaults.autoExpandDuringDnd
     )
@@ -462,6 +474,10 @@ private fun SmartIslandSettings.readTimings(prefs: Preferences): SmartIslandSett
     val defaults = SmartIslandSettings.Default
     return copy(
         hideWhenIdle = prefs[SettingsKeys.HideWhenIdle] ?: defaults.hideWhenIdle,
+        hideCompletelyWhenIdle = prefs[SettingsKeys.HideCompletelyWhenIdle] ?: defaults.hideCompletelyWhenIdle,
+        compactNotificationArrival = prefs[SettingsKeys.CompactNotificationArrival]
+            ?: defaults.compactNotificationArrival,
+        volumeOnlyOnKeyPress = prefs[SettingsKeys.VolumeOnlyOnKeyPress] ?: defaults.volumeOnlyOnKeyPress,
         autoHidePill = prefs[SettingsKeys.AutoHidePill] ?: defaults.autoHidePill,
         autoHideTimeoutSeconds = prefs[SettingsKeys.AutoHideTimeoutSeconds] ?: defaults.autoHideTimeoutSeconds,
         notificationAutoClearSeconds = SmartIslandSettings.normalizeAutoClearSeconds(

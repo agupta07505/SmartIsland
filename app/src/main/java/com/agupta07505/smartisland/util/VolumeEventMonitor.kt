@@ -165,6 +165,7 @@ internal class VolumeEventTracker(
     private var lastStreamType: Int = AudioManager.STREAM_MUSIC
     private var pendingDirection: VolumeDirection? = null
     private var pendingKeyMs = 0L
+    private var lastKeyPressMs = 0L
 
     @Synchronized
     fun captureBaseline(initial: List<VolumeSnapshot>) {
@@ -175,13 +176,19 @@ internal class VolumeEventTracker(
         lastPostedMs = 0L
         pendingDirection = null
         pendingKeyMs = 0L
+        lastKeyPressMs = 0L
     }
 
     @Synchronized
     fun noteKeyPressed(direction: VolumeDirection, nowMs: Long) {
         pendingDirection = direction
         pendingKeyMs = nowMs
+        lastKeyPressMs = nowMs
     }
+
+    @Synchronized
+    fun hasRecentKeyPress(nowMs: Long, windowMs: Long = KEY_TRIGGER_WINDOW_MS): Boolean =
+        lastKeyPressMs > 0L && nowMs - lastKeyPressMs in 0..windowMs
 
     @Synchronized
     fun shouldFallbackEmitKeyEdge(nowMs: Long): Boolean {
@@ -289,6 +296,7 @@ internal class VolumeEventTracker(
         const val KEY_VOLUME = "system_volume"
         const val BURST_WINDOW_MS = 220L
         const val KEY_EDGE_WINDOW_MS = 450L
+        const val KEY_TRIGGER_WINDOW_MS = 1_500L
         const val STICKY_STREAM_WINDOW_MS = 4_000L
         const val OBSERVER_DEDUP_MS = 180L
     }
@@ -424,7 +432,8 @@ class VolumeEventMonitor(
                 val stream = tracker.preferredStream(source.activeStreamType(), checkNow)
                 val snap = source.snapshot(stream) ?: return@runSuspendCatchingLogged
                 val explicitDir = tracker.consumePendingDirection(checkNow)
-                tracker.onSnapshot(snap, checkNow, forceEmit = true, explicitDirection = explicitDir)?.let(::postCard)
+                tracker.onSnapshot(snap, checkNow, forceEmit = true, explicitDirection = explicitDir)
+                    ?.let { postCard(it, fromKeyFallback = true) }
             }
         }
     }
@@ -443,9 +452,12 @@ class VolumeEventMonitor(
         }
     }
 
-    private fun postCard(card: IslandNotification) {
+    private fun postCard(card: IslandNotification, fromKeyFallback: Boolean = false) {
         val settings = settingsProvider()
         if (!settings.enabled || !settings.isEventEnabled(IslandEvent.VOLUME.id)) return
+        if (settings.volumeOnlyOnKeyPress && !fromKeyFallback && !tracker.hasRecentKeyPress(System.currentTimeMillis())) {
+            return
+        }
         if (shadeOpen?.value == true && settings.hideInShade) return
         repository.postSystemEvent(card, IslandEvent.VOLUME.id, settings)
         scheduleDismiss()

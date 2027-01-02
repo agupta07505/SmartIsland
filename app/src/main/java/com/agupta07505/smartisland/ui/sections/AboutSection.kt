@@ -90,7 +90,7 @@ private fun launchOrToast(context: Context, intent: Intent, failureLog: String, 
 }
 
 private fun openLink(context: Context, url: String, failureLog: String) =
-    launchOrToast(context, viewIntent(url), failureLog, "Cannot open link")
+    launchOrToast(context, viewIntent(url), failureLog, context.getString(R.string.link_cannot_open))
 
 @Composable
 fun AboutSection(
@@ -130,7 +130,7 @@ private fun AboutRepoCard(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
                 SettingsGroupTitle("Smart Island")
-                SettingsDescription("Version $currentVersion")
+                SettingsDescription(stringResource(R.string.about_version_line, currentVersion))
             }
 
             FlowRow(
@@ -140,28 +140,28 @@ private fun AboutRepoCard(
             ) {
                 RepoBadge(
                     icon = Icons.Rounded.Star,
-                    label = "Stars",
+                    label = stringResource(R.string.about_stat_stars),
                     value = repoStats?.stars?.toString() ?: "—",
                     tint = MaterialTheme.colorScheme.primary,
                     onClick = { context.startActivity(viewIntent("https://github.com/agupta07505/SmartIsland")) }
                 )
                 RepoBadge(
                     icon = Icons.Rounded.ForkRight,
-                    label = "Forks",
+                    label = stringResource(R.string.about_stat_forks),
                     value = repoStats?.forks?.toString() ?: "—",
                     tint = MaterialTheme.colorScheme.primary,
                     onClick = { context.startActivity(viewIntent("https://github.com/agupta07505/SmartIsland/fork")) }
                 )
                 RepoBadge(
                     icon = Icons.Rounded.BugReport,
-                    label = "Issues",
+                    label = stringResource(R.string.about_stat_issues),
                     value = repoStats?.openIssues?.toString() ?: "—",
                     tint = MaterialTheme.colorScheme.primary,
                     onClick = { context.startActivity(viewIntent("https://github.com/agupta07505/SmartIsland/issues")) }
                 )
                 RepoBadge(
                     icon = Icons.Rounded.Description,
-                    label = "License",
+                    label = stringResource(R.string.about_stat_license),
                     value = repoStats?.licenseName ?: "GPL-3.0",
                     tint = MaterialTheme.colorScheme.primary,
                     onClick = { context.startActivity(viewIntent("https://github.com/agupta07505/SmartIsland/blob/main/LICENSE")) }
@@ -194,20 +194,20 @@ private fun PrivacyShieldCard() {
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Security,
-                    contentDescription = "Privacy Shield",
+                    contentDescription = stringResource(R.string.about_privacy_shield),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp)
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "100% On-Device & Zero Telemetry",
+                    text = stringResource(R.string.about_privacy_badge),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Smart Island does not collect, store, or transmit any user data, identifiers, or notification details. All operations and settings remain strictly on your device. Network queries are unauthenticated, read-only requests for GitHub repository updates.",
+                    text = stringResource(R.string.about_privacy_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
@@ -324,13 +324,13 @@ private fun DeveloperContactCard(context: Context) {
                 )
                 ContactButton(
                     icon = { EmailIcon(tint = Color(0xFFEA4335)) },
-                    label = "Email",
+                    label = stringResource(R.string.about_email),
                     onClick = {
                         val intent = Intent(Intent.ACTION_SENDTO).apply {
                             data = Uri.parse("mailto:agupta07505@gmail.com")
                             putExtra(Intent.EXTRA_SUBJECT, "Smart Island App Feedback")
                         }
-                        launchOrToast(context, intent, "Failed to send email", "Cannot open email app")
+                        launchOrToast(context, intent, "Failed to send email", context.getString(R.string.link_cannot_open_email))
                     },
                     modifier = Modifier.weight(1f)
                 )

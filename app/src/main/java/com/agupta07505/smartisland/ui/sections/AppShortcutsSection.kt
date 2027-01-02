@@ -172,7 +172,7 @@ fun AppShortcutsSection(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (pinnedApps.size < 8) "Select / Add Pinned Apps" else "Manage Pinned Apps",
+                        text = if (pinnedApps.size < 8) stringResource(R.string.shortcuts_select_add) else stringResource(R.string.shortcuts_manage),
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -298,7 +298,7 @@ private fun ShortcutsToggleCard(
                             if (enabled && !usageAccess) {
                                 context.safeStartActivity(
                                     Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
-                                    "Cannot open Usage access settings on this device."
+                                    context.getString(R.string.usage_access_cannot_open)
                                 )
                             }
                             scope.launch { repository.setShowRecentApps(enabled) }
@@ -311,13 +311,13 @@ private fun ShortcutsToggleCard(
                         onClick = {
                             context.safeStartActivity(
                                 Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
-                                "Cannot open Usage access settings on this device."
+                                context.getString(R.string.usage_access_cannot_open)
                             )
                         },
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Grant Usage Access Permission", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.usage_access_grant), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -566,7 +566,7 @@ private fun PinnedEntryRow(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Close,
-                contentDescription = "Remove ${app.label}",
+                contentDescription = stringResource(R.string.cd_remove_item, app.label),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
@@ -577,7 +577,7 @@ private fun PinnedEntryRow(
         if (canReorder) {
             Icon(
                 imageVector = Icons.Rounded.DragHandle,
-                contentDescription = "Reorder ${app.label}",
+                contentDescription = stringResource(R.string.cd_reorder_item, app.label),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .size(28.dp)
@@ -685,14 +685,14 @@ private fun FolderMemberRow(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Close,
-                contentDescription = "Remove ${member.label}",
+                contentDescription = stringResource(R.string.cd_remove_item, member.label),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp)
             )
         }
         Icon(
             imageVector = Icons.Rounded.DragHandle,
-            contentDescription = "Reorder ${member.label}",
+            contentDescription = stringResource(R.string.cd_reorder_item, member.label),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(24.dp)

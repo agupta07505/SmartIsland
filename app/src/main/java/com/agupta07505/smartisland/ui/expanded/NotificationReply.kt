@@ -67,6 +67,7 @@ import com.agupta07505.smartisland.model.withSentReply
 import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.deliverReply
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
 
 /**
  * Hands [text] to the app's reply action, the same way for the reply box and for a suggested reply.
@@ -83,7 +84,7 @@ private fun sendRemoteReply(
     val bundle = Bundle()
     val key = action.remoteInputKey ?: "key_text_reply"
     bundle.putCharSequence(key, text)
-    val remoteInput = RemoteInput.Builder(key).build()
+    val remoteInput = action.remoteInput ?: RemoteInput.Builder(key).build()
     RemoteInput.addResultsToIntent(arrayOf(remoteInput), intent, bundle)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         RemoteInput.setResultsSource(
@@ -93,15 +94,21 @@ private fun sendRemoteReply(
     }
 
     return action.deliverReply { pendingIntent ->
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val options = ActivityOptions.makeBasic()
-                .setPendingIntentBackgroundActivityStartMode(
-                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
-                )
-                .toBundle()
-            pendingIntent.send(context, 0, intent, null, null, null, options)
-        } else {
-            pendingIntent.send(context, 0, intent)
+        val attempts = buildList<() -> Unit> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                add {
+                    val options = ActivityOptions.makeBasic()
+                        .setPendingIntentBackgroundActivityStartMode(
+                            ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                        )
+                        .toBundle()
+                    pendingIntent.send(context, 0, intent, null, null, null, options)
+                }
+            }
+            add { pendingIntent.send(context, 0, intent) }
+        }
+        if (!com.agupta07505.smartisland.util.SendAttempts.anySucceeds(attempts)) {
+            throw IllegalStateException("Every reply PendingIntent send attempt failed")
         }
     }
 }
@@ -278,7 +285,7 @@ private fun ReplyInputRow(
                     decorationBox = { innerTextField ->
                         if (replyText.isEmpty()) {
                             Text(
-                                text = "Reply to ${notification.title.ifBlank { notification.appName }}...",
+                                text = stringResource(R.string.reply_to, notification.title.ifBlank { notification.appName }),
                                 color = LocalIslandPalette.current.placeholder,
                                 fontSize = 12.sp
                             )
@@ -306,7 +313,7 @@ private fun ReplyInputRow(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.Send,
-                contentDescription = "Send Reply",
+                contentDescription = stringResource(R.string.cd_send_reply),
                 tint = if (replyText.isNotBlank()) Color.White else LocalIslandPalette.current.textTertiary,
                 modifier = Modifier.size(16.dp)
             )
@@ -322,7 +329,7 @@ private fun ReplyInputRow(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Close,
-                contentDescription = "Cancel",
+                contentDescription = stringResource(R.string.btn_cancel),
                 tint = LocalIslandPalette.current.textTertiary,
                 modifier = Modifier.size(16.dp)
             )

@@ -21,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class ExpandedActionRoleTest {
     private fun notif(vararg titles: String) = IslandNotification(
@@ -58,6 +59,33 @@ class ExpandedActionRoleTest {
         assertTrue(notif("Resume", "Stop").offersResume())
         assertFalse(notif("Pause", "Stop").offersResume())
         assertFalse(notif().offersResume())
+    }
+
+    @Test
+    fun turkishAndAsciiUppercaseActionLabelsMatchUnderTurkishLocale() {
+        val previous = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr"))
+        try {
+            val cases = listOf(
+                "DISMISS" to ActionRole.Reset,
+                "FINISH" to ActionRole.Stop,
+                "Duraklat" to ActionRole.Pause,
+                "Devam" to ActionRole.Resume,
+                "Sürdür" to ActionRole.Resume,
+                "Başlat" to ActionRole.Resume,
+                "Durdur" to ActionRole.Stop,
+                "Bitir" to ActionRole.Stop,
+                "Sıfırla" to ActionRole.Reset,
+                "İptal" to ActionRole.Reset,
+                "İPTAL" to ActionRole.Reset,
+                "Temizle" to ActionRole.Reset
+            )
+            for ((line, expected) in cases) {
+                assertEquals(line, expected, classifyAction(line))
+            }
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 }
 

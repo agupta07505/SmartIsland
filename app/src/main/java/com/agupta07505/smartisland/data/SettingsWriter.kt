@@ -186,6 +186,19 @@ private fun SmartIslandSettings.writeExpandedStyle(prefs: MutablePreferences) {
     prefs[SettingsKeys.ExpandedBlurEnabled] = expandedBlurEnabled
     prefs[SettingsKeys.ExpandedBlurRadius] = expandedBlurRadius
         .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
+    prefs[SettingsKeys.WindowBlurEnabled] = windowBlurEnabled
+    prefs[SettingsKeys.WindowBlurRadius] = validDimension(
+        windowBlurRadius,
+        SmartIslandSettings.Default.windowBlurRadius,
+        SmartIslandSettings.MIN_WINDOW_BLUR,
+        SmartIslandSettings.MAX_WINDOW_BLUR
+    )
+    prefs[SettingsKeys.WindowBlurOpacity] = validDimension(
+        windowBlurOpacity,
+        SmartIslandSettings.Default.windowBlurOpacity,
+        SmartIslandSettings.MIN_OPACITY,
+        SmartIslandSettings.MAX_OPACITY
+    )
     prefs[SettingsKeys.MediaBlurEnabled] = mediaBlurEnabled
     prefs[SettingsKeys.MediaBlurRadius] = mediaBlurRadius
         .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
@@ -222,7 +235,6 @@ private fun SmartIslandSettings.writeAppBehaviour(prefs: MutablePreferences) {
     prefs[SettingsKeys.ShowMusicLyrics] = showMusicLyrics
     prefs[SettingsKeys.EnableBatteryMode] = enableBatteryMode
     prefs[SettingsKeys.DeveloperModeEnabled] = developerModeEnabled
-    prefs[SettingsKeys.ShowDemoSection] = showDemoSection
     prefs[SettingsKeys.RecordLogs] = recordLogs
     prefs[SettingsKeys.AutoExpandDuringDnd] = autoExpandDuringDnd
 }
@@ -321,6 +333,9 @@ private fun SmartIslandSettings.writeLandscape(prefs: MutablePreferences) {
 
 private fun SmartIslandSettings.writeTimings(prefs: MutablePreferences) {
     prefs[SettingsKeys.HideWhenIdle] = hideWhenIdle
+    prefs[SettingsKeys.HideCompletelyWhenIdle] = hideCompletelyWhenIdle
+    prefs[SettingsKeys.CompactNotificationArrival] = compactNotificationArrival
+    prefs[SettingsKeys.VolumeOnlyOnKeyPress] = volumeOnlyOnKeyPress
     prefs[SettingsKeys.AutoHidePill] = autoHidePill
     prefs[SettingsKeys.AutoHideTimeoutSeconds] = autoHideTimeoutSeconds
         .coerceIn(SmartIslandSettings.MIN_AUTO_HIDE_SECONDS, SmartIslandSettings.MAX_AUTO_HIDE_SECONDS)

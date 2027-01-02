@@ -72,10 +72,13 @@ import com.agupta07505.smartisland.util.MediaOutput
 import com.agupta07505.smartisland.util.MediaOutputKind
 import com.agupta07505.smartisland.util.MediaOutputReader
 import com.agupta07505.smartisland.util.RemoteDevice
+import com.agupta07505.smartisland.util.runCatchingLogged
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /* Building blocks of the media card laid out like the notification shade's media player. */
 
@@ -245,12 +248,20 @@ internal fun rememberMediaOutput(controller: MediaController?): MediaOutput {
         val sessionCallback = object : MediaController.Callback() {
             override fun onAudioInfoChanged(info: MediaController.PlaybackInfo) = refresh()
         }
-        audio?.registerAudioDeviceCallback(deviceCallback, Handler(Looper.getMainLooper()))
-        controller?.registerCallback(sessionCallback)
+        runCatchingLogged("MediaShade", "Failed to register audio device callback") {
+            audio?.registerAudioDeviceCallback(deviceCallback, Handler(Looper.getMainLooper()))
+        }
+        runCatchingLogged("MediaShade", "Failed to register media output callback") {
+            controller?.registerCallback(sessionCallback)
+        }
         refresh()
         onDispose {
-            audio?.unregisterAudioDeviceCallback(deviceCallback)
-            controller?.unregisterCallback(sessionCallback)
+            runCatchingLogged("MediaShade", "Failed to unregister audio device callback") {
+                audio?.unregisterAudioDeviceCallback(deviceCallback)
+            }
+            runCatchingLogged("MediaShade", "Failed to unregister media output callback") {
+                controller?.unregisterCallback(sessionCallback)
+            }
         }
     }
     return output
@@ -328,7 +339,7 @@ internal fun MediaPlayPauseButton(
     ) {
         Icon(
             imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            contentDescription = if (isPlaying) "Pause" else "Play",
+            contentDescription = if (isPlaying) stringResource(R.string.media_pause) else stringResource(R.string.media_play),
             tint = shade.onContainer,
             modifier = Modifier.size(28.dp)
         )

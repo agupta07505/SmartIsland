@@ -47,6 +47,8 @@ internal val LocalCardShown = compositionLocalOf { true }
 
 internal val LocalExpandedAlpha = compositionLocalOf<(() -> Float)?> { null }
 
+internal val LocalCrossWindowBlurSupported = compositionLocalOf { false }
+
 internal val LocalSwapActionsAlpha = compositionLocalOf<(() -> Float)?> { null }
 
 @Composable

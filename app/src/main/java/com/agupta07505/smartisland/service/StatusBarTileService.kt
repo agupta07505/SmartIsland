@@ -13,6 +13,7 @@ import android.service.quicksettings.TileService
 import android.widget.Toast
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.util.AppLogRecorder
 import com.agupta07505.smartisland.util.ShizukuManager
 import com.agupta07505.smartisland.util.StatusBarReapplier
@@ -22,7 +23,6 @@ import com.agupta07505.smartisland.util.StatusBarTileModel
 import com.agupta07505.smartisland.util.runCatchingLogged
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
 import com.agupta07505.smartisland.util.statusBarTileModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,12 +37,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class StatusBarTileService : TileService() {
 
-    @Inject lateinit var repository: SmartIslandSettingsRepository
+    private val repository: SmartIslandSettingsRepository by lazy {
+        SmartIslandRepositories.settingsRepository(this)
+    }
 
     private val coroutineExceptionHandler = CoroutineExceptionHandler { _, error ->
         AppLogRecorder.e(TAG, "Unhandled tile coroutine failure", error)

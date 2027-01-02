@@ -58,6 +58,8 @@ import com.agupta07505.smartisland.model.TransferState
 import com.agupta07505.smartisland.model.classifyAction
 import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun DownloadExpanded(
@@ -106,7 +108,7 @@ fun DownloadExpanded(
     val detailLine = listOfNotNull(
         cleanSubtitle.takeIf { it.isNotBlank() && !it.equals("${kind.badge}...", ignoreCase = true) },
         notification.transferDetail.takeIf { it.isNotBlank() },
-        "Estimated from network speed".takeIf { notification.isEstimatedTransfer }
+        stringResource(R.string.download_estimated_speed).takeIf { notification.isEstimatedTransfer }
     ).joinToString(" \u00B7 ")
     // Up to 2 of the app's own buttons
     val buttons = notification.actionIntents.filter { it.pendingIntent != null }.take(2)

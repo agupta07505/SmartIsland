@@ -424,3 +424,17 @@ class MediaTransportDetectorTest {
     }
 
 }
+
+class MediaArtSampleSizeTest {
+    @Test
+    fun computeInSampleSizeDownsamplesOversizedArtwork() {
+        assertEquals(1, MediaArt.computeInSampleSize(512, 512, 2048))
+        assertEquals(1, MediaArt.computeInSampleSize(2048, 2048, 2048))
+        assertEquals(1, MediaArt.computeInSampleSize(3000, 3000, 2048))
+        assertEquals(2, MediaArt.computeInSampleSize(4096, 4096, 2048))
+        assertEquals(4, MediaArt.computeInSampleSize(8192, 4096, 2048))
+        assertEquals(32, MediaArt.computeInSampleSize(4096, 4096, 128))
+        assertEquals(1, MediaArt.computeInSampleSize(0, 100, 128))
+        assertEquals(1, MediaArt.computeInSampleSize(100, 100, 0))
+    }
+}

@@ -29,7 +29,9 @@ internal class IslandViewState(
     val siblingPickerOpen: Boolean,
     val hasIdleStoredCards: Boolean,
     /** A text on the card is selected: a touch only drops the selection, it opens and swipes nothing. */
-    val textSelecting: Boolean = false
+    val textSelecting: Boolean = false,
+    /** User long-pressed to hide the pill: keep the cutout reachable to unhide it. */
+    val pillHidden: Boolean = false
 )
 
 /** Opening, closing and dragging the card */

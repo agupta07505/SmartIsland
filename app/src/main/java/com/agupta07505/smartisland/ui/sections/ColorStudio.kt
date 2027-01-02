@@ -260,7 +260,7 @@ internal fun ColorPresetRow(
                 selected = isSelected,
                 fill = Modifier.background(Color(colorValue)),
                 checkTint = Color.White,
-                checkDescription = "Selected",
+                checkDescription = stringResource(R.string.cd_selected),
                 onClick = { onColorSelected(colorValue) }
             )
         }
@@ -275,7 +275,7 @@ internal fun ColorPresetRow(
             selected = isCustom,
             fill = if (isCustom) Modifier.background(Color(selectedColor)) else Modifier.background(rainbowBrush),
             checkTint = if (Color(selectedColor).isLight()) Color.Black else Color.White,
-            checkDescription = "Custom",
+            checkDescription = stringResource(R.string.color_custom),
             onClick = onCustomClicked
         )
     }

@@ -47,7 +47,7 @@ internal fun PillSwipeCard(
             PillSwipeHeader(settings = settings, onEnabledChange = onEnabledChange)
 
             if (!settings.enablePillSwipeActions) {
-                SwipeDisabledNotice(text = "Swipe actions on the collapsed pill are disabled. Tapping still expands the pill.")
+                SwipeDisabledNotice(text = stringResource(R.string.swipe_pill_disabled_notice))
             }
 
             SettingsDivider(0.3f)
@@ -155,10 +155,10 @@ private fun PillGestureRow(gesture: ConfigurableGesture, settings: SmartIslandSe
                 )
             }
             val gestureLabel = when (gesture) {
-                ConfigurableGesture.PillSwipeLeft -> "Swipe Left"
-                ConfigurableGesture.PillSwipeRight -> "Swipe Right"
-                ConfigurableGesture.PillSwipeUp -> "Swipe Up"
-                ConfigurableGesture.PillSwipeDown -> "Swipe Down"
+                ConfigurableGesture.PillSwipeLeft -> stringResource(R.string.gesture_name_swipe_left)
+                ConfigurableGesture.PillSwipeRight -> stringResource(R.string.gesture_name_swipe_right)
+                ConfigurableGesture.PillSwipeUp -> stringResource(R.string.gesture_name_swipe_up)
+                ConfigurableGesture.PillSwipeDown -> stringResource(R.string.gesture_name_swipe_down)
                 else -> stringResource(gesture.titleRes)
             }
             Column(modifier = Modifier.padding(end = 8.dp)) {
@@ -346,11 +346,11 @@ private fun ExpandedGestureRow(gesture: ConfigurableGesture, settings: SmartIsla
                 )
             }
             val gestureLabel = when (gesture) {
-                ConfigurableGesture.ExpandedSwipeUp -> "Swipe Up"
-                ConfigurableGesture.ExpandedSwipeHoldUp -> "Hold & Swipe Up"
-                ConfigurableGesture.ExpandedSwipeDown -> "Swipe Down"
-                ConfigurableGesture.ExpandedSwipeLeft -> "Swipe Left"
-                ConfigurableGesture.ExpandedSwipeRight -> "Swipe Right"
+                ConfigurableGesture.ExpandedSwipeUp -> stringResource(R.string.gesture_name_swipe_up)
+                ConfigurableGesture.ExpandedSwipeHoldUp -> stringResource(R.string.gesture_name_hold_swipe_up)
+                ConfigurableGesture.ExpandedSwipeDown -> stringResource(R.string.gesture_name_swipe_down)
+                ConfigurableGesture.ExpandedSwipeLeft -> stringResource(R.string.gesture_name_swipe_left)
+                ConfigurableGesture.ExpandedSwipeRight -> stringResource(R.string.gesture_name_swipe_right)
                 else -> stringResource(gesture.titleRes)
             }
             Column(modifier = Modifier.padding(end = 8.dp)) {

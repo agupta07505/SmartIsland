@@ -92,20 +92,53 @@ data class NotchCompanionPlan(
     }
 }
 
-fun notchCompanionPlan(cards: List<IslandNotification>, currentIndex: Int, expanded: Boolean): NotchCompanionPlan {
-    if (cards.getOrNull(currentIndex) == null) return NotchCompanionPlan.None
+/** A plan and what its cutouts hold, to hand to the next pick while the island stays open ([CutoutSlotPlan]). */
+class NotchCompanionPick(val plan: NotchCompanionPlan, val slots: CutoutSlots?)
+
+fun notchCompanionPlan(cards: List<IslandNotification>, currentIndex: Int, expanded: Boolean): NotchCompanionPlan =
+    notchCompanionPick(cards, currentIndex, expanded, previous = null).plan
+
+/**
+ * The plan as the island draws it. While it stays open each cutout keeps its event from pick to pick ([previous] is
+ * the last pick's [NotchCompanionPick.slots]), and a card a tap swap sends off lands on the cutout that was tapped
+ * ([landing]). Which cutouts there are never depends on either, only which event each one holds
+ */
+fun notchCompanionPick(
+    cards: List<IslandNotification>,
+    currentIndex: Int,
+    expanded: Boolean,
+    previous: CutoutSlots?,
+    landing: CutoutSpot = CutoutSpot.None
+): NotchCompanionPick {
+    val current = cards.getOrNull(currentIndex) ?: return NotchCompanionPick(NotchCompanionPlan.None, null)
     val otherIndex = secondaryCardIndex(cards, currentIndex, expanded = false)
     if (!expanded) {
-        return if (otherIndex >= 0) {
+        val plan = if (otherIndex >= 0) {
             NotchCompanionPlan(false, -1, NotchEarContent.OtherEvent, otherIndex)
         } else NotchCompanionPlan.None
+        return NotchCompanionPick(plan, null)
     }
     val siblingIndex = nextSameAppIndex(cards, currentIndex)
-    if (siblingIndex >= 0) {
-        return NotchCompanionPlan(otherIndex >= 0, otherIndex, NotchEarContent.SiblingPicker, siblingIndex)
+    if (otherIndex < 0) {
+        val plan = if (siblingIndex >= 0) {
+            NotchCompanionPlan(false, -1, NotchEarContent.SiblingPicker, siblingIndex)
+        } else NotchCompanionPlan.None
+        return NotchCompanionPick(plan, null)
     }
-    if (otherIndex < 0) return NotchCompanionPlan.None
-    // Expanded: the next event takes the pill's spot and no bubble stays beside the open card, whatever the number of
-    // events
-    return NotchCompanionPlan(true, otherIndex, NotchEarContent.None, -1)
+    // The torch card keeps the lone pill on the cutout's spot
+    if (TorchCard.open(current.mode, expanded)) {
+        return NotchCompanionPick(NotchCompanionPlan(true, otherIndex, NotchEarContent.None, -1), null)
+    }
+    // Expanded: the next event takes the pill's spot (the collapsed bubble glides onto it); with 2 or more other
+    // events a round bubble with the one after it stays beside the open card, unless the sibling picker needs the spot
+    val picked = CutoutSlotPlan.pick(
+        cards, currentIndex, previous, landing, bubbleShown = siblingIndex < 0, pillFirst = true
+    )
+    val pillIndex = if (picked.pillIndex >= 0) picked.pillIndex else otherIndex
+    val plan = when {
+        siblingIndex >= 0 -> NotchCompanionPlan(true, pillIndex, NotchEarContent.SiblingPicker, siblingIndex)
+        picked.bubbleIndex >= 0 -> NotchCompanionPlan(true, pillIndex, NotchEarContent.OtherEvent, picked.bubbleIndex)
+        else -> NotchCompanionPlan(true, pillIndex, NotchEarContent.None, -1)
+    }
+    return NotchCompanionPick(plan, picked.slots)
 }

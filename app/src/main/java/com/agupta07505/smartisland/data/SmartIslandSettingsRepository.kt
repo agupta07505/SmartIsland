@@ -21,6 +21,7 @@ import com.agupta07505.smartisland.model.EdgePillTuning
 import com.agupta07505.smartisland.model.EventColors
 import com.agupta07505.smartisland.model.FloatingWindowMode
 import com.agupta07505.smartisland.model.FoldPosture
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.GestureSensitivity
 import com.agupta07505.smartisland.model.IdleSchedule
 import com.agupta07505.smartisland.model.IdleSlots
@@ -138,6 +139,9 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setEnabled(value: Boolean) = put(SettingsKeys.Enabled, value)
     suspend fun setEnableShadow(value: Boolean) = put(SettingsKeys.EnableShadow, value)
     suspend fun setExpandedBlurMode(mode: ExpandedBlurMode) = editSafely {
+        val wasWindowBlurEnabled = it[SettingsKeys.WindowBlurEnabled]
+            ?: SmartIslandSettings.Default.windowBlurEnabled
+        val enablesWindowBlur = mode == ExpandedBlurMode.Background || mode == ExpandedBlurMode.Both
         if (it[SettingsKeys.MediaBlurEnabled] == null) {
             it[SettingsKeys.MediaBlurEnabled] = it[SettingsKeys.ExpandedBlurEnabled]
                 ?: SmartIslandSettings.Default.mediaBlurEnabled
@@ -147,7 +151,18 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
                 ?: SmartIslandSettings.Default.mediaBlurRadius)
                 .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
         }
-        it[SettingsKeys.ExpandedBlurEnabled] = mode == ExpandedBlurMode.Card
+        it[SettingsKeys.WindowBlurEnabled] = enablesWindowBlur
+        it[SettingsKeys.ExpandedBlurEnabled] =
+            mode == ExpandedBlurMode.Card || mode == ExpandedBlurMode.Both
+        if (ExpandedWindowBlurRules.shouldApplyRecommendedWindowBlurDefaults(
+                wasWindowBlurEnabled = wasWindowBlurEnabled,
+                enablesWindowBlur = enablesWindowBlur
+            )
+        ) {
+            it[SettingsKeys.WindowBlurRadius] = SmartIslandSettings.DEFAULT_WINDOW_BLUR
+            it[SettingsKeys.WindowBlurOpacity] = SmartIslandSettings.DEFAULT_WINDOW_BLUR_OPACITY
+            it[SettingsKeys.ExpandedTheme] = SmartIslandSettings.EXPANDED_THEME_LIGHT
+        }
     }
     suspend fun setMediaBlurEnabled(value: Boolean) = put(SettingsKeys.MediaBlurEnabled, value)
     suspend fun setMediaBlurRadius(value: Float) = putClamped(SettingsKeys.MediaBlurRadius, value,
@@ -158,6 +173,15 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
             SmartIslandSettings.normalizeScalePercent(it) }
     suspend fun setExpandedBlurRadius(value: Float) = putClamped(SettingsKeys.ExpandedBlurRadius, value,
             SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
+    suspend fun setWindowBlurEnabled(value: Boolean) = put(SettingsKeys.WindowBlurEnabled, value)
+    suspend fun setWindowBlurRadius(value: Float) = putDimension(SettingsKeys.WindowBlurRadius, value,
+            SmartIslandSettings.Default.windowBlurRadius, SmartIslandSettings.MIN_WINDOW_BLUR,
+            SmartIslandSettings.MAX_WINDOW_BLUR)
+    suspend fun setWindowBlurOpacity(value: Float) = putDimension(SettingsKeys.WindowBlurOpacity, value,
+            SmartIslandSettings.Default.windowBlurOpacity, SmartIslandSettings.MIN_OPACITY,
+            SmartIslandSettings.MAX_OPACITY)
+    suspend fun setEnableNotificationBackdrop(value: Boolean) = put(SettingsKeys.EnableNotificationBackdrop, value)
+    suspend fun setEnableMusicArtworkBackground(value: Boolean) = put(SettingsKeys.EnableMusicArtworkBackground, value)
     suspend fun setExpandedGradientEnabled(value: Boolean) = put(SettingsKeys.ExpandedGradientEnabled, value)
     suspend fun setExpandedGradientColor(value: Long) = putColor(SettingsKeys.ExpandedGradientColor, value,
             SmartIslandSettings.Default.expandedGradientColor)
@@ -277,6 +301,9 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     }
 
     suspend fun setHideWhenIdle(value: Boolean) = put(SettingsKeys.HideWhenIdle, value)
+    suspend fun setHideCompletelyWhenIdle(value: Boolean) = put(SettingsKeys.HideCompletelyWhenIdle, value)
+    suspend fun setCompactNotificationArrival(value: Boolean) = put(SettingsKeys.CompactNotificationArrival, value)
+    suspend fun setVolumeOnlyOnKeyPress(value: Boolean) = put(SettingsKeys.VolumeOnlyOnKeyPress, value)
 
     suspend fun setAutoHidePill(value: Boolean) = put(SettingsKeys.AutoHidePill, value)
     suspend fun setAutoHideTimeoutSeconds(value: Int) = putClamped(SettingsKeys.AutoHideTimeoutSeconds, value,
@@ -650,7 +677,6 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
     suspend fun setAppFaceIdStyle(value: String) = editSafely {
         it[SettingsKeys.AppFaceIdStyle] = if (value == "cutout" || value == "square_tick") value else "square"
     }
-    suspend fun setShowDemoSection(value: Boolean) = put(SettingsKeys.ShowDemoSection, value)
     suspend fun setRecordLogs(value: Boolean) = put(SettingsKeys.RecordLogs, value)
     suspend fun switchLayoutMode(toNotch: Boolean, compactFallback: CutoutFitPlan? = null) = editSafely {
         SettingsLayoutWriter.switchLayoutMode(it, toNotch, compactFallback, teardropPhone)

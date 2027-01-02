@@ -9,6 +9,7 @@ package com.agupta07505.smartisland.util
 
 import android.app.Notification
 import com.agupta07505.smartisland.model.TransferState
+import com.agupta07505.smartisland.model.lowercaseForMatch
 
 /** Everything the detector looks at, as plain values so it can be unit tested without Android. */
 data class TransferInput(
@@ -146,7 +147,7 @@ object TransferTextAnalyzer {
             if (done != null && total != null && total > 0 && done <= total) (done * 100 / total) else null
         }
         return TransferTextFacts(
-            lower = raw.lowercase(),
+            lower = raw.lowercaseForMatch(),
             percent = percent,
             sizeRatioPercent = sizeRatio,
             countRatioPercent = countRatio,
@@ -159,7 +160,7 @@ object TransferTextAnalyzer {
 
     private fun toBytes(number: String, unit: String): Double? {
         val value = number.replace(',', '.').toDoubleOrNull() ?: return null
-        val u = unit.lowercase()
+        val u = unit.lowercaseForMatch()
         val factor = when {
             u.startsWith("k") -> 1024.0
             u.startsWith("m") -> 1024.0 * 1024.0
@@ -179,13 +180,13 @@ object TransferDetector {
         "file_operation", "fileoperation", "file_ops", "copy", "install"
     )
     private val PAUSE_LABELS = listOf(
-        "pause", "pausar", "pausieren", "mettre en pause", "приостановить", "暂停", "一時停止", "일시중지"
+        "pause", "pausar", "pausieren", "mettre en pause", "приостановить", "暂停", "一時停止", "일시중지", "duraklat"
     )
     private val RESUME_LABELS = listOf(
-        "resume", "reanudar", "retomar", "reprendre", "fortsetzen", "возобновить", "继续", "再開", "다시 시작", "retry", "try again"
+        "resume", "reanudar", "retomar", "reprendre", "fortsetzen", "возобновить", "继续", "再開", "다시 시작", "retry", "try again", "devam", "yeniden dene"
     )
     private val CANCEL_LABELS = listOf(
-        "cancel", "cancelar", "annuler", "abbrechen", "отмена", "取消", "キャンセル", "취소", "stop"
+        "cancel", "cancelar", "annuler", "abbrechen", "отмена", "取消", "キャンセル", "취소", "stop", "iptal", "durdur"
     )
     private val FAILED_WORDS = listOf(
         "failed", "couldn't", "could not", "unsuccessful", "interrupted", "error",
@@ -209,7 +210,7 @@ object TransferDetector {
             .joinToString(" ")
         val facts = TransferTextAnalyzer.analyze(allText)
         val lower = facts.lower
-        val labels = input.actionLabels.map { it.lowercase() }
+        val labels = input.actionLabels.map { it.lowercaseForMatch() }
         val reasons = mutableListOf<String>()
 
         val hasBar = input.progressMax > 0
@@ -239,7 +240,7 @@ object TransferDetector {
         val activeWord = TransferClassifier.ACTIVE_WORDS.any { lower.contains(it) } ||
             TransferClassifier.ACTIVE_WORDS_I18N.any { lower.contains(it) }
         val genericWord = TransferClassifier.GENERIC_WORDS.any { lower.contains(it) }
-        val channel = input.channelId.lowercase()
+        val channel = input.channelId.lowercaseForMatch()
         val channelHint = channel.isNotEmpty() && CHANNEL_HINTS.any { channel.contains(it) }
         val knownApp = TransferClassifier.isKnownTransferApp(input.packageName)
         val cloudApp = TransferClassifier.isCloudApp(input.packageName)

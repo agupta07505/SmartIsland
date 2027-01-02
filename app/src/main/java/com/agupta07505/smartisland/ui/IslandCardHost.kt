@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.LaunchableApp
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.AppShortcutAction
+import com.agupta07505.smartisland.model.ExpandedWindowBlurRules
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.NotchCollapseFade
@@ -166,7 +167,13 @@ private fun WarmMediaArt(activeNotification: IslandNotification?, settings: Smar
     val warmContext = LocalContext.current.applicationContext
     val warmMedia = activeNotification?.takeIf { it.mode == IslandMode.Music && it.mediaToken != null }
     val warmMediaSettings = remember(settings) { settings.forMedia() }
-    val warmBlur = if (warmMediaSettings.expandedBlurEnabled) warmMediaSettings.expandedBlurRadius else null
+    val backgroundBlurOnly = ExpandedWindowBlurRules.isBackgroundBlurOnly(
+        settings.windowBlurEnabled,
+        settings.expandedBlurEnabled
+    )
+    val warmBlur = if (warmMediaSettings.expandedBlurEnabled && !backgroundBlurOnly) {
+        warmMediaSettings.expandedBlurRadius
+    } else null
     val warmKey = MediaArt.keyFor(warmMedia, warmBlur)
     LaunchedEffect(warmKey, warmMedia != null) {
         val n = warmMedia ?: return@LaunchedEffect
@@ -462,7 +469,8 @@ internal fun ExpandedCardHost(
     val artworkFadesToBlack = NotchCollapseFade.appliesTo(
         notchMode = settings.enableNotchMode,
         isMusic = hostNotifications.getOrNull(hostSelectedIndex)?.mode == IslandMode.Music,
-        artworkBackdrop = settings.enableMusicArtworkBackground
+        artworkBackdrop = settings.enableMusicArtworkBackground &&
+            !ExpandedWindowBlurRules.isBackgroundBlurOnly(settings.windowBlurEnabled, settings.expandedBlurEnabled)
     )
     if (cardLive || prewarmWanted) {
         key(cardEpoch) {

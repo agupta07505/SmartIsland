@@ -206,9 +206,10 @@ internal fun compactNotificationShapes(
 ): List<CompactNotificationShape> = when {
     notificationCount < 2 -> emptyList()
     !expanded -> listOf(CompactNotificationShape.Circle)
-    // Expanded: the next event's bubble becomes the collapsed cutout whatever the number of events, no bubble stays
-    // beside the card
-    else -> listOf(CompactNotificationShape.MiniPill)
+    // Expanded with 1 other event: its bubble becomes the collapsed cutout, no bubble stays beside the card
+    notificationCount == 2 -> listOf(CompactNotificationShape.MiniPill)
+    // Expanded with 2 or more other events: the collapsed cutout and a round bubble beside it, 1 event each
+    else -> listOf(CompactNotificationShape.MiniPill, CompactNotificationShape.Circle)
 }
 
 internal data class NotchGroupGeometry(

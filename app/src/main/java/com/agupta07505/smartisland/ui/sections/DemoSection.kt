@@ -208,42 +208,44 @@ private fun DemoGroupCard(
         icon = iconFor(events.first()),
         initiallyExpanded = false
     ) {
-        events.forEachIndexed { rowIndex, event ->
-            if (rowIndex > 0) {
-                SettingsDivider(0.2f)
-            }
-            val showing = if (event == IslandEvent.FACE_UNLOCK) faceIdState.active else isShowing(event)
-            val off = !settings.isEventEnabled(event.id)
-            val offNote = if (off) stringResource(R.string.demo_disabled_note) else null
-            DemoRow(
-                title = if (event == IslandEvent.FACE_UNLOCK) stringResource(R.string.demo_face_id_mix_no_face) else event.label,
-                subtitle = offNote,
-                event = event,
-                showing = showing,
-                enabled = notificationRepository != null || event == IslandEvent.FACE_UNLOCK,
-                onShow = {
-                    if (event == IslandEvent.FACE_UNLOCK) {
-                        if (!off) FaceIdController.start()
-                    } else if (event == IslandEvent.NOTIFICATION) {
-                        if (off) return@DemoRow
-                        if (!DemoNotification.post(context) && Build.VERSION.SDK_INT >= 33) {
-                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    } else {
-                        notificationRepository?.let { DemoEvents.show(context, it, event, openExpanded,
-                            settings.batteryWarningMs.toLong()) }
-                    }
-                },
-                onClear = {
-                    if (event == IslandEvent.FACE_UNLOCK) {
-                        FaceIdController.stop()
-                    } else {
-                        notificationRepository?.let { DemoEvents.clear(it, event, context) }
-                    }
+        Column(modifier = Modifier.fillMaxWidth()) {
+            events.forEachIndexed { rowIndex, event ->
+                if (rowIndex > 0) {
+                    SettingsDivider(0.2f)
                 }
-            )
-            if (event == IslandEvent.FACE_UNLOCK) {
-                FaceIdDemoRows(event = event, off = off, offNote = offNote, faceIdState = faceIdState)
+                val showing = if (event == IslandEvent.FACE_UNLOCK) faceIdState.active else isShowing(event)
+                val off = !settings.isEventEnabled(event.id)
+                val offNote = if (off) stringResource(R.string.demo_disabled_note) else null
+                DemoRow(
+                    title = if (event == IslandEvent.FACE_UNLOCK) stringResource(R.string.demo_face_id_mix_no_face) else event.label,
+                    subtitle = offNote,
+                    event = event,
+                    showing = showing,
+                    enabled = notificationRepository != null || event == IslandEvent.FACE_UNLOCK,
+                    onShow = {
+                        if (event == IslandEvent.FACE_UNLOCK) {
+                            if (!off) FaceIdController.start()
+                        } else if (event == IslandEvent.NOTIFICATION) {
+                            if (off) return@DemoRow
+                            if (!DemoNotification.post(context) && Build.VERSION.SDK_INT >= 33) {
+                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        } else {
+                            notificationRepository?.let { DemoEvents.show(context, it, event, openExpanded,
+                                settings.batteryWarningMs.toLong()) }
+                        }
+                    },
+                    onClear = {
+                        if (event == IslandEvent.FACE_UNLOCK) {
+                            FaceIdController.stop()
+                        } else {
+                            notificationRepository?.let { DemoEvents.clear(it, event, context) }
+                        }
+                    }
+                )
+                if (event == IslandEvent.FACE_UNLOCK) {
+                    FaceIdDemoRows(event = event, off = off, offNote = offNote, faceIdState = faceIdState)
+                }
             }
         }
     }

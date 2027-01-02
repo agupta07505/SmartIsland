@@ -18,23 +18,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.service.SystemServiceRecovery
 import com.agupta07505.smartisland.ui.SmartIslandHomeScreen
 import com.agupta07505.smartisland.ui.SmartIslandTheme
 import com.agupta07505.smartisland.ui.UtilityNavigation
 import com.agupta07505.smartisland.util.UtilityWidgets
-import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    @Inject lateinit var settingsRepository: SmartIslandSettingsRepository
-    @Inject lateinit var notificationRepository: INotificationRepository
+    lateinit var settingsRepository: SmartIslandSettingsRepository
+    lateinit var notificationRepository: INotificationRepository
 
     private var requestedSection by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!::settingsRepository.isInitialized) {
+            settingsRepository = SmartIslandRepositories.settingsRepository(this)
+        }
+        if (!::notificationRepository.isInitialized) {
+            notificationRepository = SmartIslandRepositories.notificationRepository(this)
+        }
         requestedSection = intent?.getStringExtra(UtilityNavigation.EXTRA_OPEN_SECTION)
         SystemServiceRecovery.requestRecovery(this)
 
