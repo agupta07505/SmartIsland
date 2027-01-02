@@ -221,6 +221,12 @@
     <string name="toggle_mirror_only_desc">Uyarıları yalnızca adada göster ve sistem panelinden kaldır</string>
     <string name="toggle_auto_hide_idle_title">Boştayken Hapı Otomatik Gizle</string>
     <string name="toggle_auto_hide_idle_desc">Uyarı, müzik veya canlı etkinlik yokken hapı gizle</string>
+    <string name="toggle_hide_completely_idle_title">Hapı Tamamen Gizle</string>
+    <string name="toggle_hide_completely_idle_desc">Kamera çentiğinde bir nokta bırakmak yerine boştaki hapı tamamen görünmez yap</string>
+    <string name="toggle_compact_notification_arrival_title">Gelen Bildirim Hapını Küçük Tut</string>
+    <string name="toggle_compact_notification_arrival_desc">Bildirimleri kayan metin bandına genişletmek yerine küçük hap genişliğinde tut</string>
+    <string name="toggle_volume_only_key_press_title">Ses Adasını Yalnızca Tuşa Basınca Göster</string>
+    <string name="toggle_volume_only_key_press_desc">Ses açılır penceresini yalnızca fiziksel ses tuşlarına basıldığında göster (uygulama içi otomatik ses değişikliklerini yoksayar)</string>
     <string name="landscape_layout_style_title">Yatay düzen</string>
     <string name="landscape_layout_style_classic">Klasik</string>
     <string name="landscape_layout_style_edge">Kenar hapı</string>
